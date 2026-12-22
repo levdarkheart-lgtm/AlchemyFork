@@ -21219,7 +21219,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-22
 - Original reference: Owner screenshots from release70267/source8af53cf14c show terraced bands across the back, neck, forehead and armpits. Owner reports the effect at Standard world resolution with SSR/SSAO disabled; a fixed-view Shadows=None control removes it.
 - Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
-- Next action: Publish the owner-accepted cleaned High/Ultra scope as branch/draft PR under standing approval. Keep Low/Medium original, old Issue14 cost rejection and unproved pixel attribution recorded. Main merge/release require their own owner instruction.
+- Next action: Retain owner-approved High/Ultra repair and original Low/Medium policy. PR168 is merged/pushed3c152964d2; owner-authorized Alpha29 run51055444023 is queued. Package/publication completion is pending; do not redispatch or infer a viewer-performance gain.
 - Verification: Owner confirms70281ON fixes the visible bands at High2 with no perceived major FPS/ms drop, then requests High/Ultra automation. Cleaned70285/c4d2c7b523 passes native build,534339receiver/664544deferred/895derivative assertions, Low/Medium original-output parity,95real-control checks, control/shadow-pack/gather/constants and346ARM64/source/PNJ/SDK/ad-hoc gates. Quantitative viewer cost and actual failing-draw attribution remain unproved.
 - Owner verification: passed
 - Push approval: granted
@@ -21237,3 +21237,5 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Cleaned quality policy qualifies; initial4Low/Medium fixture expectation failures are preserved and resolved by a discriminating phase/depth stimulus without changing shipping code or weakening assertions. PPD871 is verified for the owner-approved quality scope; branch/PR authority is active, main/release are not authorized.
 
 - 2026-12-22: Confirmation is owner-reproduced via the reported failing views, Shadows=None control and70281ON/OFF comparison; this does not assert captured GPU-pixel attribution. Metadata validation initially rejected verified/reported, then passed with this owner-controlled reproduction classification.
+
+- 2026-12-22: Owner explicitly authorizes main merge/push and release. PR168 merged3c152964d2 with expected-head guard and identical reviewed tree; local/GitHub main synchronized and Issue167 auto-closed. Alpha29 run51055444023 queued with immutable source/publish=true. Documentation CI passed; optional native CI pending at merge, no bypassed required checks. Actual public package completion remains pending.
