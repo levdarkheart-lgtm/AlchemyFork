@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue164 — PPD815 cached-child bounds crash](metal/work/active/issue-164-cache-bounds.md): retained minimal repair integrated in70271/source de9b5c9ebd. Exact old-release removal crash reproduced; fixed128ASan/UBSan checks,2cache CTests and native/tooling/app gates pass. PPD815 closed per explicit owner instruction; guarded main/push in progress.
+
 - [Issue161 — six upstream correctness repairs](metal/work/active/issue-161-upstream-six.md): merged via [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162)/8af53cf14c after owner authorization. Qualified70264/code inputs unchanged; [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) is in progress from immutable8af53cf14c/publish=true. PPD865–870 retain live-feature limits.
 
 - [Issue157 — PNJ production promotion and cache follow-up](metal/work/active/issue-157-scene-revisit.md): owner authorizes requiredPNJ, main/push/release. Cleaned source build/11focused native tests and310tooling tests(1skip) pass; app/source/PNJ/notice/SDK/signature gates pass; guarded publication pending. Home decode-call wall45.7% lower/wait82.8% lower; no resolved whole-load improvement, decoded-image backlog remains. PPD864 stays open/unfixed.
