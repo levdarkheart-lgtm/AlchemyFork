@@ -58,3 +58,20 @@ still unbalanced is a pending clarification; the live Highlights observation is
 separate. No repeated capture, runtime/settings change or artistic preset applied.
 Registration ff255a43a9 passes index/51-file harness/diff checks. Current source
 is unchanged from main at all application and tool paths.
+
+## Clarified live report and bounded GPU control
+
+Owner clarifies the live HDR avatar looks somewhat overexposed in direct sun;
+PNG conversion exaggerates it. This is precisely why they tried Highlights, which
+appears unchanged at both extremes in the live view. This clarification preserves
+the actual incident; capture-format correction does not dismiss it.
+
+A regression is prepared in the existing EDR grading fixture. It executes the
+actual display renderer, packer and loaded shader with a neutral ramp, endpoint
+Highlights values(-0.3/+0.3 after the production UI scaling), headroom1/16 and
+untoned/default ACES0.7. It checks lower white, adjustment direction above white,
+near-black stability, finite/opaque output and master bypass. This is an
+independent control-contract test, not the owner's actual avatar/draw evidence.
+No production shader or renderer change. Build/execution results follow; expected
+old-source failures are not a pass or a repair. Tab review app70293/source4abc9a1b0a
+and its qualified branch/symbols stay preserved before build-tree reuse.

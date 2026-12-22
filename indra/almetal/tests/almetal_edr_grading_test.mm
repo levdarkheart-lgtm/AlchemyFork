@@ -532,3 +532,52 @@ TEST_CASE("HDR LUT continuation bounds cell indices without truncating valid col
     CHECK(actual[0][0] > actual[0][1]);
     checkBounded(actual, 4.f);
 }
+
+
+TEST_CASE("Highlights lowers white and HDR highlights when reduced",
+          "[almetal][edr-grading][highlights-response]")
+{
+    Fixture f;
+    const std::array<Pixel, W> row{{{0,0,0,.625f}, {.02f,.02f,.02f,.625f},
+        {.18f,.18f,.18f,.625f}, {.5f,.5f,.5f,.625f}, {1,1,1,.625f},
+        {2,2,2,.625f}, {4,4,4,.625f}, {8,8,8,.625f}}};
+    auto source = f.sourceRow(row);
+    for (float headroom : {1.f, 16.f})
+        for (float mix : {0.f, .7f})
+        {
+            CAPTURE(headroom, mix);
+            auto scene = f.scene(*source, headroom);
+            configureTone(scene, 1, mix);
+            scene.color_grade.enabled = true;
+            const auto neutral = f.render(scene);
+            // These are the production CPU packer's values for slider -1/+1.
+            scene.color_grade.highlights_scaled = -.3f;
+            const auto lower = f.render(scene);
+            scene.color_grade.highlights_scaled = .3f;
+            const auto higher = f.render(scene);
+            scene.color_grade.enabled = false;
+            const auto bypassed = f.render(scene);
+            checkNear(bypassed, neutral, .002f);
+            checkBounded(lower, headroom);
+            checkBounded(higher, headroom);
+            for (unsigned c = 0; c < 3; ++c)
+            {
+                CAPTURE(c);
+                CHECK(std::abs(lower[1][c] - neutral[1][c]) < .002f);
+                if (mix == 0.f)
+                {
+                    // Lowering Highlights must reach white, which a pull
+                    // toward (1-color) cannot do even with an unclipped target.
+                    CAPTURE(lower[4][c], neutral[4][c], higher[4][c]);
+                    CHECK(lower[4][c] < neutral[4][c] - .01f);
+                }
+                if (headroom > 1.f)
+                    for (unsigned p : {5u, 6u})
+                    {
+                        CAPTURE(p, lower[p][c], neutral[p][c], higher[p][c]);
+                        CHECK(lower[p][c] < neutral[p][c] - .005f);
+                        CHECK(higher[p][c] > neutral[p][c] + .005f);
+                    }
+            }
+        }
+}
