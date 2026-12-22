@@ -2188,6 +2188,7 @@ void LLPipeline::init()
     connectRefreshCachedSettingsSafe("RenderSSAOEffect");
     connectRefreshCachedSettingsSafe("RenderShadowOffset");
     connectRefreshCachedSettingsSafe("RenderShadowBias");
+    connectRefreshCachedSettingsSafe("AlchemyRenderShadowFilterQuality");
     connectRefreshCachedSettingsSafe("RenderSpotShadowOffset");
     connectRefreshCachedSettingsSafe("RenderSpotShadowBias");
     connectRefreshCachedSettingsSafe("RenderEdgeDepthCutoff");
@@ -20116,7 +20117,15 @@ void LLPipeline::refreshCachedSettings()
     RenderSSAOFactor = gSavedSettings.getF32("RenderSSAOFactor");
     RenderSSAOEffect = gSavedSettings.getVector3("RenderSSAOEffect");
     RenderShadowOffset = gSavedSettings.getF32("RenderShadowOffset");
-    RenderShadowBias = gSavedSettings.getF32("RenderShadowBias");
+    // Cache the quality-dependent default only when settings change. Preserve
+    // explicit saved/temporary bias overrides. Fitting and publication consume
+    // this same value, so the receiver's clearance agrees with its reference.
+    const S32 shadow_filter_quality = std::clamp(
+        static_cast<S32>(gSavedSettings.getU32("AlchemyRenderShadowFilterQuality")), 0, 3);
+    LLControlVariable* shadow_bias_control = gSavedSettings.getControl("RenderShadowBias");
+    RenderShadowBias = shadow_filter_quality >= 2 && shadow_bias_control &&
+        shadow_bias_control->isDefault() ? -0.0005f :
+        gSavedSettings.getF32("RenderShadowBias");
     RenderSpotShadowOffset = gSavedSettings.getF32("RenderSpotShadowOffset");
     RenderSpotShadowBias = gSavedSettings.getF32("RenderSpotShadowBias");
     RenderEdgeDepthCutoff = gSavedSettings.getF32("RenderEdgeDepthCutoff");

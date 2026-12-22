@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-871 -->
+<!-- next-defect-id: PPD-872 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21209,3 +21209,31 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
 - 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+
+
+## PPD-871 — Sunlight shadows form jagged bands on avatar skin as the camera distance changes
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue167 avatar sun-shadow bands
+- Discovered: 2026-12-22
+- Original reference: Owner screenshots from release70267/source8af53cf14c show terraced bands across the back, neck, forehead and armpits. Owner reports the effect at Standard world resolution with SSR/SSAO disabled; a fixed-view Shadows=None control removes it.
+- Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
+- Next action: Publish the owner-accepted cleaned High/Ultra scope as branch/draft PR under standing approval. Keep Low/Medium original, old Issue14 cost rejection and unproved pixel attribution recorded. Main merge/release require their own owner instruction.
+- Verification: Owner confirms70281ON fixes the visible bands at High2 with no perceived major FPS/ms drop, then requests High/Ultra automation. Cleaned70285/c4d2c7b523 passes native build,534339receiver/664544deferred/895derivative assertions, Low/Medium original-output parity,95real-control checks, control/shadow-pack/gather/constants and346ARM64/source/PNJ/SDK/ad-hoc gates. Quantitative viewer cost and actual failing-draw attribution remain unproved.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-22: Registered before code changes. Initial scope was actual failing-frame attribution. Owner subsequently explicitly requests trying the earlier cost-rejected correction in the viewer again; this authorizes a bounded local comparison, not promotion, private-evidence upload or a claim that its mechanism explains these pixels. Current owner viewer/settings remain unchanged during preparation.
+
+- 2026-12-22: Owner-requested defaultOFF prototype retry qualifies locally as70281 and opens at the login screen, normal profile/startup log watch. Saved shadow bias is preserved; no performance measurement, permanent repair acceptance, push or release. Actual failing-frame attribution remains outstanding.
+
+- 2026-12-22: Owner confirms70281 experimentON fixes the visible bands with no perceived major cost at High2; requests automaticHigh/Ultra only and retained Low/Medium path. Scoped visual acceptance is recorded; actual GPU draw attribution and quantitative cost remain unproved. Standing branch/PR authority applies after cleaned-candidate checks, not main merge/release. Final quality-policy qualification is pending.
+
+- Resolution: Owner-approved quality split: automatic correction at High/Ultra; original Low/Medium retained. Visual repair is owner-confirmed at High on70281, and cleaned quality selection is GPU/CPU-qualified in70285. Exact producer attribution and whole-viewer cost remain limited, not substituted with fixture proof.
+
+- 2026-12-22: Cleaned quality policy qualifies; initial4Low/Medium fixture expectation failures are preserved and resolved by a discriminating phase/depth stimulus without changing shipping code or weakening assertions. PPD871 is verified for the owner-approved quality scope; branch/PR authority is active, main/release are not authorized.
+
+- 2026-12-22: Confirmation is owner-reproduced via the reported failing views, Shadows=None control and70281ON/OFF comparison; this does not assert captured GPU-pixel attribution. Metadata validation initially rejected verified/reported, then passed with this owner-controlled reproduction classification.

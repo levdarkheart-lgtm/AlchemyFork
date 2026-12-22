@@ -1,5 +1,7 @@
 # Current maintenance state
 
+[Issue167 — High/Ultra avatar shadow correction](../work/active/issue-167-avatar-sun-bands.md): owner accepts70281ON and requests automaticHigh/Ultra with originalLow/Medium. Cleaned70285/c4d2c7b523 passes534339receiver/664544deferred/95real-control/CPU/app/strict gates; experiment/cost/export helpers removed. PPD871 scoped verified; [draftPR168](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/168) pushed, hostedCI pending, no main/release. Owner70281/watch94196 remains open; quantitative cost/pixel attribution unproved.
+
 [Issue164 — PPD815 closed production repair](../work/active/issue-164-cache-bounds.md): [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165) merged/pushed92075282a0; local/GitHub main synchronized, guard verified in fetched main. Qualified70271/de9b5c9ebd passes exact old-release failure,128ASan/UBSan checks,2cache CTests, native/311tools1skip/harness/strict/app346ARM64/source/PNJ/signature gates. PPD815 closed by explicit owner instruction; fresh owner live retest not asserted. Optional hosted checks pending at merge; no new release requested. Current old70267 remains untouched with existing read-only watch.
 
 [Issue161 — six upstream correctness repairs](../work/active/issue-161-upstream-six.md): owner-authorized [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Inputs equal qualified70264/source5e09d9ade6 (113CPU CTests/311tools1skip/sanitizer/app gates). [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) in progress from immutable8af53cf14c, publish=true, expected26.4.0.70267-alpha28/Xcode27.2. Docs CI passes; optional native CI pending. No duplicate dispatch; package/publication and live PPD865–870 owner results remain unproved. Current viewer untouched.
@@ -141,9 +143,7 @@ qualified69716 native/tool/app checks, excluded investigation code and installed
 Issue32/PR33 merged `fcb7203506aa344399bf2c9fe9152e38240c5847`; issue32 closed.
 [Resolution task](../work/active/issue-32-resolution-modes.md) retains owner69685
 acceptance, exact six-file integration,69713canonical build and16validated suites.
-No extra owner run, quality/FPS claim or awaited hostedCI was added.
-Issue28/PR30 merged693c4f490d and closed; owner69697 login/Home travel/logout passed.
-Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical host copy are installed/qualified. Their task ledgers retain source/failures and remaining independent consumer boundaries; no repeated collection is required.
+No extra owner run, quality/FPS claim or awaited hostedCI was added. Issue28/PR30 merged693c4f490d and closed; owner69697 login/Home travel/logout passed. Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical host copy are installed/qualified. Their task ledgers retain source/failures and remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 

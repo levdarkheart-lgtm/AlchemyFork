@@ -8590,7 +8590,7 @@
   <key>RenderShadowBias</key>
   <map>
     <key>Comment</key>
-    <string>Bias value for shadows (prevent shadow acne).</string>
+    <string>Sun shadow comparison bias. Automatic default: -0.002 at Low/Medium shadow filter quality, -0.0005 at High/Ultra. An explicit custom or temporary override applies at every quality.</string>
     <key>Persist</key>
     <integer>1</integer>
     <key>Type</key>

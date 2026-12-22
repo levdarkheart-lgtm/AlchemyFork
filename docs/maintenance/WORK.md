@@ -1,5 +1,7 @@
 # Maintenance transition work
 
+[Issue167 — quality-based shadow correction](../metal/work/active/issue-167-avatar-sun-bands.md): owner accepts70281 visual fix; cleaned automaticHigh/Ultra70285/c4d2c7b523 preserves Low/Medium and custom bias overrides. GPU/95real-control/app/harness/strict gates pass; 4initial fixture failures and corrected stimulus retained. PPD871 scoped verified; [draftPR168](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/168) pushed under standing approval, hostedCI pending. No main/release. Current70281/watch retained.
+
 [Issue164 — PPD815 merged and closed](../metal/work/active/issue-164-cache-bounds.md): [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165)/92075282a0 is on GitHub/local main with guard verified.128corrective checks,2cache CTests/native70271/app/tooling gates pass; owner directs815closure. Existing current viewer retained; no new release. No remaining source promotion action; reopen815on recurrence.
 
 [Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started from immutable merge SHA/publish=true. Qualification unchanged; docs CI passes, native/release still pending. Do not redispatch; current viewer and live-feature evidence boundary retained.
@@ -131,8 +133,7 @@ Underwater enhancement26 is tracked separately. No raw capture/release upload.
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
 behavior, history, engineering evidence, unrelated worktrees and private data.
 The transition review branch is public. The owner now authorizes focused review/CI
-qualification, including artifact-only packaging. The owner subsequently explicitly
-authorizes merge into main. Milestone tags and release publication remain separate.
+qualification, including artifact-only packaging. The owner subsequently explicitly authorizes merge into main. Milestone tags and release publication remain separate.
 
 ## Work
 
@@ -152,8 +153,7 @@ Historical transition checkpoints retain original observations.
 
 | complete | Work from owner-pushed fa12 | First parent fa12; entire viewer tree retained byte-for-byte; maintenance history integrated separately. Owner acceptance records for652/653/654 come from fa12. |
 
-Clean build handoff: pushed source5c769640f8 produced Clean Review69659 from
-a fresh checkout/build directory, with fresh decoder and copied verified public third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and actual isolated login-wait/owned-close checks pass. See CURRENT and the private clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
+Clean build handoff: pushed source5c769640f8 produced Clean Review69659 from a fresh checkout/build directory, with fresh decoder and copied verified public third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and actual isolated login-wait/owned-close checks pass. See CURRENT and the private clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
 
 ## Focused external-review corrections
 
