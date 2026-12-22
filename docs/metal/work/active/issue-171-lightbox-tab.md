@@ -59,3 +59,60 @@ Initial harness failure from the absent872 record/next-ID marker was corrected
 by preserving its existing registration lineage and advancing next-ID to874.
 Issue-index generation,51-file harness and git diff --check pass. No CPU test,
 full-app build, runtime acceptance, publication or scene repair is claimed here.
+
+## Executed failing controls and corrected focus policy
+
+Root preserves the failed Issue23 branch at2b4639985c and its prior review apps,
+then reuses its own canonical build in place on codex/issue-171-review-build,
+created from fetched main ee1586cc0d. No other worktree/cache is copied; current
+owner Alpha29/PID97557 and personal settings remain untouched. Tests-only commit
+19d6794feb is cherry-picked as e6ade06b18. Doctor/configure/llui_tests build exit0.
+`tools/metal/build.sh test -R '^llui_tests/alsettingrow_test$' exits8 against the
+old row: both new cases fail, including all three queried numeric editors.
+
+The first proposed child-traversal override is not sufficient: its query passes,
+but real Tab handling exits8 because findRootMostFocusRoot also stops at the
+non-tab-stop row. The private partial patch and failed log are retained. It is
+removed. No shared focus function or header override is changed in the repair.
+
+The final correction sets the existing row's default tab_stop=true. Both upward
+focus-root discovery and downward child traversal now work. The existing query's
+leaves filter excludes the wrapper when its eligible children are present; no
+extra wrapper stop is introduced. Ordinary non-stop controls, hidden/disabled
+rows and hidden sections retain their policy. Typed numeric input commits once.
+Final focused test exits0; all117 existing llui_tests CTest entries pass in108.04s,
+with no skipped test entries. Canonical full-app build/qualification follows;
+owner interactive acceptance and publication remain pending.
+
+Commands use tests mode, channel Alchemy Lightbox Review, six jobs, root-owned
+build-Darwin-ninja-os-arm64-upstream-review and supported pinned dependencies at
+issue-157-production-20261221/deps. Exact commands/results and failure logs remain
+private under issue-171-lightbox-tab-20261222/integration. This is a UI repair;
+no renderer, grading, exposure, quit-policy or normal-profile behavior is changed.
+
+## Qualified local review app
+
+Application source4abc9a1b0aaedbcab722a73b32cb9c0f17b372e1,26.4.0.70293,
+Alchemy Lightbox Review. Canonical full configure/build exits0. Independent named
+private app copy passes verify_app (346 ARM64/0invalid), verify_release with exact
+source/PNJ receipt/compiled SDK27.3/deployment26.0, and deep strict codesign.
+Signature is ad-hoc, not Developer ID/notarized; spctl exits3/rejected. No security
+policy is modified. Strict graphics source audit:3678files,0blocking/0scan errors.
+No renderer/shader change or GPU/visual/performance qualification is claimed.
+
+Canonical `tools/metal/build.sh build --target symbols` exits0:346binaries,
+8debug files. Matching main/dSYM UUID9913BECC-BE83-327C-BC0C-C5B66E294FBB and
+app executableSHA256879089fef92e0681b54058571c5e450f2e8f11cbac361e3905f19e0432b2cd57
+are retained with metallib/dSYM hashes in private review-receipt.json. Debug symbols
+are copied beside the source-pinned review app. Initial verifier alpha0 syntax
+rejection and private helper's wrong beside-app symbol lookup are preserved;
+positive alpha1 verifier-only syntax and the canonical symbols target resolve
+them without changing the app. No Git tag/release is created by those checks.
+
+Final merge-scope product diff is only the existing row default and meaningful
+production-control regression tests. Other new files preserve PPD872 registration
+lineage and this task's evidence; no coat/shader/quit product change is included.
+Owner interactive Tab acceptance remains pending. Ready for owner, local only;
+no app launch, source push, PR, merge or release. Current Alpha29 session97557
+continues under read-only log watch, with startup live-monitoring gap and actual
+content/region/animation/voice warnings retained; no whole-session clean claim.

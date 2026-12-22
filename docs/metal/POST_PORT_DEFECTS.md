@@ -21259,14 +21259,14 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-873 — Lightbox setting rows exclude numeric fields from Tab traversal
 
-- Status: investigating
-- Confirmation: source_confirmed
+- Status: ready_for_owner
+- Confirmation: reproduced
 - Owner: Issue171 Lightbox setting-row focus
 - Discovered: 2026-12-22
 - Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
 - Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
-- Next action: Allow focus traversal into existing setting-row children while retaining the wrapper's non-stop behavior; qualify actual production query/navigation, hidden/disabled and component rows, existing UI tests and a canonical native build before owner review.
-- Verification: Source mechanism confirmed; no repaired behavior or owner acceptance yet. Current owner viewer/profile and independent sky/quit investigations are preserved.
+- Next action: Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance.
+- Verification: Old production row fails both new real-control cases. Child-only override also fails Tab root discovery and is removed. Final row-local policy passes focused traversal/query/one-commit coverage and all117 llui CTest entries. Doctor/canonical build,346ARM64/source/PNJ/SDK/ad-hoc signature/strict-audit and matching-symbol checks pass. Owner interactive acceptance remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21274,6 +21274,9 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-22: Registered before implementation in isolated codex/issue-171-lightbox-tab from fetched origin/main ee1586cc0da7b6923556e6504ec311fee95cb066. PPD872 remains reserved for independent coat Issue170. Owner explicitly requests another agent perform this narrow UI correction; no viewer actions or publication authorized.
 
+- 2026-12-22: Tests-only e6ade06b18 reproduces exclusion; first child-only correction fails the keyboard regression and is withdrawn. Existing leaf-filter policy supports the final narrow row-default correction without a global focus rewrite. Full117-entry llui run passes; private failures and command/source receipts retained.
+
+- 2026-12-22: Local70293/source4abc9a1b0a qualifies; named app, matching symbols and receipts retained privately.117UI CTest entries pass, old production control fails. Status ready_for_owner; signing remains ad-hoc and Gatekeeper assessment rejects it. No launch, source push, PR, merge, release or grading repair.
 
 ## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
 

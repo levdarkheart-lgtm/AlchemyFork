@@ -3923,8 +3923,8 @@
     {
       "id": "PPD-873",
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
-      "status": "investigating",
-      "next_action": "Allow focus traversal into existing setting-row children while retaining the wrapper's non-stop behavior; qualify actual production query/navigation, hidden/disabled and component rows, existing UI tests and a canonical native build before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance."
     },
     {
       "id": "PPD-874",

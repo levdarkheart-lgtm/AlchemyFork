@@ -187,3 +187,8 @@ Owner checks live Highlights0 then negative value in the next chosen session;
 actual avatar cause/UI binding and appearance acceptance remain unproved. PPD874
 ready_for_owner for the independently corrected shader contract. No source push,
 PR, default merge, release or private-evidence publication. Main remains ee1586cc0d.
+
+Tab qualification metadata is synchronized from c06e90597e for continuity,
+including its source-pinned local app and owner-pending status. This copies only
+PPD873 and its task ledger; no Tab product/test change is integrated. It prevents
+a later pickup from repeating already-completed Tab checks.
