@@ -4090,7 +4090,6 @@ function="World.EnvPreset"
          name="Rendering"
          tear_off="true">
 
-
             <menu
              create_jump_keys="true"
              label="Far Plane"
