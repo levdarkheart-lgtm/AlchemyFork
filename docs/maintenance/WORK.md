@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-[Issue164 — PPD815 production crash](../metal/work/active/issue-164-cache-bounds.md): exact70267 crash/binary attribution; retained fix was never merged. Owner directs repair/close815/main/push. Root integrates isolated minimal bounds/recovery tests and canonical build; no old prepared-cache experiment or viewer restart.
+[Issue164 — PPD815 production crash](../metal/work/active/issue-164-cache-bounds.md):70271/de9b5c9ebd retains minimal old repair with actual removal regression.128ASan/UBSan checks,2cache CTests, native build/tooling/source/app gates pass.815closed by explicit owner direction with live-test limits preserved; guarded main/push in progress, no release requested.
 
 [Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started from immutable merge SHA/publish=true. Qualification unchanged; docs CI passes, native/release still pending. Do not redispatch; current viewer and live-feature evidence boundary retained.
 

@@ -19912,15 +19912,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-815 — Return teleport crashes in cached child bounding propagation
 
-- Status: investigating
-- Confirmation: source_confirmed
+- Status: verified
+- Confirmation: reproduced
 - Owner: Issue164 production crash repair; retained Issue68 origin
 - Discovered: 2026-12-08
 - Original reference: Exact candidate69848/sourcecbbf51c6908a5e91797768867dfdaed1c2812133 crashes on main thread in LLVOCacheEntry::updateParentBoundingInfo(child), reached from setBoundingInfo/decodeBoundingInfo/probeCache/network cached-object update during Club-to-Home return. Scene-cache source is unchanged by the prepared-texture prototype; causal interaction remains unproved.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); private B1 run075255/PID82255, matching CBD39784-16E9-3DD3-9BF7-736D50462F39 crash report at08:00:05UTC. EXC_BAD_ACCESS/SIGSEGV reads0x30; controller exits2 incomplete, no Quit command/Goodbye/native footer.
-- Next action: Port the retained minimal bounds repair onto current main under Issue164, reproduce the old null-entry failure, qualify the corrected consumer and native app, then follow the owner's explicit instruction to close this record and merge/push. No old prepared-cache feature.
-- Verification: Old actual-source bounds regression fails at the observed null-entry access; repaired focused19/full121checks pass. Native69851/source5f7599 builds/verifies and completes both full on/off repeat routes with normalQuit/Goodbye and PID absence, unchanged415controls. Owner acceptance remains pending; these runs do not establish whole-product stability or texture-cache benefit.
-- Owner verification: pending
+- Evidence: [Issue164](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164), [production repair ledger](work/active/issue-164-cache-bounds.md), retained [Issue68 evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md). Matching70267 IPS/binary instructions and exact release-source failing control are retained privately; original B1 history is preserved below.
+- Next action: Complete the owner-authorized guarded PR/main merge and push of qualified70271/source de9b5c9ebd, retain the merged repair and regression, and reopen this stable record on recurrence. No new release or current-viewer restart requested.
+- Verification: Exact released8af source fails under UBSan through getSpatialExtents -> both bounds overloads -> removeActiveCacheEntry, matching the binary-proven null child.mEntry crash. Corrected actual-source recovery fixture passes128ASan/UBSan checks (26focused bounds checks); both canonical cache CTests pass. Native70271/source de9b5c9ebd builds; source/PNJ/SDK/import/deep-strict ad-hoc signature checks and311tooling tests(1skip), harness/strict audit pass. Logical identity links, later rebound, saved sphere, state retirement and parent-first/mixed bounds are covered.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -19944,6 +19944,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-22: Owner release70267/source8af53cf14c crashes08:28:03UTC, PID51417, main-thread KillObject/removal -> cached parent bounds. Matching installed UUIDEC5F38EA-2371-3FCC-996C-930C106F4D42 and instruction audit prove child spatial accessor returns0x30 from null child.mEntry; subsequent ldp faults. Logs/IPS/instructions retained privately under crash-20261222-082806. Exact child identity/prior retention event remain unknown.
 - 2026-12-22: Retained fixes a70bab3f23/ed529a4c0e are absent from production ancestry; PR93 closed unmerged, not an integrated guard later removed. The six Issue161 intakes did not alter this path. [Issue164](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164) tracks the production repair independently of the rejected cache experiment.
 - 2026-12-22: Owner explicitly instructs fix, update/close PPD815, main merge and GitHub push so the repair is retained. Closure authorization is explicit; no owner-run corrective live test is invented. Record corrective evidence and the closure decision after qualification. No new release or current-viewer restart requested.
+
+- Owner verification basis: The owner explicitly directs closure of this exact diagnosed defect after corrective qualification (“fix it ... update ... close it ... merge ... push”). This records that closure/acceptance decision; it does not assert a fresh owner-run live test. The latest explicit instruction supersedes the earlier requirement to leave this record awaiting that live retest.
+- Resolution: Verified mechanism repair and explicitly owner-directed closure. Skip bounds only for nonspatial children while retaining their identity links; initialize the fresh parent own radius before child unions. No prepared-cache experiment or workaround setting. Full fresh live KillObject/UI behavior remains outside the executed controlled-boundary tests.
+- 2026-12-22: Integrated de9b5c9ebd from core10067721d5, with a70/ed529 bounds-only provenance. Old release control reproduces the exact removal caller/null access; repaired128checks and independent review pass. Close per the owner's explicit instruction after this corrective verification, not by treating build success as a new live owner result. Guarded publication follows under Issue164.
 
 ## PPD-816 — Overview stop timer can signal natural finalization again
 
