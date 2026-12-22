@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-871 -->
+<!-- next-defect-id: PPD-872 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21209,3 +21209,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
 - 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+
+
+## PPD-871 — Sunlight shadows form jagged bands on avatar skin as the camera distance changes
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue167 avatar sun-shadow bands
+- Discovered: 2026-12-22
+- Original reference: Owner screenshots from release70267/source8af53cf14c show terraced bands across the back, neck, forehead and armpits. Owner reports the effect at Standard world resolution with SSR/SSAO disabled; a fixed-view Shadows=None control removes it.
+- Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
+- Next action: Prepare the owner-requested local switchable retry of the preserved Issue14 correction on current main, retaining the existing OFF path. Attribute the actual failing draw before calling a candidate an incident repair; compare owner visual result and actual cost separately.
+- Verification: Owner reports the Shadows=None control removes the defect. Source review identifies possible self-shadow/cascade/receiver-derivative mechanisms, not incident attribution. Issue14 synthetic quality success and failed GPU cost gates remain historical evidence, not acceptance of this report.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before code changes. Initial scope was actual failing-frame attribution. Owner subsequently explicitly requests trying the earlier cost-rejected correction in the viewer again; this authorizes a bounded local comparison, not promotion, private-evidence upload or a claim that its mechanism explains these pixels. Current owner viewer/settings remain unchanged during preparation.

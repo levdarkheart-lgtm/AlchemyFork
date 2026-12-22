@@ -254,8 +254,9 @@ struct alignas(16) ALMetalWorldDirectionalShadowConstants
 {
     static constexpr std::uint32_t filter_quality_mask = 0x3u;
     static constexpr std::uint32_t probe_single_tap = 0x4u;
+    static constexpr std::uint32_t projection_normal_bias = 0x8u;
     static constexpr std::uint32_t filter_config_mask =
-        filter_quality_mask | probe_single_tap;
+        filter_quality_mask | probe_single_tap | projection_normal_bias;
 
     float shadow_matrix[4][16]{};
     float shadow_clip[4]{};
@@ -266,7 +267,8 @@ struct alignas(16) ALMetalWorldDirectionalShadowConstants
     float parameters[4]{};
     // x = cascade count, y = unbuilt-map mask, z = reverse-Z,
     // w low two bits = filter quality (0/1/2 Gaussian 2/4/6, 3 PCSS);
-    // bit 2 = reflection-probe single-tap shortcut matching cube_snapshot.
+    // bit 2 = reflection-probe single-tap shortcut matching cube_snapshot;
+    // bit 3 = local default-off projection-aware normal-bias experiment.
     std::uint32_t config[4]{};
 };
 

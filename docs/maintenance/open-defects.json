@@ -3913,6 +3913,12 @@
       "title": "Classic texture clipboard carries a null PBR key into material permission checks",
       "status": "ready_for_owner",
       "next_action": "Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution."
+    },
+    {
+      "id": "PPD-871",
+      "title": "Sunlight shadows form jagged bands on avatar skin as the camera distance changes",
+      "status": "investigating",
+      "next_action": "Prepare the owner-requested local switchable retry of the preserved Issue14 correction on current main, retaining the existing OFF path. Attribute the actual failing draw before calling a candidate an incident repair; compare owner visual result and actual cost separately."
     }
   ]
 }

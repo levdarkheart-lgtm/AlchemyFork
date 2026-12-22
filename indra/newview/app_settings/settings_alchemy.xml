@@ -2388,6 +2388,17 @@
             <key>Value</key>
             <integer>0</integer>
         </map>
+        <key>RenderMetalShadowBiasCorrection</key>
+        <map>
+            <key>Comment</key>
+            <string>Local experiment: projection-aware shadow normal bias and fixed Gaussian comparison references. Uses an effective sun bias of -0.0005 while enabled, without changing the saved RenderShadowBias. Known GPU cost; compare against the existing path before adoption.</string>
+            <key>Persist</key>
+            <integer>0</integer>
+            <key>Type</key>
+            <string>Boolean</string>
+            <key>Value</key>
+            <integer>0</integer>
+        </map>
         <key>AlchemyRenderShadowFilterQuality</key>
         <map>
             <key>Comment</key>

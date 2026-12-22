@@ -248,6 +248,7 @@ F32 LLPipeline::RenderSSAOFactor;
 LLVector3 LLPipeline::RenderSSAOEffect;
 F32 LLPipeline::RenderShadowOffset;
 F32 LLPipeline::RenderShadowBias;
+bool LLPipeline::RenderMetalShadowBiasCorrection;
 F32 LLPipeline::RenderSpotShadowOffset;
 F32 LLPipeline::RenderSpotShadowBias;
 LLDrawable* LLPipeline::RenderSpotLight = nullptr;
@@ -2188,6 +2189,7 @@ void LLPipeline::init()
     connectRefreshCachedSettingsSafe("RenderSSAOEffect");
     connectRefreshCachedSettingsSafe("RenderShadowOffset");
     connectRefreshCachedSettingsSafe("RenderShadowBias");
+    connectRefreshCachedSettingsSafe("RenderMetalShadowBiasCorrection");
     connectRefreshCachedSettingsSafe("RenderSpotShadowOffset");
     connectRefreshCachedSettingsSafe("RenderSpotShadowBias");
     connectRefreshCachedSettingsSafe("RenderEdgeDepthCutoff");
@@ -14005,7 +14007,10 @@ bool LLPipeline::fillMetalImpostorDirectionalShadows()
         constants.config[0] = sunCascades();
         constants.config[1] = unbuilt;
         constants.config[2] = capture.reverse_z ? 1u : 0u;
-        constants.config[3] = static_cast<U32>(std::clamp(
+        constants.config[3] =
+            (RenderMetalShadowBiasCorrection
+                 ? ALMetalWorldDirectionalShadowConstants::projection_normal_bias : 0u) |
+            static_cast<U32>(std::clamp(
             shaderInputs().mGlobal.mShadowFilterQuality, 0, 3)) |
             (gCubeSnapshot
                  ? ALMetalWorldDirectionalShadowConstants::probe_single_tap
@@ -14042,7 +14047,10 @@ bool LLPipeline::fillMetalImpostorDirectionalShadows()
         constants.config[0] = sunCascades();
         constants.config[1] = unbuilt;
         constants.config[2] = capture.reverse_z ? 1u : 0u;
-        constants.config[3] = static_cast<U32>(std::clamp(
+        constants.config[3] =
+            (RenderMetalShadowBiasCorrection
+                 ? ALMetalWorldDirectionalShadowConstants::projection_normal_bias : 0u) |
+            static_cast<U32>(std::clamp(
             shaderInputs().mGlobal.mShadowFilterQuality, 0, 3)) |
             (gCubeSnapshot
                  ? ALMetalWorldDirectionalShadowConstants::probe_single_tap
@@ -16519,7 +16527,10 @@ bool LLPipeline::fillMetalWorldProjectorShadows()
         constants.config[0] = 2;
         constants.config[1] = unbuilt;
         constants.config[2] = capture.reverse_z ? 1u : 0u;
-        constants.config[3] = static_cast<U32>(std::clamp(
+        constants.config[3] =
+            (RenderMetalShadowBiasCorrection
+                 ? ALMetalWorldDirectionalShadowConstants::projection_normal_bias : 0u) |
+            static_cast<U32>(std::clamp(
             shaderInputs().mGlobal.mShadowFilterQuality, 0, 3)) |
             (gCubeSnapshot
                  ? ALMetalWorldDirectionalShadowConstants::probe_single_tap
@@ -20116,7 +20127,12 @@ void LLPipeline::refreshCachedSettings()
     RenderSSAOFactor = gSavedSettings.getF32("RenderSSAOFactor");
     RenderSSAOEffect = gSavedSettings.getVector3("RenderSSAOEffect");
     RenderShadowOffset = gSavedSettings.getF32("RenderShadowOffset");
-    RenderShadowBias = gSavedSettings.getF32("RenderShadowBias");
+    RenderMetalShadowBiasCorrection = gSavedSettings.getBOOL("RenderMetalShadowBiasCorrection");
+    // Retry the earlier prototype's effective default without rewriting the
+    // owner's persistent RenderShadowBias. Both shadow fitting and publication
+    // consume this same cached value; OFF restores the saved value exactly.
+    RenderShadowBias = RenderMetalShadowBiasCorrection ? -0.0005f :
+        gSavedSettings.getF32("RenderShadowBias");
     RenderSpotShadowOffset = gSavedSettings.getF32("RenderSpotShadowOffset");
     RenderSpotShadowBias = gSavedSettings.getF32("RenderSpotShadowBias");
     RenderEdgeDepthCutoff = gSavedSettings.getF32("RenderEdgeDepthCutoff");
