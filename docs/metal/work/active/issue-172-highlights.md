@@ -46,3 +46,15 @@ control/tests if supported by actual evidence. Serialize shared shaders/pipeline
 Keep failed controls, other grading sections, supported tone maps, quality paths,
 alpha and neutral/default output. Owner review remains separate; no source push,
 PR, default merge, release or private-evidence upload is authorized.
+
+## Owner capture clarification
+
+Owner opens original HEIC in Preview on the same display and confirms it is much
+closer to the viewer. Owner explicitly says ordinary screenshots look completely
+burned white/overexposed while HDR capture is closer. The agent withdraws the
+physical-HDR overexposure judgment made from SDR PNGs. Do not adjust the viewer
+to compensate for that capture rendition. Whether the live HDR scene itself is
+still unbalanced is a pending clarification; the live Highlights observation is
+separate. No repeated capture, runtime/settings change or artistic preset applied.
+Registration ff255a43a9 passes index/51-file harness/diff checks. Current source
+is unchanged from main at all application and tool paths.
