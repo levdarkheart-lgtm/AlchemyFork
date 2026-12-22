@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-872 -->
+<!-- next-defect-id: PPD-875 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21239,3 +21239,55 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Confirmation is owner-reproduced via the reported failing views, Shadows=None control and70281ON/OFF comparison; this does not assert captured GPU-pixel attribution. Metadata validation initially rejected verified/reported, then passed with this owner-controlled reproduction classification.
 
 - 2026-12-22: Owner explicitly authorizes main merge/push and release. PR168 merged3c152964d2 with expected-head guard and identical reviewed tree; local/GitHub main synchronized and Issue167 auto-closed. Alpha29 run51055444023 queued with immutable source/publish=true. Documentation CI passed; optional native CI pending at merge, no bypassed required checks. Actual public package completion remains pending.
+
+## PPD-872 — Coat loses reported furry appearance and shows an outer translucent halo
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue170 coat material/transparency parity
+- Discovered: 2026-12-22
+- Original reference: Owner compares black coat in Firestorm with native70285, reporting flat fabric and a pale outer rim. Owner identifies image/viewer pairing and provides glass and opaque-wall backgrounds. Lighting/viewpoints are not matched; actual material is unknown.
+- Evidence: [Issue170](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/170), [task ledger](work/active/issue-170-coat-material-parity.md). Private image hashes and running24456/PNJ/log provenance retained; no actual failing GPU draw has yet been inspected.
+- Next action: Owner correction confirms the same problem in Standard and with interpolation on/off; use Standard/interpolationOFF as the failing control. Capture actual coat material/texture alpha and draw/attachments after owner-ready same-build capture-enabled restart, then compare applicable installed Firestorm shader contracts. Shadows/SSR on/off already had no effect; do not repeat. Opaque background proves glass is not required. No guessed fur/alpha/TBN patch.
+- Verification: Owner images and source mapping only. No corrective implementation, native build/GPU fixture, matched capture or owner repair acceptance.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before behavioral changes. Existing006 water clipping and accepted698–699 normal repairs are separate. Top-level alpha sort/blend/depth/mask contracts appear retained; a conditional legacy TBN mapping lead remains unattributed until actual coat inputs are known. Current owner viewer/settings are preserved under live log watch.
+
+## PPD-873 — Lightbox setting rows exclude numeric fields from Tab traversal
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue171 Lightbox setting-row focus
+- Discovered: 2026-12-22
+- Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
+- Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
+- Next action: Allow focus traversal into existing setting-row children while retaining the wrapper's non-stop behavior; qualify actual production query/navigation, hidden/disabled and component rows, existing UI tests and a canonical native build before owner review.
+- Verification: Source mechanism confirmed; no repaired behavior or owner acceptance yet. Current owner viewer/profile and independent sky/quit investigations are preserved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before implementation in isolated codex/issue-171-lightbox-tab from fetched origin/main ee1586cc0da7b6923556e6504ec311fee95cb066. PPD872 remains reserved for independent coat Issue170. Owner explicitly requests another agent perform this narrow UI correction; no viewer actions or publication authorized.
+
+
+## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue172 Basic Highlights control
+- Discovered: 2026-12-22
+- Original reference: Owner reports little visible difference at Highlights minus1/plus1 with Color Grading and Basic enabled. Original PNGs are SDR; subsequent HEIC has an ISO HDR gain map. Neither constitutes an actual bound-input GPU capture or a matched HDR pair.
+- Evidence: [Issue172](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/149). Private source/log/image identities are retained; no private capture is published.
+- Next action: Establish actual setting/constants and failing draw/output, including white and above-white response, through the existing supported capture path on a future owner-coordinated launch. Run a focused actual-shader control, then qualify a bounded correction if established. Preserve current owner session and existing normal/neutral output.
+- Verification: Read-only source trace finds scaled Highlights added as (1-color) times amount/mask: zero at white, direction inversion above1. Actual incident attribution, GPU control, corrective implementation and owner acceptance are pending. HDR HEIC metadata verified through ImageIO; screenshots do not measure display nits.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before behavioral repair from current main ee1586cc0d, with existing PPD872/873 registration lineage carried unchanged from19d6794feb. The Tab repair remains a separate branch/scope. Current Alpha29 owner session97557 stays under read-only log watch; no capture-enabled relaunch, profile mutation, shader patch or source publication is performed.
