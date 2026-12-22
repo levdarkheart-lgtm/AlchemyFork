@@ -3918,7 +3918,7 @@
       "id": "PPD-871",
       "title": "Sunlight shadows form jagged bands on avatar skin as the camera distance changes",
       "status": "investigating",
-      "next_action": "Prepare the owner-requested local switchable retry of the preserved Issue14 correction on current main, retaining the existing OFF path. Attribute the actual failing draw before calling a candidate an incident repair; compare owner visual result and actual cost separately."
+      "next_action": "Owner compares local70281/sourcec7268d00e8 at the affected avatar/camera distances with experimentOFF/ON; keep interpolationOFF for this SDK27.3 build. Actual draw attribution and in-world cost remain pending. No publication authorization."
     }
   ]
 }

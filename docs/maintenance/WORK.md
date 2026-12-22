@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-[Issue167 — avatar shadow comparison](../metal/work/active/issue-167-avatar-sun-bands.md): PPD871 registered; local codex/issue-167-avatar-sun-bands from current1d8831c6 reuses completed root integration worktree/build path. Owner authorizes retrying earlier bias prototype; preserve scalarized shaders/current flags/saved settings and qualify OFF/ON before visual handoff. No publication or performance claim. Prior70267 closed normally with continuous watch exit receipt retained.
+[Issue167 — avatar shadow comparison](../metal/work/active/issue-167-avatar-sun-bands.md): PPD871 registered; local codex/issue-167-avatar-sun-bands from current1d8831c6 reuses completed root integration worktree/build path. Owner authorizes retrying earlier bias prototype; preserve scalarized shaders/current flags/saved settings and 70281/c7268d00e8 qualifies and is open at login under startup watch. Final739860deferred/OFF parity/app gates pass; runtime PNJ0.3.0 confirmed, owner visual/cost pending. No publication or performance claim. Prior70267 closed normally.
 
 [Issue164 — PPD815 merged and closed](../metal/work/active/issue-164-cache-bounds.md): [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165)/92075282a0 is on GitHub/local main with guard verified.128corrective checks,2cache CTests/native70271/app/tooling gates pass; owner directs815closure. Existing current viewer retained; no new release. No remaining source promotion action; reopen815on recurrence.
 

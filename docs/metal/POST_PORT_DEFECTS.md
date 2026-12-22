@@ -21219,11 +21219,13 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-22
 - Original reference: Owner screenshots from release70267/source8af53cf14c show terraced bands across the back, neck, forehead and armpits. Owner reports the effect at Standard world resolution with SSR/SSAO disabled; a fixed-view Shadows=None control removes it.
 - Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
-- Next action: Prepare the owner-requested local switchable retry of the preserved Issue14 correction on current main, retaining the existing OFF path. Attribute the actual failing draw before calling a candidate an incident repair; compare owner visual result and actual cost separately.
-- Verification: Owner reports the Shadows=None control removes the defect. Source review identifies possible self-shadow/cascade/receiver-derivative mechanisms, not incident attribution. Issue14 synthetic quality success and failed GPU cost gates remain historical evidence, not acceptance of this report.
+- Next action: Owner compares local70281/sourcec7268d00e8 at the affected avatar/camera distances with experimentOFF/ON; keep interpolationOFF for this SDK27.3 build. Actual draw attribution and in-world cost remain pending. No publication authorization.
+- Verification: Owner reports the Shadows=None control removes the defect. Local70281/c726 builds and passes6selected API+GPU suites; final extended deferred739860assertions/6cases, frozen-main OFF parity335/1, shadow-pack27016/1 and app346ARM64/source/PNJ/SDK/ad-hoc gates pass. Actual avatar effect/cost and incident attribution are unproved; prior cost rejection remains historical evidence.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-22: Registered before code changes. Initial scope was actual failing-frame attribution. Owner subsequently explicitly requests trying the earlier cost-rejected correction in the viewer again; this authorizes a bounded local comparison, not promotion, private-evidence upload or a claim that its mechanism explains these pixels. Current owner viewer/settings remain unchanged during preparation.
+
+- 2026-12-22: Owner-requested defaultOFF prototype retry qualifies locally as70281 and opens at the login screen, normal profile/startup log watch. Saved shadow bias is preserved; no performance measurement, permanent repair acceptance, push or release. Actual failing-frame attribution remains outstanding.
