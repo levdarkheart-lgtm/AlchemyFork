@@ -8,8 +8,8 @@
  * Geometry/expectations adapted from upstream shadowutil_gl_test.cpp at
  * 9efd4c8d061996886c52ac242d785bca26b6e309, without its GL plumbing;
  * proposed-default policy from 65c9493c71cc330953bc99aba5833e85490a9a4d.
- * Retried for Issue167 with an explicit optional projection-normal-bias flag;
- * the ordinary renderer path remains a separate known-limitation control.
+ * High and Ultra use the qualified Issue167 correction. Low and Medium keep
+ * the original filter and its explicitly retained perspective limitations.
  * The oracle is geometric visibility, never a second copy of the filter/bias.
  */
 #include "../almetalworld.h"
@@ -19,11 +19,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <array>
-#include <chrono>
-#include <cerrno>
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -35,9 +32,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 namespace
 {
@@ -167,60 +161,22 @@ std::string hash(const std::string& value)
     return out.str();
 }
 
-// Optional synthetic exports only. No ordinary profile/cache/app path is read.
-struct Exports
-{
-    std::filesystem::path directory;
-    std::uint64_t bytes = 0;
-    explicit Exports(const std::string& shader_hash)
-    {
-        const char* path = std::getenv("AL_METAL_SHADOW_BIAS_OUTPUT_DIR");
-        if (!path || !*path) return;
-        directory = path;
-        REQUIRE(directory.is_absolute()); REQUIRE(std::filesystem::is_directory(directory));
-        const std::string manifest = "{\"schema\":1,\"shader_source_sha256\":\"" + shader_hash +
-            "\",\"upstream\":\"9efd4c8d061996886c52ac242d785bca26b6e309\","
-            "\"format\":\"little-endian float32 RGBA: visibility,shading_nl,facet_nl,geometric_class\","
-            "\"orientation\":\"native storage rows, y=0 at top\","
-            "\"class\":\"0 background/unasserted;1 geometric lit;2 deep geometric occlusion;3 boundary\"}\n";
-        write("manifest.json",manifest.data(),manifest.size());
-    }
-    void write(const std::string& name, const void* data, std::size_t length)
-    {
-        if (directory.empty()) return;
-        REQUIRE(bytes + length <= 256ull*1024*1024);
-        const int fd=::open((directory/name).c_str(),O_WRONLY|O_CREAT|O_EXCL,0600);
-        REQUIRE(fd>=0);
-        const auto* cursor=static_cast<const unsigned char*>(data);
-        std::size_t remaining=length;
-        while (remaining)
-        {
-            const auto count=::write(fd,cursor,remaining);
-            if (count<=0) { ::close(fd); FAIL("synthetic shadow export write failed"); }
-            cursor+=count; remaining-=std::size_t(count);
-        }
-        REQUIRE(::close(fd)==0); bytes+=length;
-    }
-    void image(const std::string& name,const std::vector<Pixel>& pixels)
-    { write(name+".rgba32f",pixels.data(),pixels.size()*sizeof(Pixel)); }
-};
-
 struct Fixture
 {
     std::string error, shader_hash;
     std::unique_ptr<ALMetalDevice> owner;
-    std::unique_ptr<ALMetalShaderLibrary> library;
+    std::unique_ptr<ALMetalShaderLibrary> library, original_library;
     id<MTLDevice> device;
     id<MTLCommandQueue> queue;
     id<MTLRenderPipelineState> plane_map, map, geometry, plane_receiver, sphere_receiver;
+    id<MTLRenderPipelineState> original_plane_receiver = nil, original_sphere_receiver = nil;
     id<MTLDepthStencilState> less, greater;
-    explicit Fixture(std::filesystem::path source_path = {})
+    explicit Fixture(bool with_original_reference = false)
     {
         owner=ALMetalDevice::create(&error); INFO(error); REQUIRE(owner);
         device=(__bridge id<MTLDevice>)owner->nativeHandle(); REQUIRE(device);
         queue=[device newCommandQueue]; REQUIRE(queue);
-        if (source_path.empty())
-            source_path=std::filesystem::path(__FILE__).parent_path().parent_path()/"shaders/almetal_builtin.metal";
+        const auto source_path=std::filesystem::path(__FILE__).parent_path().parent_path()/"shaders/almetal_builtin.metal";
         std::ifstream input(source_path); REQUIRE(input.good());
         const std::string source{std::istreambuf_iterator<char>(input),{}};
         shader_hash=hash(source);
@@ -232,6 +188,30 @@ struct Fixture
                           {MTLPixelFormatRGBA32Float,MTLPixelFormatRGBA32Float},true);
         plane_receiver=pipeline("i14_fullscreen","i14_plane_receiver",{MTLPixelFormatRGBA32Float},false);
         sphere_receiver=pipeline("i14_fullscreen","i14_sphere_receiver",{MTLPixelFormatRGBA32Float},false);
+        if (with_original_reference)
+        {
+            // Force just the production quality-dispatch guard to its retained
+            // original helper. No filter arithmetic or baseline file is copied.
+            std::string original_source=source;
+            const auto begin=original_source.find("static float almetal_shadow_map_filter(");
+            REQUIRE(begin!=std::string::npos);
+            const auto end=original_source.find("\nstatic float almetal_directional_shadow(",begin);
+            REQUIRE(end!=std::string::npos);
+            const std::string guard="if (almetal_shadow_quality(shadows) < 2u)";
+            const auto at=original_source.find(guard,begin);
+            REQUIRE(at!=std::string::npos); REQUIRE(at<end);
+            REQUIRE(original_source.find(guard,at+guard.size())>=end);
+            original_source.replace(at,guard.size(),"if (true)");
+            REQUIRE(hash(original_source)!=shader_hash);
+            auto selected=std::move(library);
+            library=ALMetalShaderLibrary::compileSource(*owner,original_source+Wrappers,
+                "Shadow policy reference using retained original filter",&error);
+            INFO(error); REQUIRE(library);
+            original_plane_receiver=pipeline("i14_fullscreen","i14_plane_receiver",{MTLPixelFormatRGBA32Float},false);
+            original_sphere_receiver=pipeline("i14_fullscreen","i14_sphere_receiver",{MTLPixelFormatRGBA32Float},false);
+            original_library=std::move(library);
+            library=std::move(selected);
+        }
         MTLDepthStencilDescriptor* depth=[[MTLDepthStencilDescriptor alloc] init];
         depth.depthWriteEnabled=YES; depth.depthCompareFunction=MTLCompareFunctionLess;
         less=[device newDepthStencilStateWithDescriptor:depth]; REQUIRE(less);
@@ -311,11 +291,13 @@ struct Fixture
         complete(command); return image;
     }
     std::vector<Pixel> receive(Parameters p,const ALMetalWorldDirectionalShadowConstants& shadows,
-        id<MTLTexture> maps,id<MTLTexture> positions=nil,id<MTLTexture> normals=nil)
+        id<MTLTexture> maps,id<MTLTexture> positions=nil,id<MTLTexture> normals=nil,bool original=false)
     {
         auto output=texture(unsigned(p.args[1]),MTLPixelFormatRGBA32Float);
         auto command=[queue commandBuffer]; auto encoder=[command renderCommandEncoderWithDescriptor:pass(output)]; REQUIRE(encoder);
-        [encoder setRenderPipelineState:positions ? sphere_receiver : plane_receiver];
+        const auto program=positions ? (original ? original_sphere_receiver : sphere_receiver)
+                                     : (original ? original_plane_receiver : plane_receiver);
+        REQUIRE(program); [encoder setRenderPipelineState:program];
         [encoder setFragmentTexture:maps atIndex:0];
         if (positions) { [encoder setFragmentTexture:positions atIndex:1]; [encoder setFragmentTexture:normals atIndex:2]; }
         [encoder setFragmentBytes:&p length:sizeof(p) atIndex:0];
@@ -387,8 +369,7 @@ struct Fixture
     }
 };
 
-ALMetalWorldDirectionalShadowConstants constants(const Parameters& p,float bias,unsigned quality,bool sphere,
-                                                 bool projection_normal_bias=true)
+ALMetalWorldDirectionalShadowConstants constants(const Parameters& p,float bias,unsigned quality,bool sphere)
 {
     ALMetalWorldDirectionalShadowConstants result;
     for (auto& matrix:result.shadow_matrix) std::memcpy(matrix,&p.to_map,sizeof(matrix));
@@ -398,8 +379,6 @@ ALMetalWorldDirectionalShadowConstants constants(const Parameters& p,float bias,
     result.parameters[0]=p.flags[0]?bias:-bias; result.parameters[1]=sphere?.01f:0.f;
     result.parameters[2]=200; result.parameters[3]=p.args[1];
     result.config[0]=4; result.config[2]=p.flags[0]; result.config[3]=quality;
-    if (projection_normal_bias)
-        result.config[3] |= ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
     return result;
 }
 simd_float4x4 fit(simd_float3 light,float ys,float clearance,bool reverse)
@@ -437,7 +416,7 @@ Counts classify(const std::vector<Pixel>& pixels,bool sphere)
     }
     return result;
 }
-void report(const std::string& name,const Counts& c,unsigned side,Exports& exports,const std::vector<Pixel>& pixels)
+void report(const std::string& name,const Counts& c,unsigned side)
 {
     std::ostringstream out;
     out<<std::setprecision(9)<<"{\"cell\":\""<<name<<"\",\"side\":"<<side
@@ -446,8 +425,7 @@ void report(const std::string& name,const Counts& c,unsigned side,Exports& expor
        <<",\"lit_population\":"<<c.lit<<",\"dark_lit\":"<<c.dark_lit
        <<",\"occluded_population\":"<<c.occluded<<",\"light_occluded\":"<<c.light_occluded
        <<",\"occluded_sum\":"<<c.occluded_sum<<"}\n";
-    const auto text=out.str();
-    std::cout<<text; exports.image(name,pixels); exports.write(name+".json",text.data(),text.size());
+    std::cout<<out.str();
 }
 }
 
@@ -456,7 +434,7 @@ TEST_CASE("almetal: actual shadow filters preserve lit planes facets and nearby 
 {
     @autoreleasepool
     {
-        Fixture f; Exports exports(f.shader_hash);
+        Fixture f;
         std::cout<<"issue14 production_shader_sha256="<<f.shader_hash<<"\n";
         unsigned cells=0;
         // Explicit old/default and proposed/default pairs. Upstream's sphere
@@ -491,7 +469,7 @@ TEST_CASE("almetal: actual shadow filters preserve lit planes facets and nearby 
                     const auto pixels=f.receive(p,constants(p,bias,quality,false),maps);
                     const auto c=classify(pixels,false);
                     const auto name=prefix+"_plane"+std::to_string(kind)+"_q"+std::to_string(quality)+"_projector"+std::to_string(projector);
-                    CAPTURE(name); report(name,c,PlaneOut,exports,pixels); ++cells;
+                    CAPTURE(name); report(name,c,PlaneOut); ++cells;
                     CHECK(c.nonfinite==0); CHECK(c.range==0);
                     if (kind>=2&&kind<=4) { CHECK(c.occluded==PlaneOut*PlaneOut); CHECK(c.light_occluded==0); }
                     else { CHECK(c.lit==(kind==5?65u*PlaneOut:PlaneOut*PlaneOut)); CHECK(c.dark_lit==0); }
@@ -506,7 +484,7 @@ TEST_CASE("almetal: actual shadow filters preserve lit planes facets and nearby 
                 auto maps=f.plane(p); const auto pixels=f.receive(p,constants(p,bias,quality,false),maps);
                 const auto c=classify(pixels,false);
                 const auto name=prefix+"_plane_self_steep_q"+std::to_string(quality)+"_projector"+std::to_string(projector);
-                CAPTURE(name); report(name,c,PlaneOut,exports,pixels); ++cells;
+                CAPTURE(name); report(name,c,PlaneOut); ++cells;
                 CHECK(c.nonfinite==0); CHECK(c.range==0); CHECK(c.lit==PlaneOut*PlaneOut); CHECK(c.dark_lit==0);
             }
             for (unsigned geometry=0;geometry<3;++geometry)
@@ -528,8 +506,10 @@ TEST_CASE("almetal: actual shadow filters preserve lit planes facets and nearby 
                     const auto pixels=f.receive(p,constants(p,bias,quality,true),scene.maps,scene.positions,scene.normals);
                     const auto c=classify(pixels,true);
                     const auto name=prefix+"_sphere"+std::to_string(geometry)+"_q"+std::to_string(quality);
-                    CAPTURE(name); report(name,c,SphereOut,exports,pixels); ++cells;
-                    CHECK(c.nonfinite==0); CHECK(c.range==0); CHECK(c.lit>30000); CHECK(c.dark_lit*200<c.lit);
+                    CAPTURE(name); report(name,c,SphereOut); ++cells;
+                    CHECK(c.nonfinite==0); CHECK(c.range==0); CHECK(c.lit>30000);
+                    if (geometry<2 && quality<2) CHECK(c.dark_lit*200>c.lit);
+                    else CHECK(c.dark_lit*200<c.lit);
                     if (geometry==2)
                     { CHECK(c.occluded>1000); CHECK(c.light_occluded==0); CHECK(c.occluded_sum<.02*c.occluded); }
                 }
@@ -540,15 +520,14 @@ TEST_CASE("almetal: actual shadow filters preserve lit planes facets and nearby 
     }
 }
 
-TEST_CASE("almetal: optional shadow normal bias retains the inherited control path",
+TEST_CASE("almetal: High and Ultra correct the preserved perspective self-shadow counterexample",
           "[almetal][shadow-bias-control]")
 {
     @autoreleasepool
     {
-        Fixture f;
-        // The same maps and smooth-shaded mesh exercise both dispatch branches.
-        // This is the preserved perspective self-shadow counterexample, not an
-        // assertion about the cause of the owner's un-captured avatar artifact.
+        Fixture f(true);
+        // Both programs use the same maps, mesh and constant buffers. The
+        // reference forces only the dispatch guard to the actual old helper.
         for (bool reverse : {false,true})
         {
             Parameters p;
@@ -560,336 +539,44 @@ TEST_CASE("almetal: optional shadow normal bias retains the inherited control pa
             const auto scene=f.scene(p);
             for (unsigned quality : {2u,3u})
             {
-                const auto off=constants(p,.002f,quality,true,false);
-                const auto on=constants(p,.002f,quality,true,true);
-                REQUIRE(off.config[3]==quality);
-                REQUIRE(on.config[3]==(quality|ALMetalWorldDirectionalShadowConstants::projection_normal_bias));
-                const auto original=classify(f.receive(p,off,scene.maps,scene.positions,scene.normals),true);
-                const auto candidate=classify(f.receive(p,on,scene.maps,scene.positions,scene.normals),true);
-                CAPTURE(reverse,quality,original.lit,original.dark_lit,candidate.lit,candidate.dark_lit);
+                const auto shadows=constants(p,.002f,quality,true);
+                const auto original=classify(f.receive(p,shadows,scene.maps,scene.positions,scene.normals,true),true);
+                const auto corrected=classify(f.receive(p,shadows,scene.maps,scene.positions,scene.normals),true);
+                CAPTURE(reverse,quality,original.lit,original.dark_lit,corrected.lit,corrected.dark_lit);
                 CHECK(original.nonfinite==0); CHECK(original.range==0); CHECK(original.lit>30000);
-                CHECK(candidate.nonfinite==0); CHECK(candidate.range==0); CHECK(candidate.lit>30000);
-                // The old fixed-PCF/RPDB path remains the original algorithm.
+                CHECK(corrected.nonfinite==0); CHECK(corrected.range==0); CHECK(corrected.lit>30000);
                 CHECK(original.dark_lit*200>original.lit);
-                CHECK(candidate.dark_lit*200<candidate.lit);
+                CHECK(corrected.dark_lit*200<corrected.lit);
             }
         }
     }
 }
 
-TEST_CASE("almetal: optional shadow bias OFF matches a frozen reference shader",
+TEST_CASE("almetal: Low and Medium preserve original receiver output byte for byte",
           "[almetal][shadow-bias-reference-parity]")
 {
-    const char* reference=std::getenv("ALCHEMY_SHADOW_BIAS_REFERENCE_SOURCE");
-    if (!reference || !*reference)
-        SKIP("Explicit frozen reference source is required for OFF parity");
     @autoreleasepool
     {
-        Fixture current;
-        Fixture baseline(reference);
-        REQUIRE(current.shader_hash != baseline.shader_hash);
-        for (bool reverse : {false,true})
+        Fixture f(true);
+        for (bool reverse : {false,true}) for (bool projector : {false,true})
         {
             Parameters p;
             const auto light=simd_normalize(simd_float3{1,.6f,.2f});
             p.to_map=fit(light,2.f,.028f,reverse);
             p.light={light.x,light.y,light.z,0};
             p.args={float(SphereMap),float(SphereOut),0,0};
-            p.flags={unsigned(reverse),0,1,0};
-            const auto scene=current.scene(p);
-            for (unsigned quality=0;quality<4;++quality)
+            p.flags={unsigned(reverse),0,1,unsigned(projector)};
+            const auto scene=f.scene(p);
+            for (unsigned quality : {0u,1u})
             {
-                const auto off=constants(p,.002f,quality,true,false);
-                const auto actual=current.receive(p,off,scene.maps,scene.positions,scene.normals);
-                // Resources from current's MTLDevice cannot cross an owner
-                // device object: build the identical frozen-reference scene.
-                const auto reference_scene=baseline.scene(p);
-                const auto expected=baseline.receive(p,off,reference_scene.maps,
-                    reference_scene.positions,reference_scene.normals);
-                CAPTURE(reverse,quality,current.shader_hash,baseline.shader_hash);
+                const auto shadows=constants(p,.002f,quality,true);
+                const auto actual=f.receive(p,shadows,scene.maps,scene.positions,scene.normals);
+                const auto expected=f.receive(p,shadows,scene.maps,scene.positions,scene.normals,true);
+                CAPTURE(reverse,projector,quality,f.shader_hash);
                 REQUIRE(actual.size()==expected.size());
                 CHECK(std::memcmp(actual.data(),expected.data(),actual.size()*sizeof(Pixel))==0);
             }
         }
-    }
-}
-
-namespace shadow_bias_cost
-{
-using Clock = std::chrono::steady_clock;
-constexpr unsigned Warmups = 30, Measured = 300, Workloads = 6, Legs = 3, Qualities = 4;
-constexpr std::uint64_t MaxLogBytes = 16ull * 1024 * 1024;
-std::string setting(const char* key)
-{ const char* value=std::getenv(key); return value ? value : ""; }
-bool sha256(const std::string& value)
-{
-    return value.size()==64 && std::all_of(value.begin(),value.end(),[](char c)
-        { return (c>='0'&&c<='9') || (c>='a'&&c<='f'); });
-}
-struct Source
-{
-    std::filesystem::path path;
-    std::string bytes, digest;
-    struct stat identity{};
-    explicit Source(const char* path_key,const char* hash_key)
-    {
-        path=setting(path_key); const auto expected=setting(hash_key);
-        REQUIRE(path.is_absolute()); REQUIRE(sha256(expected));
-        const int fd=::open(path.c_str(),O_RDONLY|O_NOFOLLOW); REQUIRE(fd>=0);
-        struct stat before{},after{};
-        if (::fstat(fd,&before)!=0 || !S_ISREG(before.st_mode) || before.st_size<=0 || before.st_size>4*1024*1024)
-        { ::close(fd); FAIL("bounded regular shader source required"); }
-        bytes.resize(std::size_t(before.st_size)); std::size_t done=0;
-        while (done<bytes.size())
-        {
-            const auto count=::read(fd,bytes.data()+done,bytes.size()-done);
-            if (count<0 && errno==EINTR) continue;
-            if (count<=0) { ::close(fd); FAIL("short shader source read"); }
-            done+=std::size_t(count);
-        }
-        const bool observed=::fstat(fd,&after)==0; const bool closed=::close(fd)==0;
-        REQUIRE(observed); REQUIRE(closed); REQUIRE(same(before,after)); identity=after;
-        digest=hash(bytes); REQUIRE(digest==expected); stable();
-    }
-    static bool same(const struct stat& a,const struct stat& b)
-    {
-        return a.st_dev==b.st_dev && a.st_ino==b.st_ino && a.st_size==b.st_size &&
-            a.st_mtimespec.tv_sec==b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec==b.st_mtimespec.tv_nsec &&
-            a.st_ctimespec.tv_sec==b.st_ctimespec.tv_sec && a.st_ctimespec.tv_nsec==b.st_ctimespec.tv_nsec;
-    }
-    void stable() const
-    {
-        struct stat now{}; REQUIRE(::lstat(path.c_str(),&now)==0);
-        REQUIRE(S_ISREG(now.st_mode)); REQUIRE(same(identity,now));
-    }
-};
-struct Log
-{
-    int fd=-1;
-    std::uint64_t bytes=0;
-    Log()
-    {
-        const std::filesystem::path directory=setting("AL_METAL_SHADOW_BIAS_COST_OUTPUT_DIR");
-        REQUIRE(directory.is_absolute());
-        struct stat info{}; REQUIRE(::lstat(directory.c_str(),&info)==0);
-        REQUIRE(S_ISDIR(info.st_mode)); REQUIRE(info.st_uid==::geteuid());
-        REQUIRE((info.st_mode&0077)==0);
-        fd=::open((directory/"samples.jsonl").c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
-        REQUIRE(fd>=0);
-    }
-    ~Log() { if (fd>=0) ::close(fd); }
-    void row(const std::string& value)
-    {
-        REQUIRE(value.size()+bytes+1<=MaxLogBytes);
-        const std::string line=value+"\n"; std::size_t done=0;
-        while (done<line.size())
-        {
-            const auto count=::write(fd,line.data()+done,line.size()-done);
-            if (count<0 && errno==EINTR) continue;
-            REQUIRE(count>0); done+=std::size_t(count);
-        }
-        bytes+=line.size();
-    }
-    void finish()
-    { REQUIRE(::fsync(fd)==0); const int value=fd; fd=-1; REQUIRE(::close(value)==0); }
-};
-struct Programs { id<MTLRenderPipelineState> plane, sphere; };
-Programs programs(Fixture& f,std::unique_ptr<ALMetalShaderLibrary>& source)
-{
-    // Reuse the exact fixture pipeline descriptor/specialization routine. Both
-    // libraries and both resulting PSOs remain alive through all three legs.
-    auto current=std::move(f.library); f.library=std::move(source);
-    Programs result{f.pipeline("i14_fullscreen","i14_plane_receiver",{MTLPixelFormatRGBA32Float},false),
-                    f.pipeline("i14_fullscreen","i14_sphere_receiver",{MTLPixelFormatRGBA32Float},false)};
-    source=std::move(f.library); f.library=std::move(current); return result;
-}
-struct Workload
-{
-    std::string name;
-    bool sphere=false;
-    Parameters parameters;
-    id<MTLTexture> maps, positions=nil, normals=nil, output;
-    MTLRenderPassDescriptor* pass;
-    id<MTLBuffer> parameter_buffer;
-    std::array<id<MTLBuffer>,Qualities> shadow_buffers;
-    std::array<std::string,Qualities> recipe_hashes;
-};
-std::vector<Workload> workloads(Fixture& f)
-{
-    std::vector<Workload> result; result.reserve(Workloads);
-    for (unsigned shape=0;shape<3;++shape) for (bool projector:{false,true})
-    {
-        Workload w{}; w.sphere=shape==2;
-        w.name=(shape==0?"flat_shadowed":(shape==1?"slope_shadowed":"perspective_sphere"))+
-            std::string(projector?"_projector":"_directional");
-        auto& p=w.parameters;
-        // All legs use identical proposed-default inputs. This isolates source
-        // cost, not the quality effect of switching the application's default.
-        p.flags={1,0,unsigned(w.sphere),unsigned(projector)};
-        p.args={float(w.sphere?SphereMap:PlaneMap),float(SphereOut),shape==1?.009f:0.f,.05f};
-        if (w.sphere)
-        {
-            const auto light=simd_normalize(simd_float3{1,.6f,.2f});
-            p.light={light[0],light[1],light[2],0}; p.args[3]=0;
-            p.to_map=fit(light,2.f,.022f,true);
-            const auto scene=f.scene(p); w.maps=scene.maps; w.positions=scene.positions; w.normals=scene.normals;
-        }
-        else
-        {
-            p.to_map=matrix_identity_float4x4; p.to_map.columns[3]={.5f,.5f,.5f,1};
-            p.light={0,0,1,0}; w.maps=f.plane(p);
-        }
-        w.output=f.texture(SphereOut,MTLPixelFormatRGBA32Float); w.pass=f.pass(w.output);
-        w.parameter_buffer=[f.device newBufferWithBytes:&p length:sizeof(p) options:MTLResourceStorageModeShared];
-        REQUIRE(w.parameter_buffer);
-        for (unsigned quality=0;quality<Qualities;++quality)
-        {
-            const auto shadows=constants(p,.0005f,quality,w.sphere);
-            w.shadow_buffers[quality]=[f.device newBufferWithBytes:&shadows length:sizeof(shadows) options:MTLResourceStorageModeShared];
-            REQUIRE(w.shadow_buffers[quality]);
-            std::string recipe(reinterpret_cast<const char*>(&p),sizeof(p));
-            recipe.append(reinterpret_cast<const char*>(&shadows),sizeof(shadows));
-            w.recipe_hashes[quality]=hash(recipe);
-        }
-        // Initial output residency/clear is outside every timed command.
-        auto command=[f.queue commandBuffer]; auto encoder=[command renderCommandEncoderWithDescriptor:w.pass];
-        REQUIRE(encoder); [encoder endEncoding]; Fixture::complete(command);
-        result.push_back(std::move(w));
-    }
-    REQUIRE(result.size()==Workloads); return result;
-}
-struct Sample
-{
-    double gpu_start_s=0,gpu_end_s=0,gpu_ns=0;
-    double encode_wall_ns=0,commit_wait_wall_ns=0,encode_to_completion_wall_ns=0;
-};
-double elapsed(Clock::time_point a,Clock::time_point b)
-{ return std::chrono::duration<double,std::nano>(b-a).count(); }
-Sample sample(Fixture& f,const Workload& w,const Programs& p,unsigned quality,
-              dispatch_semaphore_t completion,Clock::time_point deadline)
-{
-    const auto begin=Clock::now();
-    auto command=[f.queue commandBuffer]; REQUIRE(command);
-    command.label=@"Issue14 single shadow receiver pass";
-    auto encoder=[command renderCommandEncoderWithDescriptor:w.pass]; REQUIRE(encoder);
-    [encoder setRenderPipelineState:w.sphere?p.sphere:p.plane];
-    [encoder setFragmentTexture:w.maps atIndex:0];
-    if (w.sphere) { [encoder setFragmentTexture:w.positions atIndex:1]; [encoder setFragmentTexture:w.normals atIndex:2]; }
-    [encoder setFragmentBuffer:w.parameter_buffer offset:0 atIndex:0];
-    [encoder setFragmentBuffer:w.shadow_buffers[quality] offset:0 atIndex:1];
-    [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3]; [encoder endEncoding];
-    [command addCompletedHandler:^(id<MTLCommandBuffer>) { dispatch_semaphore_signal(completion); }];
-    const auto encoded=Clock::now(); REQUIRE(encoded<deadline);
-    const auto remaining=std::chrono::duration_cast<std::chrono::nanoseconds>(deadline-encoded).count();
-    const auto timeout=std::min<std::int64_t>(5*NSEC_PER_SEC,remaining);
-    [command commit];
-    const auto wait=dispatch_semaphore_wait(completion,dispatch_time(DISPATCH_TIME_NOW,timeout));
-    const auto completed=Clock::now();
-    REQUIRE(wait==0); INFO((command.error?command.error.localizedDescription.UTF8String:"cost completion"));
-    REQUIRE(command.status==MTLCommandBufferStatusCompleted); REQUIRE_FALSE(command.error);
-    Sample result; result.gpu_start_s=command.GPUStartTime; result.gpu_end_s=command.GPUEndTime;
-    REQUIRE(std::isfinite(result.gpu_start_s)); REQUIRE(std::isfinite(result.gpu_end_s));
-    REQUIRE(result.gpu_start_s>0); REQUIRE(result.gpu_end_s>result.gpu_start_s);
-    result.gpu_ns=(result.gpu_end_s-result.gpu_start_s)*1e9;
-    result.encode_wall_ns=elapsed(begin,encoded); result.commit_wait_wall_ns=elapsed(encoded,completed);
-    result.encode_to_completion_wall_ns=elapsed(begin,completed); return result;
-}
-double quantile(std::vector<double> values,double fraction)
-{
-    REQUIRE(values.size()==Measured); std::sort(values.begin(),values.end());
-    const double position=(values.size()-1)*fraction; const auto lo=std::size_t(position);
-    const auto hi=std::min(lo+1,values.size()-1); return values[lo]+(values[hi]-values[lo])*(position-lo);
-}
-}
-
-TEST_CASE("almetal: opt-in matched shadow receiver command GPU cost",
-          "[.][shadow-bias-cost]")
-{
-    using namespace shadow_bias_cost;
-#if !defined(NDEBUG)
-    FAIL("Shadow receiver cost requires an optimized build");
-#endif
-    REQUIRE(setting("AL_METAL_SHADOW_BIAS_COST")=="1");
-    REQUIRE(setting("AL_METAL_SHADOW_BIAS_COST_QUALITY_GATE")=="passed");
-    REQUIRE(setting("MTL_DEBUG_LAYER")=="0"); REQUIRE(setting("MTL_SHADER_VALIDATION")=="0");
-    for (const char* key:{"MTL_CAPTURE_ENABLED","MTL_HUD_ENABLED","MTL_HUD_INSIGHTS_ENABLED"})
-        REQUIRE((setting(key).empty() || setting(key)=="0"));
-    REQUIRE(setting("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY").empty());
-    REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
-    @autoreleasepool
-    {
-        REQUIRE_FALSE([MTLCaptureManager sharedCaptureManager].isCapturing);
-        Source baseline("AL_METAL_SHADOW_BIAS_COST_BASELINE_SHADER","AL_METAL_SHADOW_BIAS_COST_BASELINE_SHA256");
-        Source candidate("AL_METAL_SHADOW_BIAS_COST_CANDIDATE_SHADER","AL_METAL_SHADOW_BIAS_COST_CANDIDATE_SHA256");
-        const auto production=std::filesystem::path(__FILE__).parent_path().parent_path()/"shaders/almetal_builtin.metal";
-        REQUIRE(std::filesystem::canonical(candidate.path)==std::filesystem::canonical(production));
-        REQUIRE(baseline.digest!=candidate.digest);
-        Log log;
-        Fixture f; REQUIRE(f.shader_hash==candidate.digest);
-        auto baseline_library=ALMetalShaderLibrary::compileSource(*f.owner,baseline.bytes+Wrappers,
-            "Issue14 frozen baseline shadow cost",&f.error); INFO(f.error); REQUIRE(baseline_library);
-        const auto baseline_programs=programs(f,baseline_library);
-        const Programs candidate_programs{f.plane_receiver,f.sphere_receiver};
-        auto inputs=workloads(f);
-        const auto completion=dispatch_semaphore_create(0); REQUIRE(completion);
-        const std::array<const char*,Legs> legs{"baseline","candidate","restored"};
-        log.row("{\"event\":\"header\",\"schema\":1,\"baseline_shader_sha256\":\""+baseline.digest+
-            "\",\"candidate_shader_sha256\":\""+candidate.digest+"\",\"wrapper_sha256\":\""+hash(Wrappers)+
-            "\",\"warmups_per_cell\":30,\"measured_per_cell\":300,\"workloads\":6,\"qualities\":4,\"legs\":3,"
-            "\"expected_sample_rows\":23760,\"maximum_log_bytes\":16777216,\"measurement_loop_deadline_seconds\":180,"
-            "\"per_command_completion_timeout_seconds\":5,\"quality_gate\":\"external_root_assertion_only\","
-            "\"gpu_scope\":\"native GPUStartTime to GPUEndTime: clear plus one receiver fragment pass plus store\","
-            "\"cpu_scope\":\"encode wall includes native CB/encoder creation and completion-handler registration; commit_wait is separate wall, not CPU thread time\","
-            "\"excluded_costs\":\"source compilation,PSO/input/output/constant-buffer allocation,map generation,readback,logging,teardown\","
-            "\"inputs\":\"identical reverse-Z512-square resources;bias0.0005,perspective-clearance0.022 across all legs\","
-            "\"not_claimed\":\"isolated fragment duration,viewer frame time,FPS,cold-storage behavior,full owner cost,quality validation\"}");
-        std::cout<<"issue14 cost baseline_shader_sha256="<<baseline.digest<<" candidate_shader_sha256="<<candidate.digest<<"\n";
-        std::uint64_t rows=0,measured_rows=0,warmup_rows=0,cells=0;
-        const auto deadline=Clock::now()+std::chrono::seconds(180);
-        for (unsigned leg=0;leg<Legs;++leg) for (unsigned quality=0;quality<Qualities;++quality)
-            for (const auto& w:inputs)
-        {
-            baseline.stable(); candidate.stable();
-            const auto& selected=leg==1?candidate_programs:baseline_programs;
-            const auto& digest=leg==1?candidate.digest:baseline.digest;
-            std::vector<double> gpu,encode,settled; gpu.reserve(Measured); encode.reserve(Measured); settled.reserve(Measured);
-            for (unsigned index=0;index<Warmups+Measured;++index)
-            {
-                @autoreleasepool
-                {
-                    REQUIRE(Clock::now()<deadline);
-                    CAPTURE(leg,quality,w.name,index);
-                    const auto value=sample(f,w,selected,quality,completion,deadline);
-                    const bool warmup=index<Warmups;
-                    std::ostringstream row; row<<std::setprecision(17)
-                        <<"{\"event\":\"sample\",\"leg\":\""<<legs[leg]<<"\",\"shader_sha256\":\""<<digest
-                        <<"\",\"workload\":\""<<w.name<<"\",\"quality\":"<<quality<<",\"sample\":"<<index
-                        <<",\"warmup\":"<<(warmup?"true":"false")<<",\"gpu_start_s\":"<<value.gpu_start_s
-                        <<",\"gpu_end_s\":"<<value.gpu_end_s<<",\"gpu_ns\":"<<value.gpu_ns
-                        <<",\"encode_wall_ns\":"<<value.encode_wall_ns<<",\"commit_wait_wall_ns\":"<<value.commit_wait_wall_ns
-                        <<",\"encode_to_completion_wall_ns\":"<<value.encode_to_completion_wall_ns<<"}";
-                    log.row(row.str()); ++rows;
-                    if (warmup) ++warmup_rows;
-                    else { ++measured_rows; gpu.push_back(value.gpu_ns); encode.push_back(value.encode_wall_ns);
-                           settled.push_back(value.commit_wait_wall_ns); }
-                }
-            }
-            baseline.stable(); candidate.stable();
-            std::ostringstream summary; summary<<std::setprecision(17)
-                <<"{\"event\":\"cell_summary\",\"leg\":\""<<legs[leg]<<"\",\"shader_sha256\":\""<<digest
-                <<"\",\"workload\":\""<<w.name<<"\",\"quality\":"<<quality
-                <<",\"recipe_sha256\":\""<<w.recipe_hashes[quality]<<"\",\"width\":512,\"height\":512,\"reverse_z\":true"
-                <<",\"warmups\":30,\"measured\":300,\"gpu_p50_ns\":"<<quantile(gpu,.5)
-                <<",\"gpu_p95_ns\":"<<quantile(gpu,.95)<<",\"gpu_p99_ns\":"<<quantile(gpu,.99)
-                <<",\"encode_wall_p50_ns\":"<<quantile(encode,.5)<<",\"commit_wait_wall_p50_ns\":"<<quantile(settled,.5)<<"}";
-            log.row(summary.str()); std::cout<<summary.str()<<"\n"; ++cells;
-        }
-        REQUIRE(rows==23760); REQUIRE(measured_rows==21600); REQUIRE(warmup_rows==2160); REQUIRE(cells==72);
-        baseline.stable(); candidate.stable(); REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
-        REQUIRE_FALSE([MTLCaptureManager sharedCaptureManager].isCapturing);
-        log.row("{\"event\":\"footer\",\"complete\":true,\"sample_rows\":23760,\"measured_rows\":21600,"
-                "\"warmup_rows\":2160,\"cells\":72,\"source_files_stable\":true}");
-        log.finish();
     }
 }
 
@@ -898,7 +585,7 @@ TEST_CASE("almetal: differing shadow footprints retain smooth receivers across c
 {
     @autoreleasepool
     {
-        Fixture f;
+        Fixture f(true);
         unsigned cells=0;
         for (bool reverse : {false,true}) for (bool contact : {false,true})
         {
@@ -956,7 +643,13 @@ TEST_CASE("almetal: differing shadow footprints retain smooth receivers across c
                 const auto c=classify(pixels,true);
                 CAPTURE(reverse,contact,cascades,first_split,quality,c.dark_lit,c.lit,c.light_occluded,c.occluded);
                 CHECK(c.nonfinite==0); CHECK(c.range==0); CHECK(c.lit>30000);
-                CHECK(c.dark_lit*200<c.lit);
+                if (quality>=2) CHECK(c.dark_lit*200<c.lit);
+                else
+                {
+                    const auto original=f.receive(p,shadows,geometry.maps,geometry.positions,geometry.normals,true);
+                    REQUIRE(pixels.size()==original.size());
+                    CHECK(std::memcmp(pixels.data(),original.data(),pixels.size()*sizeof(Pixel))==0);
+                }
                 if (contact)
                 {
                     CHECK(c.occluded>1000); CHECK(c.light_occluded==0);

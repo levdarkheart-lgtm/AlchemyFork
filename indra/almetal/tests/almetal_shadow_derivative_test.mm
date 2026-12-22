@@ -189,7 +189,7 @@ TEST_CASE("almetal: PCSS projective plane derivatives are independent of constan
         REQUIRE(output->write(0, actual.data(), actual.size()*sizeof(actual[0]), &error));
         ALMetalWorldDirectionalShadowConstants shadows;
         shadows.resolution[0] = 128; shadows.resolution[1] = 256;
-        shadows.config[3] = 3u | ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
+        shadows.config[3] = 3u;
         auto command = device->makeCommandBuffer("Analytic PCSS projective derivative control", &error); REQUIRE(command);
         auto encoder = ALMetalComputeEncoder::begin(*command,"Actual extracted PCSS derivatives",&error); REQUIRE(encoder);
         REQUIRE(encoder->setPipeline(*pipeline,&error));

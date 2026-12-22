@@ -251,8 +251,7 @@ struct Fixture
         shadows.constants.parameters[0] = reverse ? .0005f : -.0005f;
         shadows.constants.parameters[1] = 0.f;
         shadows.constants.config[2] = reverse;
-        shadows.constants.config[3] = 3u | ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
-        // Ultra exercises the optional unclamped RPDB path.
+        shadows.constants.config[3] = 3u; // Ultra exercises the corrected unclamped RPDB path.
     }
 
     void setDepthLayerShadow(bool occluded)
@@ -379,12 +378,11 @@ TEST_CASE("Main light-map legacy metadata cannot rotate geometry normals or rece
 {
     for (bool high_precision : {false, true})
     for (bool shadow : {false, true})
-    for (bool projection_normal_bias : {false, true})
+    for (unsigned quality : {0u,1u,2u,3u})
     {
-        CAPTURE(high_precision, shadow, projection_normal_bias);
+        CAPTURE(high_precision, shadow, quality);
         Fixture f(high_precision);
-        if (projection_normal_bias)
-            f.shadows.constants.config[3] |= ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
+        f.shadows.constants.config[3] = quality;
         const auto baseline = f.render(0.f, false, shadow);
         for (float metadata : {.25f, .5f, .75f, 1.f})
         {
@@ -411,12 +409,11 @@ TEST_CASE("Main light-map PBR geometry payload still controls SSAO and shadow re
           "[almetal][light-map-normal-contract]")
 {
     for (bool high_precision : {false, true})
-    for (bool projection_normal_bias : {false, true})
+    for (unsigned quality : {0u,1u,2u,3u})
     {
-        CAPTURE(high_precision, projection_normal_bias);
+        CAPTURE(high_precision, quality);
         Fixture f(high_precision);
-        if (projection_normal_bias)
-            f.shadows.constants.config[3] |= ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
+        f.shadows.constants.config[3] = quality;
         const auto aligned = f.render(f.packedGeometricNormal(1.f / 3.f, .5f), true, true);
         const auto perpendicular = f.render(f.packedGeometricNormal(.5f, 1.f), true, true);
         unsigned ao_changes = 0, shadow_changes = 0;
@@ -710,10 +707,10 @@ TEST_CASE("Deferred perspective projector preserves PBR geometric lit and contac
                     CHECK(changed >= 16); // The actual PBR consumer sees the shading perturbation.
                 }
                 light.shadow_channel = 0;
-                for (unsigned quality = 0; quality < 4; ++quality)
+                for (unsigned quality : {2u,3u})
                 {
                     CAPTURE(quality);
-                    shadows.constants.config[3] = quality | ALMetalWorldDirectionalShadowConstants::projection_normal_bias;
+                    shadows.constants.config[3] = quality;
                     const auto actual = projectorPixels(f, scene);
                     unsigned lit = 0, contact = 0;
                     for (unsigned y = 4; y < 28; ++y) for (unsigned x = 0; x < 16; ++x)
