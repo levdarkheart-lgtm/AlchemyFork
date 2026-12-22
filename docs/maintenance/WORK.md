@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-[Issue164 — PPD815 production crash](../metal/work/active/issue-164-cache-bounds.md):70271/de9b5c9ebd retains minimal old repair with actual removal regression.128ASan/UBSan checks,2cache CTests, native build/tooling/source/app gates pass.815closed by explicit owner direction with live-test limits preserved; guarded main/push in progress, no release requested.
+[Issue164 — PPD815 merged and closed](../metal/work/active/issue-164-cache-bounds.md): [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165)/92075282a0 is on GitHub/local main with guard verified.128corrective checks,2cache CTests/native70271/app/tooling gates pass; owner directs815closure. Existing current viewer retained; no new release. No remaining source promotion action; reopen815on recurrence.
 
 [Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started from immutable merge SHA/publish=true. Qualification unchanged; docs CI passes, native/release still pending. Do not redispatch; current viewer and live-feature evidence boundary retained.
 

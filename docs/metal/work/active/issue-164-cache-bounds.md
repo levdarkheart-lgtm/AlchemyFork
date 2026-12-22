@@ -9,7 +9,7 @@
 - Root owns records/build/integration. Parallel source/test work is isolated with exclusive llvocache.cpp and recovery fixture/generator ownership. Reviewer checks source contracts independently.
 - Validation plan: actual production bounds/removal bodies under ASan/UBSan, old failing control and fixed recovery/parent-first/retained-child cases; canonical native build and relevant existing cache/recovery tests; harness/tooling/strict source/app gates. No broad performance study or runtime settings/cache reset.
 - Current owner session: PID51523, exact installed70267, PNJ confirmed. Read-only watcher53438 starts08:41:26UTC after complete retrospective byte-zero scan; startup08:28:07–watch start was not continuously watched live. Existing viewer stays running. Raw evidence/private current-watch data under `/Users/dekstroza/.codex/private/alchemy/crash-20261222-082806/`.
-- Status: corrected source and native70271 qualify; PPD815 closed by explicit owner instruction with verification/limits retained. Guarded main/push in progress; full346slice scan passes.
+- Status: corrected source and native70271 qualify; PPD815 closed by explicit owner instruction with verification/limits retained. Merged/pushed via PR165 at92075282a0; local/GitHub main synchronized and full346slice scan passes.
 
 ## Repair and corrective verification
 
@@ -25,3 +25,11 @@
 ## Closure and publication boundary
 
 Owner explicitly requests closing PPD815 and merging/pushing this repair. The closed record denotes corrective mechanism verification plus that explicit owner closure/acceptance decision; it **does not claim a new owner-run/live retest**. No validation gate was weakened to hide missing evidence. Earlier incomplete/failed tests, old unmerged repair and original runtime histories remain under the same ID. Source publication/closure is authorized for this scope; a new release is not requested. Verify current base, expected PR head, prospective tree and required checks immediately before guarded merge; synchronize local main afterward.
+
+## Published main receipt
+
+- [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165) merged with expected head750d234477 at `92075282a099e4edcf5ca8609734e512f9e66845`. Issue164 auto-closed. Actual tree71708b39b378127946aab033155285d0ee7066e5 equals the reviewed prospective/head tree; source/build/tool inputs equal qualified70271/de9b5c9ebd. The child guard is explicitly verified in fetched origin/main. Local main fast-forwarded cleanly to the same SHA.
+- PPD815 is retained in full with verified/closed status, original failure/old unmerged lineage, exact new crash proof and128corrective checks. Closure basis is the owner's explicit instruction after qualification, not an invented new owner-run/live pass. Reopen this same ID on recurrence.
+- Main has no configured branch protection/rulesets/required hosted checks at fresh premerge queries. Optional docs/native jobs were in progress at merge; pending is not pass. No checks bypassed and no new release/tag dispatch. Later receipt updates are documentation only.
+- Current installed/running70267 was not replaced or restarted. Separately named local70271 app is available, not launched; its local SDK27.3 interpolation limitation is unchanged. Read-only watcher53438 remains bound to current PID51523 until process exit; historical startup-to08:41:26 live-watch gap remains disclosed.
+- No remaining source publication action for this defect. Retain private crash/source/app/positive+negative control/merge receipts, and inspect any new recurrence rather than repeating this promotion.
