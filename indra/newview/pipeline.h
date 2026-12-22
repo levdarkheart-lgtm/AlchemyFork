@@ -2131,7 +2131,6 @@ public:
     static LLVector3 RenderSSAOEffect;
     static F32 RenderShadowOffset;
     static F32 RenderShadowBias;
-    static bool RenderMetalShadowBiasCorrection;
     static F32 RenderSpotShadowOffset;
     static F32 RenderSpotShadowBias;
     static LLDrawable* RenderSpotLight;

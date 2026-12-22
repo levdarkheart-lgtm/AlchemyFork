@@ -21221,11 +21221,13 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
 - Next action: Owner compares local70281/sourcec7268d00e8 at the affected avatar/camera distances with experimentOFF/ON; keep interpolationOFF for this SDK27.3 build. Actual draw attribution and in-world cost remain pending. No publication authorization.
 - Verification: Owner reports the Shadows=None control removes the defect. Local70281/c726 builds and passes6selected API+GPU suites; final extended deferred739860assertions/6cases, frozen-main OFF parity335/1, shadow-pack27016/1 and app346ARM64/source/PNJ/SDK/ad-hoc gates pass. Actual avatar effect/cost and incident attribution are unproved; prior cost rejection remains historical evidence.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-22: Registered before code changes. Initial scope was actual failing-frame attribution. Owner subsequently explicitly requests trying the earlier cost-rejected correction in the viewer again; this authorizes a bounded local comparison, not promotion, private-evidence upload or a claim that its mechanism explains these pixels. Current owner viewer/settings remain unchanged during preparation.
 
 - 2026-12-22: Owner-requested defaultOFF prototype retry qualifies locally as70281 and opens at the login screen, normal profile/startup log watch. Saved shadow bias is preserved; no performance measurement, permanent repair acceptance, push or release. Actual failing-frame attribution remains outstanding.
+
+- 2026-12-22: Owner confirms70281 experimentON fixes the visible bands with no perceived major cost at High2; requests automaticHigh/Ultra only and retained Low/Medium path. Scoped visual acceptance is recorded; actual GPU draw attribution and quantitative cost remain unproved. Standing branch/PR authority applies after cleaned-candidate checks, not main merge/release. Final quality-policy qualification is pending.

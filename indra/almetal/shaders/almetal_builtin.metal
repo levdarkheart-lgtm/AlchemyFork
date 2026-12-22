@@ -8579,8 +8579,8 @@ static float almetal_filter_directional_shadow(
               quality, reverse_z);
 }
 
-// Owner-requested local retry of Issue14's projection-aware shadow bias.
-// This does not establish the reported avatar artifact's actual producer.
+// High/Ultra use projection-aware receiver bias. Low/Medium retain their
+// less expensive bounded receiver plane and per-block Gaussian references.
 static float2 almetal_shadow_receiver_plane_bias_corrected(
     float2 duvdx, float2 duvdy, float dzdx, float dzdy,
     float2 texel)
@@ -8663,9 +8663,9 @@ static float almetal_shadow_map_filter(
     constant ALMetalWorldDirectionalShadowConstants& shadows)
 {
     const float4x4 matrix = shadows.shadow_matrix[cascade];
-    // Local default-off Issue167 retry. The OFF route retains the original
-    // receiver math, including its bounded plane bias and block references.
-    if ((shadows.config.w & 0x8u) == 0u)
+    // Preserve the established Low/Medium receiver math. High/Ultra select
+    // the quality-qualified correction without an additional runtime flag.
+    if (almetal_shadow_quality(shadows) < 2u)
     {
         return almetal_filter_directional_shadow(
             shadow_maps, cascade, matrix * float4(position, 1.0),
@@ -13850,7 +13850,7 @@ fragment float4 almetal_world_projector_light_fragment(
             input.position.x, shadows.parameters.w - input.position.y);
         shadow = almetal_projector_shadow(
             shadow_maps, shadows, position.xyz,
-                      (shadows.config.w & 0x8u) != 0u ? geometric_normal : normal,
+            almetal_shadow_quality(shadows) >= 2u ? geometric_normal : normal,
             position_dx, position_dy, constants.config.y - 1u,
             gl_fragment_position / shadows.resolution.zw);
         shadow = clamp(shadow + constants.sampling.y, 0.0, 1.0);
@@ -14494,7 +14494,7 @@ static float2 almetal_world_light_map_value(
                 ? 1.0
                 : almetal_directional_shadow(
                       shadow_maps, shadows, position.xyz,
-                      (shadows.config.w & 0x8u) != 0u ? geometric_normal : normal,
+            almetal_shadow_quality(shadows) >= 2u ? geometric_normal : normal,
                       position_dx, position_dy,
                       gl_fragment_position / shadows.resolution.zw,
                       light_direction);

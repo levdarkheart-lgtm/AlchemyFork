@@ -21947,7 +21947,7 @@ TEST_CASE("almetal: native world G-buffer feeds exact deferred point lights", "[
               "invalid filter or cascade configuration");
         world_shadows.constants.parameters[2] = 200.f;
 
-        world_shadows.constants.config[3] = 0x10u;
+        world_shadows.constants.config[3] = 0x8u;
         error.clear();
         CHECK_FALSE(renderer->renderLightMap(light_map_scene, &error));
         CHECK(error ==
