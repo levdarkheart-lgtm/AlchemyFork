@@ -3925,12 +3925,6 @@
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
       "status": "ready_for_owner",
       "next_action": "Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance."
-    },
-    {
-      "id": "PPD-874",
-      "title": "Lightbox Highlights has little effect at white and an unqualified HDR response",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews local Highlights Review70296/source36898ad418 at Highlights0 then a negative value; keep Tab on its separate branch. Verify live binding/appearance and retain two independently reproduced baseline HDR-sample assertion failures before claiming full broader-suite/publication qualification. No current-session or profile mutation."
     }
   ]
 }

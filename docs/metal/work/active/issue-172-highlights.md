@@ -192,3 +192,37 @@ Tab qualification metadata is synchronized from c06e90597e for continuity,
 including its source-pinned local app and owner-pending status. This copies only
 PPD873 and its task ledger; no Tab product/test change is integrated. It prevents
 a later pickup from repeating already-completed Tab checks.
+
+## Owner acceptance and scoped main promotion authorization
+
+Owner states: "the highlights slider is fixed, merge to main and push to github".
+This accepts the offered70296/source36898ad418 repair and authorizes scoped source
+publication/default-branch merge. Tab remains on its separate local branch; no
+release or private-evidence publication requested. Broader fixture's two baseline
+assertion failures were disclosed in the handoff and remain unresolved; acceptance
+does not turn them into passes or certify the full suite. Required CI will be
+checked independently; do not bypass it or broaden this into unrelated repairs.
+
+Read-only identity establishes current owner-launched83539 at23:38:02UTC, exact
+review executable SHA8b72c4b3/source36898ad418, normal AlchemyNext profile and actual
+writer FD. Startup log identifies pnj2k0.3.0 floating-point as sole pixel decoder.
+New watcher83840 attaches23:44:15UTC and scans bytezero before following; startup
+live monitoring was missed while the owner launched/tested between turns. Logs
+retain asset/material failures, mirror warming, UI parser/dummy-control warnings
+and normal render eligibility notices; no whole-session clean claim. No agent
+launch, Quit, UI/profile change or shader reload performed.
+
+Cleanup review: product diff is only the native Highlights expression and tooltip;
+tests are meaningful response/chroma/continuity/extreme regressions and the
+explicit corrected operator oracle. No temporary logging, instrumentation,
+experimental selector, helper, setting or capture asset is shipping. PPD872/873
+and their task ledgers preserve registration/in-flight lineage only; no coat/Tab
+product or Tab test changes. All indra/tools product inputs equal accepted36898
+(the primary mirrored commit is b12715baf1); subsequent changes are documentation.
+
+Fetched origin/main remains ee1586cc0da7b6923556e6504ec311fee95cb066. GitHub branch
+metadata reports protected=false and no required status contexts; repository
+rulesets(including parents) is empty. Direct protection read through the plugin
+returns403, retained as an access limit rather than evidence of protection.
+Final PR head/base, prospective merge tree and CI will be checked immediately
+before the owner-authorized merge. No tag/release workflow dispatch is authorized.

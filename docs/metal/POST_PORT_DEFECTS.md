@@ -21280,16 +21280,16 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue172 Basic Highlights control
 - Discovered: 2026-12-22
 - Original reference: Owner reports little visible difference at Highlights minus1/plus1 with Color Grading and Basic enabled. Original PNGs are SDR; subsequent HEIC has an ISO HDR gain map. Neither constitutes an actual bound-input GPU capture or a matched HDR pair.
 - Evidence: [Issue172](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/149). Private source/log/image identities are retained; no private capture is published.
-- Next action: Owner reviews local Highlights Review70296/source36898ad418 at Highlights0 then a negative value; keep Tab on its separate branch. Verify live binding/appearance and retain two independently reproduced baseline HDR-sample assertion failures before claiming full broader-suite/publication qualification. No current-session or profile mutation.
+- Next action: Complete explicitly owner-authorized Highlights-only PR/main merge and GitHub push; keep Tab product repair on its branch. Preserve two independently reproduced baseline HDR-sample assertion failures and actual-frame/performance limits; no release authorized.
 - Verification: Gain correction retains scale/mask/order and zero behavior.14actual GPU cases/11734assertions,4EDR/postchain suites,grading-history CPU,canonical build,346ARM64/source/PNJ/SDK/import/ad-hoc/strict/matching-symbol checks pass. Broader case1828/1830 passes; identical two stale HDR-sample assertions persist with old library(API-only retry); original GPU1 old-library control times out before assertions. No owner scene/capture/acceptance or whole-suite pass.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -21300,3 +21300,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Owner selects the independently reproduced shader defect for continued local work and keeps Tab on its separate branch. Bounded gain correction retains scale/mask/order and zero setting. Added strength/chroma/H1/extreme controls; validation pending. This does not claim captured avatar attribution or owner visual acceptance; current viewer and settings remain intact.
 
 - 2026-12-22: Local70296/source36898ad418 corrects the independently reproduced operator; focused/device and package checks pass, with explicit broader-fixture and old-control timeout limits. Primary correction mirrored b12715baf1. Named app/symbols retained privately, current owner viewer untouched; ready_for_owner, no push/merge/release.
+
+- Resolution: Owner confirms the Highlights slider is fixed in the qualified local70296/source36898ad418 candidate and explicitly requests main merge/GitHub push. Negative/positive gain through white is accepted; default zero behavior and independent Tab scope are preserved. No whole-scene moon/exposure or full-suite/performance claim.
+
+- 2026-12-22: Owner acceptance activates scoped publication authority and explicitly grants main merge/push. Running owner-launched PID83539 matches the qualified8b72c4b3 executable/source36898ad418 and normal-profile writer FD; startup identifies sole PNJ2K0.3.0. Read-only watcher attaches23:44UTC after bytezero scan, with23:38startup live-watch gap retained. Current session is preserved. Required protection endpoint is403 through integration; independent branch metadata reports unprotected/no required contexts and repository rulesets list is empty. Known broader fixture failures were disclosed before acceptance; no required CI bypass or all-green assertion.
