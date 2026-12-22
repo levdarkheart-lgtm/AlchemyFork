@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue164 — PPD815 cached-child bounds crash](metal/work/active/issue-164-cache-bounds.md): retained minimal repair integrated in70271/source de9b5c9ebd. Exact old-release removal crash reproduced; fixed128ASan/UBSan checks,2cache CTests and native/tooling/app gates pass. PPD815 closed per explicit owner instruction; guarded main/push in progress.
+- [Issue164 — PPD815 cache bounds repair](metal/work/active/issue-164-cache-bounds.md): merged/pushed via [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165)/92075282a0; local/main synchronized and guard verified in origin/main. PPD815 closed per owner instruction after exact old crash/128corrective checks/native70271 qualification. No fresh owner live test or new release claimed.
 
 - [Issue161 — six upstream correctness repairs](metal/work/active/issue-161-upstream-six.md): merged via [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162)/8af53cf14c after owner authorization. Qualified70264/code inputs unchanged; [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) is in progress from immutable8af53cf14c/publish=true. PPD865–870 retain live-feature limits.
 
