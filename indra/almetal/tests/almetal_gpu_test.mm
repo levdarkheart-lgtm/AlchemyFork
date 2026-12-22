@@ -28068,8 +28068,8 @@ TEST_CASE("almetal: world display post owns the real post target formats", "[alm
             smoothstep(0.f, 0.5f, recovery_luma);
         for (float& channel : expected_grade)
         {
-            channel += (1.f - channel) *
-                (grade.highlights_scaled * highlight_mask);
+            // Native Highlights uses a gain through and above white.
+            channel += channel * (grade.highlights_scaled * highlight_mask);
             channel += channel * (grade.shadows_scaled * shadow_mask);
         }
         const float saturation_luma = luma(expected_grade);

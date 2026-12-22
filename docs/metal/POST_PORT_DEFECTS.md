@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-872 -->
+<!-- next-defect-id: PPD-875 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21239,3 +21239,68 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Confirmation is owner-reproduced via the reported failing views, Shadows=None control and70281ON/OFF comparison; this does not assert captured GPU-pixel attribution. Metadata validation initially rejected verified/reported, then passed with this owner-controlled reproduction classification.
 
 - 2026-12-22: Owner explicitly authorizes main merge/push and release. PR168 merged3c152964d2 with expected-head guard and identical reviewed tree; local/GitHub main synchronized and Issue167 auto-closed. Alpha29 run51055444023 queued with immutable source/publish=true. Documentation CI passed; optional native CI pending at merge, no bypassed required checks. Actual public package completion remains pending.
+
+## PPD-872 — Coat loses reported furry appearance and shows an outer translucent halo
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue170 coat material/transparency parity
+- Discovered: 2026-12-22
+- Original reference: Owner compares black coat in Firestorm with native70285, reporting flat fabric and a pale outer rim. Owner identifies image/viewer pairing and provides glass and opaque-wall backgrounds. Lighting/viewpoints are not matched; actual material is unknown.
+- Evidence: [Issue170](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/170), [task ledger](work/active/issue-170-coat-material-parity.md). Private image hashes and running24456/PNJ/log provenance retained; no actual failing GPU draw has yet been inspected.
+- Next action: Owner correction confirms the same problem in Standard and with interpolation on/off; use Standard/interpolationOFF as the failing control. Capture actual coat material/texture alpha and draw/attachments after owner-ready same-build capture-enabled restart, then compare applicable installed Firestorm shader contracts. Shadows/SSR on/off already had no effect; do not repeat. Opaque background proves glass is not required. No guessed fur/alpha/TBN patch.
+- Verification: Owner images and source mapping only. No corrective implementation, native build/GPU fixture, matched capture or owner repair acceptance.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before behavioral changes. Existing006 water clipping and accepted698–699 normal repairs are separate. Top-level alpha sort/blend/depth/mask contracts appear retained; a conditional legacy TBN mapping lead remains unattributed until actual coat inputs are known. Current owner viewer/settings are preserved under live log watch.
+
+## PPD-873 — Lightbox setting rows exclude numeric fields from Tab traversal
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue171 Lightbox setting-row focus
+- Discovered: 2026-12-22
+- Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
+- Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
+- Next action: Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance.
+- Verification: Old production row fails both new real-control cases. Child-only override also fails Tab root discovery and is removed. Final row-local policy passes focused traversal/query/one-commit coverage and all117 llui CTest entries. Doctor/canonical build,346ARM64/source/PNJ/SDK/ad-hoc signature/strict-audit and matching-symbol checks pass. Owner interactive acceptance remains pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-22: Registered before implementation in isolated codex/issue-171-lightbox-tab from fetched origin/main ee1586cc0da7b6923556e6504ec311fee95cb066. PPD872 remains reserved for independent coat Issue170. Owner explicitly requests another agent perform this narrow UI correction; no viewer actions or publication authorized.
+
+- 2026-12-22: Tests-only e6ade06b18 reproduces exclusion; first child-only correction fails the keyboard regression and is withdrawn. Existing leaf-filter policy supports the final narrow row-default correction without a global focus rewrite. Full117-entry llui run passes; private failures and command/source receipts retained.
+
+- 2026-12-22: Local70293/source4abc9a1b0a qualifies; named app, matching symbols and receipts retained privately.117UI CTest entries pass, old production control fails. Status ready_for_owner; signing remains ad-hoc and Gatekeeper assessment rejects it. No launch, source push, PR, merge, release or grading repair.
+
+## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue172 Basic Highlights control
+- Discovered: 2026-12-22
+- Original reference: Owner reports little visible difference at Highlights minus1/plus1 with Color Grading and Basic enabled. Original PNGs are SDR; subsequent HEIC has an ISO HDR gain map. Neither constitutes an actual bound-input GPU capture or a matched HDR pair.
+- Evidence: [Issue172](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/149). Private source/log/image identities are retained; no private capture is published.
+- Next action: Complete explicitly owner-authorized Highlights-only PR/main merge and GitHub push; keep Tab product repair on its branch. Preserve two independently reproduced baseline HDR-sample assertion failures and actual-frame/performance limits; no release authorized.
+- Verification: Gain correction retains scale/mask/order and zero behavior.14actual GPU cases/11734assertions,4EDR/postchain suites,grading-history CPU,canonical build,346ARM64/source/PNJ/SDK/import/ad-hoc/strict/matching-symbol checks pass. Broader case1828/1830 passes; identical two stale HDR-sample assertions persist with old library(API-only retry); original GPU1 old-library control times out before assertions. No owner scene/capture/acceptance or whole-suite pass.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-22: Registered before behavioral repair from current main ee1586cc0d, with existing PPD872/873 registration lineage carried unchanged from19d6794feb. The Tab repair remains a separate branch/scope. Current Alpha29 owner session97557 stays under read-only log watch; no capture-enabled relaunch, profile mutation, shader patch or source publication is performed.
+
+- 2026-12-22: GPU control41be46a0a6 reproduces white anchoring and reversed HDR response, including default ACES0.7, without changing production code. Failed CTest/values retained. Owner confirms live sunlit avatar remains somewhat overexposed despite closer HEIC capture; screenshot conversion is not the full incident. Owner session-switch decision remains pending.
+
+- 2026-12-22: Owner selects the independently reproduced shader defect for continued local work and keeps Tab on its separate branch. Bounded gain correction retains scale/mask/order and zero setting. Added strength/chroma/H1/extreme controls; validation pending. This does not claim captured avatar attribution or owner visual acceptance; current viewer and settings remain intact.
+
+- 2026-12-22: Local70296/source36898ad418 corrects the independently reproduced operator; focused/device and package checks pass, with explicit broader-fixture and old-control timeout limits. Primary correction mirrored b12715baf1. Named app/symbols retained privately, current owner viewer untouched; ready_for_owner, no push/merge/release.
+
+- Resolution: Owner confirms the Highlights slider is fixed in the qualified local70296/source36898ad418 candidate and explicitly requests main merge/GitHub push. Negative/positive gain through white is accepted; default zero behavior and independent Tab scope are preserved. No whole-scene moon/exposure or full-suite/performance claim.
+
+- 2026-12-22: Owner acceptance activates scoped publication authority and explicitly grants main merge/push. Running owner-launched PID83539 matches the qualified8b72c4b3 executable/source36898ad418 and normal-profile writer FD; startup identifies sole PNJ2K0.3.0. Read-only watcher attaches23:44UTC after bytezero scan, with23:38startup live-watch gap retained. Current session is preserved. Required protection endpoint is403 through integration; independent branch metadata reports unprotected/no required contexts and repository rulesets list is empty. Known broader fixture failures were disclosed before acceptance; no required CI bypass or all-green assertion.

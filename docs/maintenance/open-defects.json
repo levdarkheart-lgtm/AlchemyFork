@@ -3913,6 +3913,18 @@
       "title": "Classic texture clipboard carries a null PBR key into material permission checks",
       "status": "ready_for_owner",
       "next_action": "Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution."
+    },
+    {
+      "id": "PPD-872",
+      "title": "Coat loses reported furry appearance and shows an outer translucent halo",
+      "status": "investigating",
+      "next_action": "Owner correction confirms the same problem in Standard and with interpolation on/off; use Standard/interpolationOFF as the failing control. Capture actual coat material/texture alpha and draw/attachments after owner-ready same-build capture-enabled restart, then compare applicable installed Firestorm shader contracts. Shadows/SSR on/off already had no effect; do not repeat. Opaque background proves glass is not required. No guessed fur/alpha/TBN patch."
+    },
+    {
+      "id": "PPD-873",
+      "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance."
     }
   ]
 }
