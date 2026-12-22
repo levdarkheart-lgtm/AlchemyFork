@@ -414,6 +414,25 @@ TEST_CASE("Main light-map PBR geometry payload still controls SSAO and shadow re
         CAPTURE(high_precision, quality);
         Fixture f(high_precision);
         f.shadows.constants.config[3] = quality;
+        if (quality < 2u)
+        {
+            // The original High fixture samples exactly at texel centres.
+            // For a two-wide kernel, its half-texel block offset and lit-side
+            // slope cancel, so both normals produce the same comparisons.
+            // Stagger the authored plane by a quarter texel and put one depth
+            // between the original plane references: z-.0025 (valid RPDB)
+            // and z (guard-rejected RPDB), with the texel at z-.001.
+            for (auto& matrix : f.shadows.constants.shadow_matrix)
+                matrix[12] += .25f / side;
+            std::array<float, side * side> depths{};
+            for (unsigned y = 0; y < side; ++y) for (unsigned x = 0; x < side; ++x)
+                depths[y * side + x] = .25f + .5f * (float(x) + .5f) / side - .001f;
+            auto upload = f.device->makeCommandBuffer("PBR original-filter derivative-sensitive phase", &f.error);
+            REQUIRE(upload);
+            for (unsigned slice = 0; slice < 4; ++slice)
+                REQUIRE(f.cascades->upload(*upload, 0, slice, {}, depths.data(), side * 4, &f.error));
+            REQUIRE(upload->commitAndWait(&f.error));
+        }
         const auto aligned = f.render(f.packedGeometricNormal(1.f / 3.f, .5f), true, true);
         const auto perpendicular = f.render(f.packedGeometricNormal(.5f, 1.f), true, true);
         unsigned ao_changes = 0, shadow_changes = 0;
