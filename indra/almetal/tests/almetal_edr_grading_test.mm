@@ -570,6 +570,8 @@ TEST_CASE("Highlights lowers white and HDR highlights when reduced",
                     // toward (1-color) cannot do even with an unclipped target.
                     CAPTURE(lower[4][c], neutral[4][c], higher[4][c]);
                     CHECK(lower[4][c] < neutral[4][c] - .01f);
+                    if (headroom > 1.f)
+                        CHECK(higher[4][c] > neutral[4][c] + .01f);
                 }
                 if (headroom > 1.f)
                     for (unsigned p : {5u, 6u})
@@ -580,4 +582,84 @@ TEST_CASE("Highlights lowers white and HDR highlights when reduced",
                     }
             }
         }
+}
+
+
+TEST_CASE("Highlights preserves display RGB ratios without bleaching colors",
+          "[almetal][edr-grading][highlights-response]")
+{
+    Fixture f;
+    auto source = f.source({.6f,.4f,.2f,.625f});
+    auto scene = f.scene(*source);
+    configureTone(scene, 1, 0.f);
+    scene.edr_output = false;
+    scene.color_grade.enabled = true;
+    const auto neutral = f.render(scene);
+    for (float amount : {-.3f, .3f})
+    {
+        CAPTURE(amount);
+        scene.color_grade.highlights_scaled = amount;
+        const auto graded = f.render(scene);
+        std::array<float, 3> ratios{};
+        for (unsigned c = 0; c < 3; ++c)
+        {
+            CAPTURE(c, graded[0][c], neutral[0][c]);
+            ratios[c] = graded[0][c] / neutral[0][c];
+            CHECK(std::isfinite(graded[0][c]));
+            CHECK(graded[0][c] > 0.f);
+            CHECK(graded[0][c] < 1.f);
+            CHECK((graded[0][c] - neutral[0][c]) * amount > .001f);
+        }
+        CHECK(*std::max_element(ratios.begin(), ratios.end()) -
+              *std::min_element(ratios.begin(), ratios.end()) < .01f);
+        CHECK(graded[0][3] == neutral[0][3]);
+    }
+}
+
+TEST_CASE("Highlights responds monotonically and retains headroom-one continuity",
+          "[almetal][edr-grading][highlights-response][headroom-continuity]")
+{
+    Fixture f;
+    auto source = f.source({4,4,4,.625f});
+    auto scene = f.scene(*source, 16.f);
+    scene.color_grade.enabled = true;
+    float previous = -1.f;
+    for (float amount : {-.3f, -.15f, 0.f, .15f, .3f})
+    {
+        CAPTURE(amount, previous);
+        scene.color_grade.highlights_scaled = amount;
+        const auto graded = f.render(scene);
+        checkBounded(graded, 16.f);
+        CHECK(graded[0][0] > previous + .01f);
+        previous = graded[0][0];
+    }
+
+    auto colored = f.source({2,1,.5f,.625f});
+    scene.source = colored.get();
+    for (float amount : {-.3f, 0.f, .3f})
+    {
+        CAPTURE(amount);
+        scene.color_grade.highlights_scaled = amount;
+        scene.edr_output = false;
+        auto expected = f.render(scene);
+        for (auto& pixel : expected)
+            for (unsigned c = 0; c < 3; ++c) pixel[c] = decode(pixel[c]);
+        scene.edr_output = true;
+        scene.edr_headroom = 1.f;
+        const auto at_one = f.render(scene);
+        checkNear(at_one, expected, .0045f);
+        scene.edr_headroom = 1.f + 1.f / 65536.f;
+        const auto just_above = f.render(scene);
+        checkNear(just_above, at_one, .0045f);
+        checkBounded(just_above, scene.edr_headroom);
+    }
+
+    auto extreme = f.source({60000,4,0,.625f});
+    scene.source = extreme.get();
+    scene.edr_headroom = 16.f;
+    for (float amount : {-.3f, .3f})
+    {
+        scene.color_grade.highlights_scaled = amount;
+        checkBounded(f.render(scene), 16.f);
+    }
 }

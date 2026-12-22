@@ -801,7 +801,7 @@ Row conventions:
 				 min_val="-1"
 				 max_val="1"
 				 name="basic_highlights"
-				 tool_tip="Recovers (negative) or boosts (positive) the brightest tones without touching midtones. Use -0.3 to pull a blown sky back."
+				 tool_tip="Darkens (negative) or boosts (positive) the brightest tones. Darker tones remain unchanged."
 				 enabled_control="RenderColorGrade"
 				 control_name="RenderColorGradeHighlights" />
 				<setting_row

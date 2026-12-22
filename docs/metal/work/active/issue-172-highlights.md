@@ -105,3 +105,25 @@ consistent, with no control-name mismatch found. A pending owner question asks
 whether to preserve the running session or normally quit and launch qualified
 Tab70293 with capture enabled/normal profile. Elapsed time is not approval; no
 termination, launch, quality/profile edit, source push or publication occurred.
+
+## Owner-selected independent shader correction
+
+Owner now says keep Tab on its branch and investigate this shader defect. Tab
+remains on codex/issue-171-review-build/c06e90597e with qualified70293/private
+symbols intact; it is not integrated into this source. Treat this local scope as
+the independently GPU-reproduced Highlights contract, not a claim that the actual
+avatar material/exposure or live UI binding has been captured. Earlier Tab-app
+switch question is superseded by this focused scope; current owner viewer stays
+running. No push/merge/release or session mutation is implied.
+
+Bounded correction: keep existing endpoint scale0.3, tonal mask, operator order,
+SDR/EDR rendition, exposure and other controls; apply Highlights as a color gain
+instead of a pull toward white. Negative dims white/extended highlights, positive
+boosts them, and zero retains the original path. Gain is common to display-RGB
+components, avoiding the old additive bleaching. Existing combined-operator CPU
+oracle is updated only at this explicitly corrected operator; thresholds and
+other expectations are unchanged. Tooltip describes dim/boost rather than
+promising recovery of clipped detail. Regression adds intermediate-strength
+monotonicity, colored SDR ratios, H1/SDR and just-above-H1 continuity, and finite
+extreme HDR response. Actual shader/compiler/API/GPU and app validation follows;
+owner appearance acceptance and incident attribution remain separate.

@@ -17318,8 +17318,9 @@ static float3 almetal_world_grade_display(
         const float luma = dot(color, luma_weights);
         const float highlight_mask = smoothstep(0.5, 1.0, luma);
         const float shadow_mask = 1.0 - smoothstep(0.0, 0.5, luma);
-        color += (float3(1.0) - color) *
-            (constants.grade_display0.z * highlight_mask);
+        // A gain reaches white and keeps the adjustment direction above it.
+        // Pulling toward (1-color) anchors white and reverses HDR highlights.
+        color += color * (constants.grade_display0.z * highlight_mask);
         color += color * (constants.grade_display0.w * shadow_mask);
     }
 
