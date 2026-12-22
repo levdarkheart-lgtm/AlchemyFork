@@ -587,6 +587,7 @@ TEST_CASE("almetal: optional shadow bias OFF matches a frozen reference shader",
     {
         Fixture current;
         Fixture baseline(reference);
+        REQUIRE(current.shader_hash != baseline.shader_hash);
         for (bool reverse : {false,true})
         {
             Parameters p;
