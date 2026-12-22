@@ -3671,8 +3671,8 @@
     {
       "id": "PPD-815",
       "title": "Return teleport crashes in cached child bounding propagation",
-      "status": "ready_for_owner",
-      "next_action": "Owner verifies the source-pinned69851 bounds repair after successful local on/off repeat routes; retain failed B1, its exact crash/test history and unchanged owner caches. Continue issue68 performance evaluation separately."
+      "status": "investigating",
+      "next_action": "Port the retained minimal bounds repair onto current main under Issue164, reproduce the old null-entry failure, qualify the corrected consumer and native app, then follow the owner's explicit instruction to close this record and merge/push. No old prepared-cache feature."
     },
     {
       "id": "PPD-816",

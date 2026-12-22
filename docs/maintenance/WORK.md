@@ -1,5 +1,7 @@
 # Maintenance transition work
 
+[Issue164 — PPD815 production crash](../metal/work/active/issue-164-cache-bounds.md): exact70267 crash/binary attribution; retained fix was never merged. Owner directs repair/close815/main/push. Root integrates isolated minimal bounds/recovery tests and canonical build; no old prepared-cache experiment or viewer restart.
+
 [Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started from immutable merge SHA/publish=true. Qualification unchanged; docs CI passes, native/release still pending. Do not redispatch; current viewer and live-feature evidence boundary retained.
 
 [Issue157 — accepted upload Debug Setting](../metal/work/active/issue-157-scene-revisit.md): owner accepts70250/sourcefb26627e07 and authorizes main/push/release via [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160). Default32/range1–64/live control retains all guards; no temporary recorder or hot-path settings reads.65budget cases/6,714assertions, actual setting/persistence checks and app/audit gates pass; watcher classification limitations remain recorded. Owner session confirms PNJ/default32 and safe Quit. Alpha27 uses immutable merge source/publish=true with existing SDK27.2 release pin; actual remote receipts are retained in Issue157. PPD864 remains independently open/unfixed.
@@ -151,9 +153,7 @@ Historical transition checkpoints retain original observations.
 | complete | Work from owner-pushed fa12 | First parent fa12; entire viewer tree retained byte-for-byte; maintenance history integrated separately. Owner acceptance records for652/653/654 come from fa12. |
 
 Clean build handoff: pushed source5c769640f8 produced Clean Review69659 from
-a fresh checkout/build directory, with fresh decoder and copied verified public
-third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and
-actual isolated login-wait/owned-close checks pass. See CURRENT and the private clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
+a fresh checkout/build directory, with fresh decoder and copied verified public third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and actual isolated login-wait/owned-close checks pass. See CURRENT and the private clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
 
 ## Focused external-review corrections
 

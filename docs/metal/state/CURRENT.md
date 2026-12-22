@@ -1,5 +1,7 @@
 # Current maintenance state
 
+[Issue164 — PPD815 production crash](../work/active/issue-164-cache-bounds.md): release70267 main-thread KillObject/removal reads0x30 through child.mEntry0; exact UUID/instructions matched. Retained old fix never merged (PR93 closed). Owner explicitly requests repair,815closure and main/push. Minimal source/test qualification in progress; current PID51523 read-only watched from08:41:26 after retrospective scan, no UI/settings/cache changes or restart.
+
 [Issue161 — six upstream correctness repairs](../work/active/issue-161-upstream-six.md): owner-authorized [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged8af53cf14c; local/GitHub main synchronized. Inputs equal qualified70264/source5e09d9ade6 (113CPU CTests/311tools1skip/sanitizer/app gates). [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) in progress from immutable8af53cf14c, publish=true, expected26.4.0.70267-alpha28/Xcode27.2. Docs CI passes; optional native CI pending. No duplicate dispatch; package/publication and live PPD865–870 owner results remain unproved. Current viewer untouched.
 
 [Issue157 — accepted upload tuning](../research/issue-157-upload-setting-20261221.md): owner accepts70250/sourcefb26627e07 and explicitly authorizes scoped main merge, GitHub push and release. [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160) promotes persistent RenderMetalTextureUploadsPerFrame, default32/range1–64/live, without hot-path settings reads or temporary probes. Canonical build,65budget cases/6,714assertions, actual setting/clamp/persistence checks and app/audit gates pass; later changes are documentation only. Watcher classification limitations remain recorded. Owner review session confirms actual PNJ/default32; safe Quit/noERROR/FATAL retained. Release routing is Alpha27 from the immutable merge SHA, publish=true, with existing Xcode27.2 pin; actual merge/run receipts are recorded in [Issue157](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/157). PPD864 stays independently open/unfixed. [Ledger](../work/active/issue-157-scene-revisit.md).
@@ -141,9 +143,7 @@ Issue32/PR33 merged `fcb7203506aa344399bf2c9fe9152e38240c5847`; issue32 closed.
 acceptance, exact six-file integration,69713canonical build and16validated suites.
 No extra owner run, quality/FPS claim or awaited hostedCI was added.
 Issue28/PR30 merged693c4f490d and closed; owner69697 login/Home travel/logout passed.
-Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical
-host copy are installed/qualified. Their task ledgers retain source/failures and
-remaining independent consumer boundaries; no repeated collection is required.
+Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical host copy are installed/qualified. Their task ledgers retain source/failures and remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 

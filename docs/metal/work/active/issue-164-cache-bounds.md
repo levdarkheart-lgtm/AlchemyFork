@@ -1,0 +1,12 @@
+# Issue164 — production PPD815 cached-child bounds crash
+
+- Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164
+- Baseline: origin/main `aa44d8e7ab251460284f7b9e484becff1bd1851c`, fetched22December2026. All six accepted Issue161 intakes and prior feature lineage retained.
+- Branch: `codex/issue-164-cache-bounds`; root reuses its clean, completed/merged isolated integration worktree at the existing issue161 path. Same configured source/build paths; prior public branches and copied review app preserved. No other build owner/process. This is an incremental build, not a clean-checkout claim.
+- Owner scope: fix the diagnosed crash, update and explicitly close PPD815, guarded main merge and GitHub push. No new release requested. Closure instruction and corrective evidence must be recorded separately from an unperformed owner live retest.
+- Evidence: release70267 executable UUIDEC5F38EA-2371-3FCC-996C-930C106F4D42 matches IPS at08:28:03UTC/PID51417. Binary accessor forms0x30 from child.mEntry0, then ldp faults in cached parent bounds during KillObject. Retained child identity links can outlive spatial residency. Exact preceding transition/child identity unknown.
+- Lineage: a70bab3f23/ed529a4c0e repair was published only with old Issue68/PR93 (closed unmerged), never reached production. Preserve old failed/corrective evidence under PPD815; do not import the rejected prepared-texture-cache experiment.
+- Root owns records/build/integration. Parallel source/test work is isolated with exclusive llvocache.cpp and recovery fixture/generator ownership. Reviewer checks source contracts independently.
+- Validation plan: actual production bounds/removal bodies under ASan/UBSan, old failing control and fixed recovery/parent-first/retained-child cases; canonical native build and relevant existing cache/recovery tests; harness/tooling/strict source/app gates. No broad performance study or runtime settings/cache reset.
+- Current owner session: PID51523, exact installed70267, PNJ confirmed. Read-only watcher53438 starts08:41:26UTC after complete retrospective byte-zero scan; startup08:28:07–watch start was not continuously watched live. Existing viewer stays running. Raw evidence/private current-watch data under `/Users/dekstroza/.codex/private/alchemy/crash-20261222-082806/`.
+- Next action: minimal retained repair + stronger current-owner regression fixture, then source-pinned qualification and publication.
