@@ -226,3 +226,42 @@ rulesets(including parents) is empty. Direct protection read through the plugin
 returns403, retained as an access limit rather than evidence of protection.
 Final PR head/base, prospective merge tree and CI will be checked immediately
 before the owner-authorized merge. No tag/release workflow dispatch is authorized.
+
+## Approved main promotion completed
+
+[PR173](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/173) merged exact
+head9465c6a7092679e9842f9093553911d7306a5974 into unchanged baseee1586cc0da as
+3d1fc282774cf8d797189e6967f470d7bb5abfe0. The expected-head guard was used.
+Prospective2ce00d438633 and final merge trees equal the reviewed head tree
+(d64d03e2d7552ad251cfd24ce6d45d7e159ac37a). Final cleanup diff contains only the
+accepted Highlights product correction, tooltip, meaningful regressions and
+retained registration/qualification metadata; no temporary helpers ship.
+Immediately before merge GitHub reports unprotected main, empty required status
+contexts and no repository/parent rulesets. Documentation/tooling run51202248061
+passes on exact head; optional native run51202248112 remains queued at merge.
+No pending check is called passed. Existing local physical/native qualification
+is retained without repeating owner tests. Issue172 closes via the PR. Canonical
+main fast-forwards to the GitHub merge; product/tools diff against accepted36898
+is empty and the original main Tab owner remains unchanged. Tab70293/c06e90597e
+stays on its branch. This receipt update changes documentation only; no release.
+
+## Separate moon/exposure observation
+
+Owner supplies HDR HEIC23:44:47 and identifies moon above/behind. A small SDR
+thumbnail is used only to inspect directional shadows, never physical HDR
+brightness. Source uses the authored Sun/Moon color for direct moonlight;
+getMoonlightColor returns getSunlightColor, and getLitLightColors supplies the
+native lit-geometry atmosphere owner. Moon Brightness separately scales the
+visible moon disc. These are control semantics, not proof of actual-frame light
+selection, meter output or a new moon shader defect.
+
+Owner then supplies23:55:41 and23:56:35 HEICs and explicitly reports that the live
+scene looks about correct as moonlight with Darkest scene EV set to0. The main
+exposure owner reads AlchemyExposureMinEV; the histogram resolver clamps target
+EV and publishes exp2(-EV), with temporal adaptation. Therefore after settling,
+a minimum of0 prevents automatic gain above1 while still allowing bright-scene
+reduction; -2 allows up to4x and -3 up to8x. It does not dim authored moonlight or
+override manual exposure/grading. The owner's observation supports excessive
+night brightening as a balance lead under Issue149; the actual former metered EV
+and per-draw moon contribution remain unmeasured. No global preset/default,
+shared environment, current profile, code or viewer-session action is changed.
