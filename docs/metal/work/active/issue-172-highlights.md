@@ -75,3 +75,33 @@ independent control-contract test, not the owner's actual avatar/draw evidence.
 No production shader or renderer change. Build/execution results follow; expected
 old-source failures are not a pass or a repair. Tab review app70293/source4abc9a1b0a
 and its qualified branch/symbols stay preserved before build-tree reuse.
+
+## Executed GPU result — control defect reproduced, incident still open
+
+Root-owned canonical build switches to codex/issue-172-gpu-control at41be46a0a6,
+with the qualified Tab branch c06e90597e and private70293 app/symbols preserved.
+No current owner viewer action. Canonical configure and almetal_tests build exit0.
+`MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 tools/metal/build.sh test -R edr_grading -V`
+executes almetal_tests/almetal_edr_grading_test on M1Max, with both validation layers
+confirmed in actual output. CTest exits8:12cases,11pass/1newfailure,9629assertions/
+30failures. No skipped test entries or inspected Metal validation error messages.
+This is the retained old-production-shader failing control, not a passing suite.
+
+White/untoned control remains1.0 at slider -1/0/+1. At actual HDR headroom16,
+ACES mix0.7, neutral grey scene input4 produces display-linear3.509765625;
+Highlights-1 produces4.515625 and+1 produces2.603515625. Thus negative adjustment
+increases this bright result, contrary to its UI recovery promise. Near-black,
+master bypass, finite/range/alpha assertions pass. The other11 existing cases pass.
+No shader behavior is changed. Real avatar material, exposure, grade flags and
+live bound Highlights still require actual failing-frame observation; this
+fixture establishes the independent control-contract defect, not whole-scene
+attribution or repair. Source/loaded executable hashes, outputs and failures stay
+private under issue-172-highlights-20261222/gpu-control.
+
+Owner clarified live direct-sun avatar looks somewhat overexposed and the
+Highlights endpoints appear ineffective. Capture-format explanation is partial;
+it does not dismiss this report. Source UI/master/Basic/CPU/native pack trace is
+consistent, with no control-name mismatch found. A pending owner question asks
+whether to preserve the running session or normally quit and launch qualified
+Tab70293 with capture enabled/normal profile. Elapsed time is not approval; no
+termination, launch, quality/profile edit, source push or publication occurred.
