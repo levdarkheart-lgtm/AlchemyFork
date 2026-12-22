@@ -214,13 +214,14 @@ struct Fixture
     id<MTLCommandQueue> queue;
     id<MTLRenderPipelineState> plane_map, map, geometry, plane_receiver, sphere_receiver;
     id<MTLDepthStencilState> less, greater;
-    Fixture()
+    explicit Fixture(std::filesystem::path source_path = {})
     {
         owner=ALMetalDevice::create(&error); INFO(error); REQUIRE(owner);
         device=(__bridge id<MTLDevice>)owner->nativeHandle(); REQUIRE(device);
         queue=[device newCommandQueue]; REQUIRE(queue);
-        const auto path=std::filesystem::path(__FILE__).parent_path().parent_path()/"shaders/almetal_builtin.metal";
-        std::ifstream input(path); REQUIRE(input.good());
+        if (source_path.empty())
+            source_path=std::filesystem::path(__FILE__).parent_path().parent_path()/"shaders/almetal_builtin.metal";
+        std::ifstream input(source_path); REQUIRE(input.good());
         const std::string source{std::istreambuf_iterator<char>(input),{}};
         shader_hash=hash(source);
         library=ALMetalShaderLibrary::compileSource(*owner,source+Wrappers,"Issue14 actual shadow filter counterexamples",&error);
@@ -571,6 +572,42 @@ TEST_CASE("almetal: optional shadow normal bias retains the inherited control pa
                 // The old fixed-PCF/RPDB path remains the original algorithm.
                 CHECK(original.dark_lit*200>original.lit);
                 CHECK(candidate.dark_lit*200<candidate.lit);
+            }
+        }
+    }
+}
+
+TEST_CASE("almetal: optional shadow bias OFF matches a frozen reference shader",
+          "[almetal][shadow-bias-reference-parity]")
+{
+    const char* reference=std::getenv("ALCHEMY_SHADOW_BIAS_REFERENCE_SOURCE");
+    if (!reference || !*reference)
+        SKIP("Explicit frozen reference source is required for OFF parity");
+    @autoreleasepool
+    {
+        Fixture current;
+        Fixture baseline(reference);
+        for (bool reverse : {false,true})
+        {
+            Parameters p;
+            const auto light=simd_normalize(simd_float3{1,.6f,.2f});
+            p.to_map=fit(light,2.f,.028f,reverse);
+            p.light={light.x,light.y,light.z,0};
+            p.args={float(SphereMap),float(SphereOut),0,0};
+            p.flags={unsigned(reverse),0,1,0};
+            const auto scene=current.scene(p);
+            for (unsigned quality=0;quality<4;++quality)
+            {
+                const auto off=constants(p,.002f,quality,true,false);
+                const auto actual=current.receive(p,off,scene.maps,scene.positions,scene.normals);
+                // Resources from current's MTLDevice cannot cross an owner
+                // device object: build the identical frozen-reference scene.
+                const auto reference_scene=baseline.scene(p);
+                const auto expected=baseline.receive(p,off,reference_scene.maps,
+                    reference_scene.positions,reference_scene.normals);
+                CAPTURE(reverse,quality,current.shader_hash,baseline.shader_hash);
+                REQUIRE(actual.size()==expected.size());
+                CHECK(std::memcmp(actual.data(),expected.data(),actual.size()*sizeof(Pixel))==0);
             }
         }
     }

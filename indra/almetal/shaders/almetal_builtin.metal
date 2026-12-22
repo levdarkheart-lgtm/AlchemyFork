@@ -8739,8 +8739,6 @@ static float almetal_directional_shadow(
         normalize(directional_light) * (1.0 - directional) *
             shadows.parameters.y * 2.0;
     const float4 source = float4(shadow_position, 1.0);
-    const float4 source_dx = float4(position_dx, 0.0);
-    const float4 source_dy = float4(position_dy, 0.0);
     const float constant_bias = shadows.parameters.x * 2.0;
     if (source.z <= -shadows.shadow_clip.w)
     {
@@ -9221,8 +9219,6 @@ static float almetal_projector_shadow(
         return 1.0;
     }
 
-    const float4 source_dx = float4(position_dx, 0.0);
-    const float4 source_dy = float4(position_dy, 0.0);
     const float filtered = almetal_shadow_map_filter(
         shadow_maps, index, offset_position, normal,
         position_dx, position_dy,
