@@ -127,3 +127,63 @@ promising recovery of clipped detail. Regression adds intermediate-strength
 monotonicity, colored SDR ratios, H1/SDR and just-above-H1 continuity, and finite
 extreme HDR response. Actual shader/compiler/API/GPU and app validation follows;
 owner appearance acceptance and incident attribution remain separate.
+
+## Qualified local Highlights review — owner acceptance pending
+
+Application source36898ad418af2202fe96df47d440347a978c13b1, local70296, channel
+Alchemy Highlights Review. Mirrored correction b12715baf1 is on primary
+codex/issue-172-highlights; product bytes match the source-pinned root candidate.
+Tab remains separate at codex/issue-171-review-build/c06e90597e and private70293;
+this candidate uses the original main row behavior and contains no Tab repair.
+
+- Doctor exits0 on M1Max/macOS27.3/Xcode27.3; its capability tool emits two
+  documented SDK deprecation warnings. Canonical configure/almetal_tests/full
+  native build exit0; the corrected built-in Metal library compiles.
+- `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 tools/metal/build.sh test -R edr_grading -V`
+  passes14cases/11734assertions, including the original failing response,
+  intermediate strengths/chroma, master bypass, H1 continuity and extreme values.
+- Same validation environment, canonical selection of postchain_parity plus
+  edr_output/reconstruction/quality passes4/4 CTest entries in160.17s. CPU
+  `tools/metal/build.sh test -R '^newview_tests/algradehistory_test$'` passes.
+- Named private app copy:346ARM64/0invalid; exact source/PNJ receipt/compiled
+  SDK27.3/deployment26.0/imports verify; deep strict codesign passes, ad-hoc only.
+  Gatekeeper assessment exits3/rejected; no security policy changes. Strict GL
+  source audit passes3678files/0blocking/0scan errors, not a foreign API claim.
+- Canonical symbols target exits0:346binaries/8debug files. Matching main/dSYM
+  UUID6BE56B01-971B-37F9-BC52-9C02EC1E92E2; executableSHA
+  8b72c4b3431df9eb0789341999aa9faafd018254216ebfd2c05537555928d5c6;
+  packaged/test metallib equal d983d7df9ff717ac6c8fafaa6063092918aea9ed2b0e009db52f17dfebd35d50.
+  Source/app/shader/dSYM hashes and static-only verifier receipt stay private.
+  The verifier's alpha1 syntax does not create a tag or release.
+
+## Retained broader-fixture failures and bounded old-library control
+
+Direct actual GPU case `almetal: world display post owns the real post target
+formats` with API/GPU1 exits42:1828/1830assertions pass; two unchanged assertions at
+almetal_gpu_test.mm28612/28614 expect HDR-float display sampling to be rejected.
+All corrected combined-grading expectations pass. Do not report this case as
+passing. Actual renderDisplaySample has accepted rgba16_float since49810d07fd3
+(7December); the reject assertions date to81f0450b3cf(26October). The CPU owner
+is byte-identical between qualified old4abc9a1b0a and this candidate.
+
+A separate private copy of the headless test app with the qualified old d2a94b89
+Metal library and the current corrected oracle preserves an independent control;
+it never modifies the qualified viewer apps or owner process. Initial API/GPU1
+attempt stalls in highShadowPipeline/Metal compiler PSO creation before reaching
+the target assertions. One-second sample retained; own PID75981/kernel path/UID
+guarded before SIGTERM at336s, exit-15. It is not a baseline pass/reproduction.
+One bounded retry(API1/GPU0) completes in80.26s, exit42:1824/1830pass, four expected
+old-Highlights-oracle mismatches plus the identical two HDR-sample assertions.
+This reproduces the unrelated two failures with the old production library;
+it is not a complete old-source test suite or GPU1 result. No production sampling
+change, weakened assertion or source cache workaround is introduced. Resolve
+these baseline fixture expectations before claiming an entirely green broader
+suite/publication qualification; no whole-product test pass is claimed here.
+
+No new viewer run, captures, settings/preset edits or performance result. Existing
+Alpha29 owner PID97557 continues with actual-log watch; startup live-watch gap,
+asset/region/animation/voice/UI callback/selection warning families remain retained.
+Owner checks live Highlights0 then negative value in the next chosen session;
+actual avatar cause/UI binding and appearance acceptance remain unproved. PPD874
+ready_for_owner for the independently corrected shader contract. No source push,
+PR, default merge, release or private-evidence publication. Main remains ee1586cc0d.

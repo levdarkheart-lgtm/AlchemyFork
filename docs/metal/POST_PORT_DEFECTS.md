@@ -21277,14 +21277,14 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue172 Basic Highlights control
 - Discovered: 2026-12-22
 - Original reference: Owner reports little visible difference at Highlights minus1/plus1 with Color Grading and Basic enabled. Original PNGs are SDR; subsequent HEIC has an ISO HDR gain map. Neither constitutes an actual bound-input GPU capture or a matched HDR pair.
 - Evidence: [Issue172](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/149). Private source/log/image identities are retained; no private capture is published.
-- Next action: Establish actual setting/constants and failing draw/output, including white and above-white response, through the existing supported capture path on a future owner-coordinated launch. Run a focused actual-shader control, then qualify a bounded correction if established. Preserve current owner session and existing normal/neutral output.
-- Verification: Unchanged actual production display shader fails new Highlights control: API/GPU validation enabled,12cases/11pass/1newfailure,30of9629assertions fail. White stays1 at both endpoints; H16/ACES0.7/input4 gives3.5098 neutral,4.5156 at-1,2.6035 at+1. Independent control defect reproduced; actual avatar/UI binding attribution, corrective implementation and owner acceptance remain pending. HEIC HDR metadata verified; no nits claim.
+- Next action: Owner reviews local Highlights Review70296/source36898ad418 at Highlights0 then a negative value; keep Tab on its separate branch. Verify live binding/appearance and retain two independently reproduced baseline HDR-sample assertion failures before claiming full broader-suite/publication qualification. No current-session or profile mutation.
+- Verification: Gain correction retains scale/mask/order and zero behavior.14actual GPU cases/11734assertions,4EDR/postchain suites,grading-history CPU,canonical build,346ARM64/source/PNJ/SDK/import/ad-hoc/strict/matching-symbol checks pass. Broader case1828/1830 passes; identical two stale HDR-sample assertions persist with old library(API-only retry); original GPU1 old-library control times out before assertions. No owner scene/capture/acceptance or whole-suite pass.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21295,3 +21295,5 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: GPU control41be46a0a6 reproduces white anchoring and reversed HDR response, including default ACES0.7, without changing production code. Failed CTest/values retained. Owner confirms live sunlit avatar remains somewhat overexposed despite closer HEIC capture; screenshot conversion is not the full incident. Owner session-switch decision remains pending.
 
 - 2026-12-22: Owner selects the independently reproduced shader defect for continued local work and keeps Tab on its separate branch. Bounded gain correction retains scale/mask/order and zero setting. Added strength/chroma/H1/extreme controls; validation pending. This does not claim captured avatar attribution or owner visual acceptance; current viewer and settings remain intact.
+
+- 2026-12-22: Local70296/source36898ad418 corrects the independently reproduced operator; focused/device and package checks pass, with explicit broader-fixture and old-control timeout limits. Primary correction mirrored b12715baf1. Named app/symbols retained privately, current owner viewer untouched; ready_for_owner, no push/merge/release.

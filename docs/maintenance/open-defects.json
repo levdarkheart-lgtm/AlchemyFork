@@ -3929,8 +3929,8 @@
     {
       "id": "PPD-874",
       "title": "Lightbox Highlights has little effect at white and an unqualified HDR response",
-      "status": "investigating",
-      "next_action": "Establish actual setting/constants and failing draw/output, including white and above-white response, through the existing supported capture path on a future owner-coordinated launch. Run a focused actual-shader control, then qualify a bounded correction if established. Preserve current owner session and existing normal/neutral output."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local Highlights Review70296/source36898ad418 at Highlights0 then a negative value; keep Tab on its separate branch. Verify live binding/appearance and retain two independently reproduced baseline HDR-sample assertion failures before claiming full broader-suite/publication qualification. No current-session or profile mutation."
     }
   ]
 }
