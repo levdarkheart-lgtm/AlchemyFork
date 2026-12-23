@@ -32,6 +32,7 @@
 #include <bit>
 
 #include "pipeline.h"
+#include "alframepacingaba.h"
 #include "alpointerset.h"
 #include "alworldretentioninputs.h"
 #include "../almetal/almetalworldanimated.h"
@@ -630,6 +631,33 @@ void trimShadowSourceWorkingSet() { sNativeSceneSources.trim(gFrameCount); }
 #include "pipeline_shadow_terrain_preflight_types_native.inl"
 #include "pipeline_local_light_packet_native.inl"
 
+}
+
+void ALFramePacingABA::configureAccounting(bool active, bool fast) noexcept
+{
+    accountingTrial = active;
+    sNativeSceneSources.setAccountingTrial(active, fast);
+}
+
+void ALFramePacingABA::recordAccounting(Ns transaction, Ns boundary) noexcept
+{
+    namespace Telemetry = ALMetalDiagnosticTelemetry;
+    const Telemetry::FrameTag tag{gFrameCount, Telemetry::ViewKind::main, -1};
+    const auto s = sNativeSceneSources.diagnosticSnapshot();
+    if (boundary)
+    {
+        Telemetry::recordMetrics(tag,"fx2_face",{transaction,boundary,s.retain_calls,s.new_retains,
+            s.retain_samples,s.retain_cpu_ns,s.remove_samples,s.remove_cpu_ns});
+        return;
+    }
+    Telemetry::recordMetrics(tag,"fx2_ws",{s.retain_calls,s.new_retains,s.touch_calls,s.touch_hits,
+        s.age_evictions,s.capacity_evictions,s.remove_calls,s.retain_failures});
+    Telemetry::recordMetrics(tag,"fx2_size",{s.entries,s.unique_resources,s.estimated_bytes,
+        s.referenced_estimated_bytes,s.max_entries,s.max_bytes,s.max_age,s.retain_exceptions});
+    Telemetry::recordMetrics(tag,"fx2_cpu",{s.retain_samples,s.retain_cpu_ns,s.remove_samples,
+        s.remove_cpu_ns,s.nested_removes,s.nested_samples,s.nested_cpu_ns,s.trim_calls});
+    Telemetry::recordMetrics(tag,"fx2_path",{s.fast,s.fallback,s.searches,s.hints,s.revalidated,
+        s.additional_bytes_calls,s.resource_size_conflicts,s.invalid_resources});
 }
 
 #include "pipeline_terrain_pass_capture_native.inl"

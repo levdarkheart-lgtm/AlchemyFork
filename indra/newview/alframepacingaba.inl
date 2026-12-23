@@ -9,6 +9,7 @@
 #include "../almetal/almetalpacingbaseline.h"
 #include "../almetal/almetalsurface.h"
 #include <sys/stat.h>
+#include <libproc.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <os/signpost.h>
@@ -61,7 +62,7 @@ struct Session
     Ns poll = 0, controlStart = 0, controlEnd = 0, nextSystem = 0, changes = 0;
     Ns display = 0, surfaceGeneration = 0;
     Ns interval = 0, priorCpu = 0, optionalCpu = 0, lastSummary = 0;
-    Ns overhead = 0;
+    Ns overhead = 0, ownerCPUStart = 0;
     const LLViewerRegion* region = nullptr;
     std::array<F32, 10> camera{};
     bool armed = false, finished = false, quiescent = false, invalid = false;
@@ -70,6 +71,7 @@ struct Session
     unsigned control = 1;
     os_log_t signposts = nullptr;
 #include "altexturetrialphases.inl"
+#include "alworkingsetphases.inl"
     Session()
     {
         const char* directory = ::getenv("ALCHEMY_METAL_FRAME_PACING_ABA");
@@ -104,11 +106,18 @@ struct Session
             experiment = requested;
             c.forensic = true;
         }
+        if (const char* path = ::getenv("ALCHEMY_METAL_WORKING_SET_TRIAL"))
+        {
+            if (directory) return;
+            directory = path;
+            workingSet = c.forensic = true;
+        }
         if (!directory || *directory != '/') return;
         struct stat st{};
         if (::lstat(directory, &st) || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid() ||
             (st.st_mode & 0777) != 0700 || ::getenv("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY")) return;
         dir = directory;
+        if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
         if (c.residency) ALResidencyCensus::enabled.store(true);
         if (!experiment.empty()) LL_INFOS("Metal") << "TextureResidency trial armed mode="
             << std::string(experiment) << " effective=off" << LL_ENDL;
@@ -130,6 +139,7 @@ struct Session
     }
     void notice(Ns now)
     {
+        if (workingSet) noticeAccounting(now);
         if (c.residency && c.phase == detail1 &&
             !ALResidencyCensus::openStream(openNew("census.bin")))
         {
@@ -151,7 +161,7 @@ struct Session
             << " ready=" << readiness.consecutive_ready_frames << " degraded=" << c.degraded
             << " outstanding=" << D::ordinaryOutstanding() << LL_ENDL;
         os_signpost_event_emit(signposts, OS_SIGNPOST_ID_EXCLUSIVE, "ABA phase", "phase=%u", unsigned(c.phase));
-        D::recordMetrics({}, "aba_transition", {unsigned(c.phase), now, c.degraded, experiment.empty() ? unsigned(c.replicate) : trial});
+        D::recordMetrics({}, "aba_transition", {unsigned(c.phase), now, c.degraded, experiment.empty() && !workingSet ? unsigned(c.replicate) : trial});
     }
     void finish()
     {
@@ -160,6 +170,13 @@ struct Session
         {
             ALTextureTrial::measuring.store(false);
             ALTextureTrial::release();
+        }
+        if (workingSet)
+        {
+            cameraYaw = 0.f;
+            configureAccounting(false, false);
+            ALTextureTrial::measuring.store(false);
+            ALResidencyCensus::closeStream();
         }
         settings.links.clear();
         ALProbeReadiness::requestObservation(false);
@@ -173,8 +190,8 @@ struct Session
         const auto& version = LLVersionInfo::instance();
         cfg.source_sha = version.getSourceRevision();
         cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
-        cfg.max_duration_seconds = !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
-        cfg.max_bytes = (!experiment.empty() ? 14ULL : 8ULL) << 30;
+        cfg.max_duration_seconds = workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
+        cfg.max_bytes = (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
         std::string error;
         if (!D::start(cfg, &error))
         {
@@ -182,7 +199,7 @@ struct Session
             return false;
         }
         ALProbeReadiness::requestObservation(true);
-        c.enter(prepare || !c.forensic ? warmup : experiment.empty() ? settleNormal : fixOff, D::machTimeNs());
+        c.enter(prepare || !c.forensic ? warmup : workingSet ? wsLeadA1 : experiment.empty() ? settleNormal : fixOff, D::machTimeNs());
         notice(c.start);
         return true;
     }
@@ -205,7 +222,7 @@ struct Session
             Baseline::active.store(control);
             LL_INFOS("Metal") << "MetalFramePacingABA minimal control " << control << LL_ENDL;
         }
-        if (!controlEnd && now-controlStart >= (c.residency || !experiment.empty() ? 8 : c.forensic ? 45 : 30)*second)
+        if (!controlEnd && now-controlStart >= (workingSet || c.residency || !experiment.empty() ? 8 : c.forensic ? 45 : 30)*second)
         {
             Baseline::active.store(0);
             controlEnd = now;
@@ -267,7 +284,8 @@ struct Session
             tracePoll = now + second;
             trace_finished = ::access((before == metal ? metalDone : profilerDone).c_str(), F_OK) == 0;
         }
-        if (!experiment.empty()) advanceTexture(now);
+        if (workingSet) advanceAccounting(now);
+        else if (!experiment.empty()) advanceTexture(now);
         else c.advance(now, readiness.admitted(), safe, quiescent && D::ordinaryOutstanding()==0,
                   invalidate, trace_finished);
         if (before != c.phase) notice(now);
@@ -288,6 +306,7 @@ struct Session
             if (c.phase == aborted) finish();
             return;
         }
+        if (workingSet) ownerCPUStart = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID);
         observed = quiescent = invalid = false;
         overhead = D::machTimeNs() - now;
     }
@@ -296,6 +315,18 @@ struct Session
         if (c.phase == idle || c.phase == done || c.phase == aborted || c.phase == baseline || !D::pacingEnabled()) return;
         const Ns now = D::machTimeNs();
         const D::FrameTag tag{gFrameCount, D::ViewKind::main, -1};
+        if (workingSet && accountingTrial)
+        {
+            const Ns ownerCPUEnd = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID);
+            rusage_info_v2 usage{};
+            const bool valid = ::proc_pid_rusage(::getpid(), RUSAGE_INFO_V2,
+                reinterpret_cast<rusage_info_t*>(&usage)) == 0;
+            auto* window = gViewerWindow ? gViewerWindow->getWindow() : nullptr;
+            const auto* gpu = window ? window->getMetalDevice() : nullptr;
+            D::recordMetrics(tag,"fx2_owner",{f.iteration_id,ownerCPUStart,ownerCPUEnd,valid,
+                usage.ri_phys_footprint,usage.ri_resident_size,gpu ? gpu->currentAllocatedSize() : 0,
+                ALNativeFrameBudget::instance().snapshot().memory_pressure});
+        }
         const auto* regionNow = gAgent.getRegion();
         const auto& res = gPipeline.getMetalMainResolutionStatus();
         const auto& out = gPipeline.getMetalDisplayOutputStatus();
@@ -333,6 +364,15 @@ struct Session
                !r->paused && !invalid && observed && !lostWorld && !modeChange;
         invalidate = (c.freezing() && !safe) || (c.phase != warmup &&
             (modeChange || region != regionNow || displayChange || (r && r->reset)));
+        if (workingSet && accountingTrial)
+        {
+            const auto s = ALTextureTrial::status();
+            D::recordMetrics(tag,"fx2_status",{trial,fastAccounting(),ALTextureTrial::tracking.load(),
+                unsigned(s.stage),s.retained,s.requests,s.attached,std::bit_cast<std::uint32_t>(cameraYaw)});
+            recordAccounting();
+            invalidate |= changed || gTeleportDisplay || f.end_teleport_state != LLAgent::TELEPORT_NONE ||
+                s.stage != ALTextureTrial::Stage::off || ALTextureTrial::tracking.load() || s.attached;
+        }
         if (!experiment.empty() && c.phase >= fixOff)
         {
             const auto s = ALTextureTrial::status();
@@ -365,7 +405,7 @@ struct Session
         if (now >= nextSystem)
         {
             nextSystem = now + second;
-            if (!experiment.empty()) D::recordMetrics(tag,"fx1_thermal",{ALTextureTrial::thermal()});
+            if (workingSet || !experiment.empty()) D::recordMetrics(tag,"fx1_thermal",{ALTextureTrial::thermal()});
             const auto memory = LLMemory::getMemoryBudgetSnapshot();
             if (auto* fetch = LLAppViewer::getTextureFetch())
                 D::recordMetrics(tag,"aba_stream",{Ns(fetch->getNumRequests()),Ns(fetch->getNumHTTPRequests()),

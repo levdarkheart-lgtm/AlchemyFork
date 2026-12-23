@@ -2426,6 +2426,9 @@ bool LLReflectionMapManager::updateProbeFace(
     const auto& mirror = *mMetalProbeArray;
     const auto tx = realtime_capture ? 0 : mirror.mPacingTransaction;
     const bool radiance = isRadiancePass();
+    const bool observe_set = pacing && ALFramePacingABA::accountingTrial && tx &&
+        probe != mDefaultProbe && probe == mUpdatingProbe && face < 6;
+    if (observe_set) ALFramePacingABA::recordAccounting(tx, 1);
     ALProbeForensics::Scope forensic("cpu2_face");
     if (ProbeTrace::forensicsTier() >= 3)
         ALProbeForensics::mark(3, tx, pacingProbeId(probe), face, radiance);
@@ -2436,6 +2439,7 @@ bool LLReflectionMapManager::updateProbeFace(
     const U64 sequence = native_face_capture ? mirror.mNativeCaptureSequence : 0;
     ProbeObservation report{[&] {
         if (!pacing) return;
+        if (observe_set) ALFramePacingABA::recordAccounting(tx, 2);
         const U64 cpu_end = pacingProbeCPU();
         const auto ended = ProbeTrace::machTimeNs();
         const bool last = face == 5 && radiance && native_face_published;

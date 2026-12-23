@@ -28,6 +28,7 @@
 
 #define LLVIEWERCAMERA_CPP
 #include "llviewercamera.h"
+#include "alframepacingaba.h"
 #include "pipeline.h"
 
 // Viewer includes
@@ -155,6 +156,10 @@ bool LLViewerCamera::updateCameraLocation(const LLVector3 &center, const LLVecto
     if (at.isNull() || !at.isFinite())
         return false;
 
+    // A view-only sweep around the original eye, with no avatar input,
+    // agent camera state changes or accumulation across frames.
+    if (ALFramePacingABA::cameraYaw != 0.f)
+        at.rotVec(ALFramePacingABA::cameraYaw, up_direction);
     LLVector3 left(up_direction % at);
     left.normalize();
     if (left.isNull() || !left.isFinite())

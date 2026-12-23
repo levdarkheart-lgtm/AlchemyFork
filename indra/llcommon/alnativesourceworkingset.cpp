@@ -89,6 +89,8 @@ struct ALNativeSourceWorkingSet::Impl
     {
         admitted = 1, age, capacity, budget, erased, stale, replaced, cleared, rejected, collision
     };
+    std::size_t prepare_before = 0;
+    bool trial = false;
     bool observing = false;
     DiagnosticObserver observer = nullptr;
     DiagnosticSnapshot diagnostic;
@@ -162,10 +164,17 @@ struct ALNativeSourceWorkingSet::Impl
             (additional > max_bytes - std::min(bytes, max_bytes) ? 2u : 0u);
     }
 
-    void remove(Entries::iterator at, Event kind) noexcept
+    void remove(Entries::iterator at, Event kind, bool retaining = false) noexcept
     {
-        Sample sample(observing ? ++diagnostic.remove_calls + 31 : 0, 8,
-                      diagnostic.remove_samples, diagnostic.remove_cpu_ns);
+        const bool nested = trial && retaining;
+        if (observing)
+        {
+            diagnostic.searches += at->resources.size();
+            diagnostic.nested_removes += nested;
+        }
+        Sample sample(observing ? ++diagnostic.remove_calls + 31 : 0, trial ? 5 : 8,
+                      nested ? diagnostic.nested_samples : diagnostic.remove_samples,
+                      nested ? diagnostic.nested_cpu_ns : diagnostic.remove_cpu_ns);
         if (observing) observe(*at, kind);
         auto state = at->state;
         const auto publication = at->publication;
@@ -199,13 +208,15 @@ struct ALNativeSourceWorkingSet::Impl
 
     std::uint64_t additionalBytes(const std::vector<Resource>& values) noexcept
     {
-        Sample sample(observing ? ++diagnostic.additional_bytes_calls + 61 : 0, 8,
+        if (observing) ++diagnostic.additional_bytes_calls;
+        Sample sample(observing && !trial ? diagnostic.additional_bytes_calls + 61 : 0, 8,
                       diagnostic.additional_bytes_samples, diagnostic.additional_bytes_cpu_ns);
         if (observing) diagnostic.additional_bytes_backings_examined += values.size();
         std::uint64_t additional = 0;
         for (const auto& resource : values)
             if (resource.charge == Charge::full)
             {
+                if (observing) ++diagnostic.searches;
                 const auto existing = resources.find(resource.allocation);
                 if (existing == resources.end() || existing->second.full_references == 0)
                     additional += resource.bytes;
@@ -230,7 +241,7 @@ bool ALNativeSourceWorkingSet::retain(
     std::span<const Resource> resources, std::uint32_t frame)
 {
     ++mImpl->statistics.retain_calls;
-    Impl::Sample sample(mImpl->observing ? mImpl->statistics.retain_calls : 0, 8,
+    Impl::Sample sample(mImpl->observing ? mImpl->statistics.retain_calls : 0, mImpl->trial ? 5 : 8,
                         mImpl->diagnostic.retain_samples, mImpl->diagnostic.retain_cpu_ns);
     std::uint64_t own_capacity_evictions = 0;
     const auto result = [&](bool accepted)
@@ -292,7 +303,7 @@ bool ALNativeSourceWorkingSet::retain(
             // A new serial qualifies a newly sealed payload, not a relabeling
             // of the current one. Invalid admission never withdraws it.
             if (same_publication) return result(false);
-            mImpl->remove(prior->second, Impl::Event::replaced);
+            mImpl->remove(prior->second, Impl::Event::replaced, true);
             const auto status = resume();
             if (status) return result(status > 0);
         }
@@ -302,7 +313,7 @@ bool ALNativeSourceWorkingSet::retain(
                std::uint32_t(frame - mImpl->entries.front().frame) > mImpl->max_age)
         {
             ++mImpl->statistics.age_evictions;
-            mImpl->remove(mImpl->entries.begin(), Impl::Event::age);
+            mImpl->remove(mImpl->entries.begin(), Impl::Event::age, true);
             const auto status = resume();
             if (status) return result(status > 0);
         }
@@ -310,7 +321,7 @@ bool ALNativeSourceWorkingSet::retain(
         // Resolve small source tuples once. Larger group unions keep the
         // original validation path and require no extra allocation.
         std::array<Impl::Resolution, Impl::inline_limit> resolved;
-        bool prepared = resources.size() <= Impl::inline_limit;
+        bool prepared = resources.size() < mImpl->prepare_before;
         std::uint64_t additional = 0;
         std::uint64_t source_bytes = 0;
         std::uint64_t referenced_source_bytes = 0, unreferenced_bytes = 0;
@@ -353,6 +364,7 @@ bool ALNativeSourceWorkingSet::retain(
             referenced_source_bytes += resource.bytes;
             if (resource.charge == Charge::full && !charge_source(resource.bytes))
                 return result(reject());
+            if (mImpl->observing) ++mImpl->diagnostic.searches;
             const auto position = mImpl->resources.lower_bound(weak);
             // lower_bound excluded all smaller owners. The reverse order
             // test distinguishes an equivalent owner from an insertion hint.
@@ -398,7 +410,7 @@ bool ALNativeSourceWorkingSet::retain(
             // invoke arbitrary producer callbacks (including clear/retain).
             // No saved position or accounting pointer may be used afterward.
             prepared = false;
-            mImpl->remove(mImpl->entries.begin(), Impl::Event::capacity);
+            mImpl->remove(mImpl->entries.begin(), Impl::Event::capacity, true);
             const auto status = resume();
             if (status) return result(status > 0);
             if (source_bytes > mImpl->max_bytes)
@@ -411,9 +423,11 @@ bool ALNativeSourceWorkingSet::retain(
         // Validate their capacity before changing any reference accounting.
         if (!prepared)
         {
+            if (mImpl->observing) ++mImpl->diagnostic.revalidated;
             unreferenced_bytes = 0;
             for (const auto& resource : candidate.resources)
             {
+                if (mImpl->observing) ++mImpl->diagnostic.searches;
                 const auto existing = mImpl->resources.find(resource.allocation);
                 if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
                 { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
@@ -431,6 +445,11 @@ bool ALNativeSourceWorkingSet::retain(
         for (std::size_t i = 0; i < candidate.resources.size(); ++i)
         {
             const auto& resource = candidate.resources[i];
+            if (mImpl->observing)
+            {
+                mImpl->diagnostic.searches += !prepared;
+                mImpl->diagnostic.hints += prepared && !resolved[i].existing;
+            }
             auto& accounting = !prepared ? mImpl->resources[resource.allocation] :
                 resolved[i].existing ? *resolved[i].existing :
                 mImpl->resources.try_emplace(resolved[i].position, resource.allocation)->second;
@@ -443,11 +462,15 @@ bool ALNativeSourceWorkingSet::retain(
         const auto at = std::prev(mImpl->entries.end());
         if (!mImpl->lookup.emplace(state->identity(), at).second)
         {
-            mImpl->remove(at, Impl::Event::collision);
+            mImpl->remove(at, Impl::Event::collision, true);
             return result(resume() > 0);
         }
         ++mImpl->statistics.new_retains;
-        if (mImpl->observing) mImpl->observe(*at, Impl::Event::admitted);
+        if (mImpl->observing)
+        {
+            ++(prepared ? mImpl->diagnostic.fast : mImpl->diagnostic.fallback);
+            mImpl->observe(*at, Impl::Event::admitted);
+        }
         return result(true);
     }
     catch (...)
@@ -550,6 +573,13 @@ ALNativeSourceWorkingSet::Stats ALNativeSourceWorkingSet::stats() const noexcept
     result.referenced_estimated_bytes = mImpl->referenced_bytes;
     result.unique_resources = mImpl->resources.size();
     return result;
+}
+
+void ALNativeSourceWorkingSet::setAccountingTrial(bool active, bool fast) noexcept
+{
+    mImpl->trial = active;
+    mImpl->prepare_before = active && fast ? Impl::inline_limit + 1 : 0;
+    setDiagnosticEnabled(active);
 }
 
 void ALNativeSourceWorkingSet::setDiagnosticEnabled(bool enabled) noexcept

@@ -96,6 +96,8 @@ public:
         std::uint64_t trim_samples = 0, trim_cpu_ns = 0;
         std::uint64_t retain_samples = 0, retain_cpu_ns = 0;
         std::uint64_t additional_bytes_samples = 0, additional_bytes_cpu_ns = 0;
+        std::uint64_t searches = 0, hints = 0, fast = 0, fallback = 0, revalidated = 0;
+        std::uint64_t nested_removes = 0, nested_samples = 0, nested_cpu_ns = 0;
         std::uint64_t remove_samples = 0, remove_cpu_ns = 0;
     };
     // Observer must not re-enter this ledger. Arguments are event kind, source
@@ -103,6 +105,9 @@ public:
     // Rejection has no admitted tuple and uses the request frame and zero count.
     using DiagnosticObserver = void (*)(std::uint64_t, std::uint64_t, std::uint64_t,
                                       std::uint64_t, std::uint64_t) noexcept;
+    // Controlled by the publication owner at an idle frame boundary.
+    // Review build defaults to the reference path until a trial opts in.
+    void setAccountingTrial(bool active, bool fast) noexcept;
     void setDiagnosticEnabled(bool enabled) noexcept;
     void setDiagnosticObserver(DiagnosticObserver observer) noexcept;
     DiagnosticSnapshot diagnosticSnapshot() const noexcept;

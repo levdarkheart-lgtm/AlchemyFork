@@ -13,7 +13,11 @@ enum Phase : unsigned
     drain2, settleB2, b2, resume2, a3, tail, done, aborted,
     detail1, detail2, metal, profiler, recovery, settleNormal, baseline,
     fixOff, fixTrain, fixSelect, fixA1, fixPrepare, fixLead, fixB, fixDrain,
-    fixWashout, fixA2, fixRelease, fixFinal, fixTraceA, fixTraceB
+    fixWashout, fixA2, fixRelease, fixFinal, fixTraceA, fixTraceB,
+    wsLeadA1, wsA1, wsLeadB1, wsB1, wsLeadA2, wsA2,
+    wsLeadB2, wsB2, wsLeadA3, wsA3, wsLeadB3, wsB3,
+    wsMoveLeadA, wsMoveA, wsMoveLeadB, wsMoveB,
+    wsDetailA, wsDetailB, wsProfileA, wsProfileB
 };
 struct Controller
 {
@@ -24,7 +28,7 @@ struct Controller
     unsigned tier() const noexcept
     {
         if (!forensic || phase == idle || phase == baseline || phase == done || phase == aborted) return 0;
-        if (phase == detail1 || phase == detail2) return 2;
+        if (phase == detail1 || phase == detail2 || phase == wsDetailA || phase == wsDetailB) return 2;
         if (phase == metal || phase == fixTraceA || phase == fixTraceB) return 3;
         if (phase == profiler) return 4;
         return 1;
@@ -135,6 +139,11 @@ struct Controller
         }
     }
 };
+// Only enabled by the private working-set trial on the main owner.
+inline float cameraYaw = 0.f;
+inline bool accountingTrial = false;
+void configureAccounting(bool active, bool fast) noexcept;
+void recordAccounting(Ns transaction = 0, Ns boundary = 0) noexcept;
 bool freezeRequested() noexcept;
 void probeState(bool quiescent, bool invalid) noexcept;
 }
