@@ -2,6 +2,7 @@
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
 #include "alframepacingaba.h"
 #include "../almetal/almetalprobeintervention.h"
+#include "../almetal/almetalproberecording.h"
 #include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetaltexturestudy.h"
 #include "../almetal/almetalresidencycensus.h"
@@ -228,9 +229,10 @@ struct Session
         const auto& version = LLVersionInfo::instance();
         cfg.source_sha = version.getSourceRevision();
         cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
-        cfg.max_duration_seconds = intervention() ? 4700 : workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
-        cfg.max_bytes = intervention() ? (32ULL << 30) : (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
+        cfg.max_duration_seconds = workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
+        cfg.max_bytes = (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
         std::string error;
+        if (intervention()) ALProbeIntervention::configureRecording(cfg);
         if (!D::start(cfg, &error))
         {
             LL_WARNS("Metal") << "MetalFramePacingABA start failed " << error << LL_ENDL;

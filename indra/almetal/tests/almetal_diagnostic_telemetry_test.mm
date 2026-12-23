@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "../almetaldiagnostictelemetry.h"
+#include "../almetalproberecording.h"
 #include "../almetaldevice.h"
 #include "../almetalresource.h"
 
@@ -97,6 +98,23 @@ void awaitCompletions(std::uint64_t count)
         std::this_thread::yield();
     REQUIRE(DT::statistics().commands_completed == count);
 }
+}
+
+TEST_CASE("almetal: start and retire both real probe trial writers",
+          "[probe-recording]")
+{
+    Session s;
+    ALProbeIntervention::configureRecording(s.config);
+    for (auto file : {"/warmup.jsonl", "/diagnostic.jsonl"})
+    {
+        s.config.path = s.directory + file;
+        s.start();
+        DT::stop();
+        const auto events = s.rows();
+        CHECK([events.front()[@"pacing"] boolValue]);
+        CHECK([events.front()[@"max_bytes"] unsignedLongLongValue] == (32ULL << 30));
+        CHECK([events.front()[@"max_duration_ns"] unsignedLongLongValue] == 3500000000000ULL);
+    }
 }
 
 TEST_CASE("almetal: diagnostic disabled path leaves scopes and sinks untouched",
