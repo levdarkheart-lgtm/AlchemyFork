@@ -88,9 +88,9 @@ ALSettingRow::Params::Params()
     mouse_up_callback("mouse_up_callback")
 {
     changeDefault(follows.flags, FOLLOWS_LEFT | FOLLOWS_TOP | FOLLOWS_RIGHT);
-    // The slider's value box and the reset button take the keyboard; the row
-    // around them is nowhere to stop.
-    changeDefault(tab_stop, false);
+    // Keep the row traversable in both directions. The tab query's leaves
+    // filter selects its editors and reset button instead of the wrapper.
+    changeDefault(tab_stop, true);
 }
 
 ALSettingRow::ALSettingRow(const Params& p)

@@ -30,12 +30,14 @@
 #include "../llfloater.h"
 #include "../llfocusmgr.h"
 #include "../lllineeditor.h"
+#include "../llpanel.h"
 #include "../llslider.h"
 #include "../llsliderctrl.h"
 #include "../llspinctrl.h"
 #include "../lltextbox.h"
 #include "../lltrans.h"
 #include "../llui.h"
+#include "../llviewquery.h"
 #include "../lluictrlfactory.h"
 #include "../llxuiparser.h"
 #include "llcontrol.h"
@@ -47,7 +49,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cmath>
+#include <memory>
 #include <string>
 
 namespace
@@ -162,8 +166,8 @@ namespace
             return bound;
         }
 
-        // A slider's value box.
-        static LLLineEditor* valueBoxOf(LLSliderCtrl* slider)
+        // A slider or component spinner's value box.
+        static LLLineEditor* valueBoxOf(LLView* slider)
         {
             for (LLView* child : *slider->getChildList())
             {
@@ -180,6 +184,143 @@ namespace
             return std::fabs(a - b) < 1e-5;
         }
     };
+
+    TEST_CASE_METHOD(alsettingrow_data, "alsettingrow: tab queries reach scalar and component editors without stopping on wrappers", "[alsettingrow][focus]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        LLPanel::Params panel_params(LLUICtrlFactory::getDefaultParams<LLPanel>());
+        panel_params.name = "setting_rows";
+        std::unique_ptr<LLPanel> panel(LLUICtrlFactory::create<LLPanel>(panel_params));
+        ALSettingRow* scalar = row("");
+        scalar->setName("scalar");
+        panel->addChild(scalar);
+        auto* scalar_editor = valueBoxOf(scalar->getSlider());
+        REQUIRE(scalar_editor);
+
+        ALSettingRow::Params component_params = params("");
+        component_params.name = "components";
+        component_params.components = "R G";
+        ALSettingRow* components = LLUICtrlFactory::create<ALSettingRow>(component_params);
+        panel->addChild(components);
+        auto* red = components->findChild<LLSpinCtrl>("components.R");
+        auto* green = components->findChild<LLSpinCtrl>("components.G");
+        REQUIRE(red);
+        REQUIRE(green);
+        auto* red_editor = valueBoxOf(red);
+        auto* green_editor = valueBoxOf(green);
+        REQUIRE(red_editor);
+        REQUIRE(green_editor);
+
+        ALSettingRow* disabled = row("");
+        ALSettingRow* hidden = row("");
+        disabled->setName("disabled");
+        hidden->setName("hidden");
+        panel->addChild(disabled);
+        panel->addChild(hidden);
+        disabled->setEnabled(false);
+        hidden->setVisible(false);
+        LLPanel::Params collapsed_params(panel_params);
+        collapsed_params.name = "collapsed_section";
+        collapsed_params.visible = false;
+        auto* collapsed_section = LLUICtrlFactory::create<LLPanel>(collapsed_params);
+        auto* collapsed_row = row("");
+        collapsed_section->addChild(collapsed_row);
+        panel->addChild(collapsed_section);
+        LLUICtrl::Params ordinary_params;
+        ordinary_params.name = "ordinary_non_stop";
+        ordinary_params.tab_stop = false;
+        auto* ordinary = LLUICtrlFactory::create<LLUICtrl>(ordinary_params);
+        LLLineEditor::Params ordinary_editor_params(LLUICtrlFactory::getDefaultParams<LLLineEditor>());
+        ordinary_editor_params.name = "ordinary_child";
+        auto* ordinary_editor = LLUICtrlFactory::create<LLLineEditor>(ordinary_editor_params);
+        ordinary->addChild(ordinary_editor);
+        panel->addChild(ordinary);
+
+        const auto stops = LLView::getTabOrderQuery().run(panel.get());
+        const auto includes = [&stops](LLView* view)
+        {
+            return std::find(stops.begin(), stops.end(), view) != stops.end();
+        };
+        CHECK(includes(scalar_editor));
+        CHECK(includes(red_editor));
+        CHECK(includes(green_editor));
+        CHECK_FALSE(includes(scalar));
+        CHECK_FALSE(includes(components));
+        CHECK_FALSE(includes(scalar->getResetButton()));
+        CHECK_FALSE(includes(valueBoxOf(disabled->getSlider())));
+        CHECK_FALSE(includes(valueBoxOf(hidden->getSlider())));
+        CHECK_FALSE(includes(valueBoxOf(collapsed_row->getSlider())));
+        CHECK_FALSE(includes(ordinary_editor));
+    }
+
+    TEST_CASE_METHOD(alsettingrow_data, "alsettingrow: Tab and Shift-Tab cross row boundaries and commit edits once", "[alsettingrow][focus]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        LLPanel::Params panel_params(LLUICtrlFactory::getDefaultParams<LLPanel>());
+        panel_params.name = "setting_rows";
+        panel_params.focus_root = true;
+        std::unique_ptr<LLPanel> panel(LLUICtrlFactory::create<LLPanel>(panel_params));
+        ll_test::FocusScope focus;
+        LLLineEditor::Params editor_params(LLUICtrlFactory::getDefaultParams<LLLineEditor>());
+        editor_params.name = "before";
+        auto* before = LLUICtrlFactory::create<LLLineEditor>(editor_params);
+        panel->addChild(before, 0);
+        auto* first_control = setting("SettingRowTestTabFirst", 0.5f);
+        setting("SettingRowTestTabSecond", 0.5f);
+        auto* first = row("SettingRowTestTabFirst");
+        auto* second = row("SettingRowTestTabSecond");
+        first->setName("first");
+        second->setName("second");
+        panel->addChild(first, 1);
+        panel->addChild(second, 2);
+        editor_params.name = "after";
+        auto* after = LLUICtrlFactory::create<LLLineEditor>(editor_params);
+        panel->addChild(after, 3);
+        auto* first_editor = valueBoxOf(first->getSlider());
+        auto* second_editor = valueBoxOf(second->getSlider());
+        REQUIRE(first_editor);
+        REQUIRE(second_editor);
+        S32 writes = 0;
+        boost::signals2::scoped_connection watching = first_control->getSignal()->connect(
+            [&writes](LLControlVariable*, const LLSD&, const LLSD&) { ++writes; });
+
+        // Ordinary Tab may also visit a slider or visible reset button. The
+        // numeric editors must still be encountered in their authored order.
+        const auto next_editor = [&](MASK mask, LLLineEditor* expected)
+        {
+            for (S32 i = 0; i < 16; ++i)
+            {
+                REQUIRE(panel->handleKeyHere(KEY_TAB, mask));
+                auto* current = gFocusMgr.getKeyboardFocusCtrl();
+                if (current == before || current == first_editor || current == second_editor || current == after)
+                {
+                    CHECK(current == expected);
+                    return;
+                }
+            }
+            FAIL("Tab traversal did not reach a numeric editor");
+        };
+        before->setFocus(true);
+        next_editor(MASK_NONE, first_editor);
+        first_editor->selectAll();
+        REQUIRE(first_editor->handleUnicodeCharHere('1'));
+        next_editor(MASK_NONE, second_editor);
+        CHECK(closeTo(first_control->getValue().asReal(), 1.0));
+        CHECK(writes == 1);
+        next_editor(MASK_NONE, after);
+        next_editor(MASK_SHIFT, second_editor);
+        next_editor(MASK_SHIFT, first_editor);
+        next_editor(MASK_SHIFT, before);
+        CHECK(writes == 1);
+    }
 
     // A slider row becomes a setting row by changing its tag, so every one of
     // the slider's attributes has to be read by the name a slider writes.

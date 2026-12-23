@@ -3924,7 +3924,7 @@
       "id": "PPD-873",
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
       "status": "ready_for_owner",
-      "next_action": "Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance."
+      "next_action": "Complete owner-directed main merge/GitHub push and release from current main including accepted Highlights; qualify combined UI/app inputs and verify final PR gates. Owner explicitly authorizes integration/publication; separate interactive Tab success remains unreported."
     }
   ]
 }
