@@ -3924,7 +3924,7 @@
       "id": "PPD-873",
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
       "status": "ready_for_owner",
-      "next_action": "Complete owner-directed main merge/GitHub push and release from current main including accepted Highlights; qualify combined UI/app inputs and verify final PR gates. Owner explicitly authorizes integration/publication; separate interactive Tab success remains unreported."
+      "next_action": "No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch."
     }
   ]
 }

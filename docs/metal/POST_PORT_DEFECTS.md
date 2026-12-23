@@ -21265,7 +21265,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-22
 - Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
 - Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
-- Next action: Complete owner-directed main merge/GitHub push and release from current main including accepted Highlights; qualify combined UI/app inputs and verify final PR gates. Owner explicitly authorizes integration/publication; separate interactive Tab success remains unreported.
+- Next action: No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch.
 - Verification: Old production row fails both new real-control cases. Child-only override also fails Tab root discovery and is removed. Final row-local policy passes focused traversal/query/one-commit coverage and all117 llui CTest entries. Doctor/canonical build,346ARM64/source/PNJ/SDK/ad-hoc signature/strict-audit and matching-symbol checks pass. Owner interactive acceptance remains pending.
 - Owner verification: pending
 - Push approval: granted
@@ -21279,6 +21279,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Local70293/source4abc9a1b0a qualifies; named app, matching symbols and receipts retained privately.117UI CTest entries pass, old production control fails. Status ready_for_owner; signing remains ad-hoc and Gatekeeper assessment rejects it. No launch, source push, PR, merge, release or grading repair.
 
 - 2026-12-23: Owner explicitly instructs Tab merge, GitHub push and release, overriding earlier keep-separate direction. Preserve qualified c06e90597e/70293 and accepted Highlights; combine exact two Tab source/test files with main d7f74850b8. This is owner-authorized integration, not an invented interactive retest. Combined checks and immutable-source release dispatch follow.
+
+- 2026-12-23: Owner-directed PR174 merges exact headaa38933a4e into unchanged maind7f74850b8 as a5e0d361ed, preserving accepted Highlights. Combined native build/117UI CTests/no skips and app/strict checks pass. Owner live Tab retest is not asserted. Docs CI passes; optional native CI queued. Alpha30 run51208942088 dispatched once from immutable merge with publish=true,26.4.0.70304-alpha30, Native Preview; queued, not a publication-success claim.
 
 ## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
 

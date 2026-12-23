@@ -165,3 +165,30 @@ complete; alpha30 tag is absent. Next release is Alpha30/Alchemy Native Preview,
 publish=true, dispatched once after the exact approved main merge. GitHub plugin
 supports PR operations but lacks manual dispatch; the configured gh CLI actor is
 independently verified as levdarkheart-lgtm for that authorized workflow action.
+
+## Main merge and Alpha30 dispatch completed
+
+Owner-authorized [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merges exact headaa38933a4e4e63dd6e2a4253a9bab1b889031912
+into unchanged based7f74850b8 as a5e0d361edfd88a826139146518ca54bc15970af.
+The expected-head guard was used. Prospectivef4807b9a0f and final merge trees equal
+reviewed head39441e4a691648073b0350c2c8bbb0328e52261f. Final cleanup retains
+only the two qualified Tab product/test files plus task/registration receipts.
+Local main fast-forwards and all indra/tools inputs equal qualified3533b97c4f;
+Tab files also equal the original qualified4abc9a1b0a. The accepted Highlights
+shader remains included. Main is unprotected, required contexts empty, applied
+rulesets empty. At merge docsCI was running and optional nativeCI queued; docsCI
+51208590343 subsequently passes, nativeCI51208590346 remains queued. No pending
+check is called passed and no required protection is bypassed. Issue171 closes
+for the shipped scope; PPD873 retains unreported owner interactive verification.
+
+One explicitly owner-authorized manual release dispatch succeeds at00:31:04UTC:
+[Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088), status queued. Inputs: immutable
+source_ref=a5e0d361edfd88a826139146518ca54bc15970af, alpha_number=30,
+release_tag=26.4.0.70304-alpha30, channel=Alchemy Native Preview, publish=true;
+workflow refmain resolves to the same SHA. CLI actor is levdarkheart-lgtm. Existing
+Alpha29 is published; prior manual runs were complete and no alpha30 tag existed.
+No duplicate dispatch. Package/build/signing/publication success is not claimed
+from queueing; the workflow will validate and publish on success. Private dispatch
+and build/source receipts remain local. This receipt commit changes docs only;
+the release's source stays pinned to the merge. Current owner viewer and profile
+remain untouched, with the existing actual-log watcher and retained startup gap.
