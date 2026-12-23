@@ -5,6 +5,10 @@
     ResourceMode resources = ResourceMode::invalid;
     bool intervention() const noexcept { return resources != ResourceMode::invalid; }
 
+    bool probeReset = false;
+    unsigned resets = 0;
+    Phase restartLead = resourceLead;
+
     struct Window
     {
         ResourceMode mode;
@@ -65,6 +69,20 @@
         if (c.phase == warmup)
         {
             if (elapsed >= 60*second && readiness.admitted() && safe && quiescent) c.enter(baseline,now);
+            else if (elapsed >= 480*second) c.enter(aborted,now);
+            return;
+        }
+        if (probeReset)
+        {
+            probeReset = false;
+            restartLead = Phase(resourceLead + 2*((p-resourceLead)/2));
+            c.enter(++resets <= 3 ? resourceRewarm : aborted,now);
+            return;
+        }
+        if (c.phase == resourceRewarm)
+        {
+            if (elapsed >= 10*second && readiness.admitted() && safe && quiescent)
+                c.enter(restartLead,now);
             else if (elapsed >= 480*second) c.enter(aborted,now);
             return;
         }

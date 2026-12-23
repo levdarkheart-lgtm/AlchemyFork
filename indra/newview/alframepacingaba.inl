@@ -158,9 +158,11 @@ struct Session
         if (intervention())
         {
             auto& audit = *ALProbeIntervention::storage();
-            if (c.phase == resourceLead) audit.output = openNew("material.bin");
-            audit.lead = c.phase >= resourceLead && c.phase < resourceNative &&
-                         (unsigned(c.phase)-resourceLead)%2 == 0;
+            if (c.phase == resourceLead && !audit.output) audit.output = openNew("material.bin");
+            // One detail traversal for the first lead of each distinct mode.
+            audit.lead = (c.phase == resourceLead || c.phase == resourceLead+2 ||
+                          c.phase == resourceLead+6 || c.phase == resourceLead+10 ||
+                          c.phase == resourceLead+12) && audit.detail_rows < 1500000;
             audit.detail_tx = 0;
             noticeResources();
         }
@@ -226,7 +228,7 @@ struct Session
         const auto& version = LLVersionInfo::instance();
         cfg.source_sha = version.getSourceRevision();
         cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
-        cfg.max_duration_seconds = intervention() ? 3500 : workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
+        cfg.max_duration_seconds = intervention() ? 4700 : workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
         cfg.max_bytes = intervention() ? (32ULL << 30) : (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
         std::string error;
         if (!D::start(cfg, &error))
@@ -399,8 +401,14 @@ struct Session
             gPipeline.isMetalFrameInterpolationEnabled();
         safe = r && readiness.valid && r->enabled && r->layout_ready && r->default_ready && !r->reset &&
                !r->paused && !invalid && observed && !lostWorld && !modeChange;
+        // An ordinary probe reset can occur without a surface, scene or user
+        // setting change. In a clean diagnostic interval, retain the incomplete
+        // window and require a fresh warm-up and a full new window. Never
+        // continue over a changed configuration or a native trace boundary.
+        probeReset = intervention() && c.phase >= resourceLead && c.phase < resourceNative && r && r->reset;
+        const bool rebuilding = intervention() && (probeReset || c.phase == resourceRewarm);
         invalidate = (c.freezing() && !safe) || (c.phase != warmup &&
-            (modeChange || region != regionNow || displayChange || (r && r->reset)));
+            (modeChange || region != regionNow || displayChange || (!rebuilding && r && r->reset)));
         if (workingSet && accountingTrial)
         {
             const auto s = ALTextureTrial::status();
