@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 enum class ALMetalStorageMode
 {
@@ -424,6 +425,16 @@ public:
                   void* bytes,
                   std::size_t bytes_per_row,
                   std::string* error = nullptr) const;
+
+    // Optional, exact suffix prepared by the image upload owner only.
+    void prepareProbeMips(const ALMetalDevice&, ALMetalCommandBuffer&) noexcept;
+    struct ProbePins
+    {
+        explicit ProbePins(ALMetalCommandBuffer& owner) : command(owner) {}
+        ALMetalCommandBuffer& command;
+        std::shared_ptr<std::vector<std::shared_ptr<const void>>> owners;
+    };
+    const ALMetalTexture* probeMips(ProbePins& pins) const noexcept;
 
     // Snapshot-oriented readback for display-encoded eight-bit color. The
     // selected RGBA/BGRA region is returned as tightly ordered RGB channels;

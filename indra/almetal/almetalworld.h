@@ -15,6 +15,7 @@
 #include "almetalaurora.h"
 
 #include "almetalprobeintervention.h"
+#include "almetalprobemips.h"
 #include "almetalworlddiagnostics.h"
 #include "almetalprobeworkload.h"
 #include "almetalprobecandidates.h"
@@ -532,6 +533,7 @@ struct ALMetalWorldSpotShadowScene
 
 struct ALMetalWorldSimpleBatch
 {
+    ALProbeMips::Footprint probe_footprint;
     static constexpr std::size_t max_diffuse_textures = 32;
     static constexpr std::size_t max_material_slots = 8;
 

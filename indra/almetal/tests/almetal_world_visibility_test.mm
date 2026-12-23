@@ -142,3 +142,137 @@ TEST_CASE("almetal: ordinary probe material controls leave every excluded view b
         }
     }
 }
+
+TEST_CASE("almetal: independent probe levels retain exact data and only substitute eligible opaque draws",
+          "[almetal][probe-mips]")
+{
+    using namespace PublishedCpuVisibilityTest;
+    namespace PI=ALProbeIntervention;
+    namespace M=ALProbeMips;
+    @autoreleasepool
+    {
+        Fixture f;
+        if (f.device->resourcePlanningMode()==ALMetalResourcePlanMode::disabled)
+            SKIP("Requires the owned resource plan");
+        struct Cleanup
+        {
+            ~Cleanup() { M::release(); PI::storage().reset(); }
+        } cleanup;
+        PI::storage()=std::make_unique<PI::Audit>();
+        M::enabled=true;
+        const auto initial=M::stats.live.load();
+        ALMetalTextureDescriptor d;
+        d.width=d.height=512;
+        d.format=ALMetalPixelFormat::rgba8_unorm_srgb;
+        d.mipmap_level_count=10;
+        d.image_source=true;
+        auto src=ALMetalTexture::create(*f.device,d,&f.error);
+        REQUIRE(src);
+        std::vector<std::uint8_t> data(512*512*4);
+        for (unsigned y=0;y<512;++y)
+            for (unsigned x=0;x<512;++x)
+            {
+                auto* v=&data[(512*y+x)*4];
+                v[0]=x/2; v[1]=y/2; v[2]=((x^y)&32)?210:16; v[3]=255;
+            }
+        const auto prepare=[&](bool commit) {
+            auto producer=f.device->makeCommandBuffer("Probe mip producer",&f.error);
+            REQUIRE(producer);
+            REQUIRE(src->upload(*producer,0,0,{},data.data(),2048,&f.error));
+            REQUIRE(src->generateMipmaps(*producer,&f.error));
+            src->prepareProbeMips(*f.device,*producer);
+            auto earlier=f.device->makeCommandBuffer("Earlier consumer",&f.error);
+            REQUIRE(earlier);
+            ALMetalTexture::ProbePins pins(*earlier);
+            CHECK_FALSE(src->probeMips(pins));
+            if (commit) REQUIRE(producer->commitAndWait(&f.error));
+        };
+        prepare(false);
+        auto cmd=f.device->makeCommandBuffer("Probe mip consumer",&f.error);
+        REQUIRE(cmd);
+        ALMetalTexture::ProbePins pins(*cmd);
+        CHECK_FALSE(src->probeMips(pins));
+        prepare(true);
+        const auto* copy=src->probeMips(pins);
+        REQUIRE(copy);
+        CHECK(copy->resourceView().identity()!=src->resourceView().identity());
+        CHECK(copy->descriptor().format==d.format);
+        CHECK(copy->width()==128);
+        CHECK(copy->descriptor().mipmap_level_count==8);
+        CHECK(copy->nativeLinearHandle()!=nullptr);
+        CHECK(M::stats.live>initial);
+        CHECK(M::stats.live<=M::capacity);
+        auto alias=ALMetalTexture::retainSharedBacking(*src,&f.error);
+        REQUIRE(alias);
+        CHECK(alias->probeMips(pins)==copy);
+        for (unsigned level=0;level<8;++level)
+        {
+            const unsigned w=128>>level;
+            std::vector<unsigned char> original(w*w*4),small(w*w*4);
+            REQUIRE(src->readback(*f.device,level+2,0,{},original.data(),w*4,&f.error));
+            REQUIRE(copy->readback(*f.device,level,0,{},small.data(),w*4,&f.error));
+            CHECK(original==small);
+        }
+
+        f.geometry.uv[1][0]=4.f;
+        f.geometry.uv[2][1]=4.f;
+        f.vertices=f.buffer(&f.geometry,sizeof(f.geometry));
+        const std::uint16_t indices[]{0,1,2};
+        for (unsigned family : {0u,1u,2u})
+        {
+            auto batch=f.batch(family);
+            batch.diffuse_textures[0]=src.get();
+            batch.probe_footprint=M::certify(&f.geometry,sizeof(f.geometry),indices,sizeof(indices),2,3,4,0,
+                                            {batch.texcoord_offset,0,0});
+            REQUIRE(batch.probe_footprint.units[0]>0);
+            auto scene=f.scene();
+            scene.source_owner=f.resources;
+            scene.batch_count=1;
+            scene.batches=&batch;
+            const auto prior=render(f,scene);
+            REQUIRE(render(f,scene)==prior);
+            for (bool rad : {false,true})
+            {
+                scene.probe_policy=PI::admitted(PI::Mode::candidate,true,false,false,rad);
+                PI::Capture cap(scene.probe_policy);
+                PI::Observe observe(2);
+                const auto after=render(f,scene);
+                CHECK(PI::audit->tail_hits>=1);
+                CHECK(PI::audit->counts[PI::replacement].n==1);
+                CHECK(PI::audit->counts[PI::bound].bytes<src->resourceView().backingBytes());
+                CHECK(after==prior);
+            }
+            scene.probe_policy={};
+            CHECK(render(f,scene)==prior);
+            if (family==0)
+            {
+                batch.alpha_mask=true;
+                batch.alpha_cutoff=.5f;
+                const auto masked=render(f,scene);
+                scene.probe_policy=PI::admitted(PI::Mode::candidate,true,false,false,false);
+                PI::Capture cap(scene.probe_policy);
+                PI::Observe observe(3);
+                CHECK(render(f,scene)==masked);
+                CHECK(PI::audit->tail_hits==0);
+            }
+        }
+        // Invalidate through a second wrapper. The first reader still owns
+        // the old smaller texture until its command retires.
+        auto write=f.device->makeCommandBuffer("Replace aliased probe source",&f.error);
+        REQUIRE(write);
+        REQUIRE(alias->upload(*write,0,0,{},data.data(),2048,&f.error));
+        CHECK_FALSE(src->probeMips(pins));
+        CHECK(copy->width()==128);
+        REQUIRE(write->commitAndWait(&f.error));
+        prepare(true);
+        CHECK(src->probeMips(pins)!=copy);
+        M::release();
+        CHECK_FALSE(src->probeMips(pins));
+        CHECK(copy->width()==128);
+        pins.owners.reset();
+        REQUIRE(cmd->commitAndWait(&f.error));
+        cmd.reset();
+        REQUIRE(f.device->waitUntilIdle(&f.error));
+        CHECK(M::stats.live.load()==initial);
+    }
+}

@@ -344,6 +344,48 @@ inline std::shared_ptr<Payload> extend(const LLDrawInfo& info, U64& serial)
     }
     return value;
 }
+inline void qualifyProbeFootprint(const LLDrawInfo& info, ALMetalWorldSimpleBatch& batch,
+                                  const Payload& payload)
+{
+    if (!ALProbeMips::enabled || batch.alpha_mask || batch.temporal_animated_alpha_filtering ||
+        batch.impostor || batch.terrain || batch.avatar_alpha || batch.skin_palette) return;
+    bool useful=false;
+    for (unsigned n=0;n<batch.texture_count && n<batch.diffuse_textures.size();++n)
+    {
+        const auto* t=batch.diffuse_textures[n];
+        if (t && t->descriptor().width>=512) { useful=true; break; }
+    }
+    if (!useful && !batch.material_slot_count && !batch.pbr_slot_count) return;
+    // Exact published rigid position plane, in the same local coordinates
+    // consumed by the vertex shader. Unproved/animated extents fail visible.
+    if (!payload.vertices || !payload.indices || batch.vertices != payload.vertices.get() ||
+        batch.indices != payload.indices.get() || info.mAvatar || info.mSkinInfo ||
+        batch.weight_offset || batch.cloth_offset || batch.avatar_rigid || batch.avatar_skinning || batch.avatar_cloth) return;
+    const auto* bytes = static_cast<const U8*>(payload.vertices->mappedBytes());
+    const auto* indices = static_cast<const U8*>(payload.indices->mappedBytes());
+    // Prefer the established cached CPU shadow over reading write-combined
+    // Metal storage, but only while it proves this exact published generation.
+    // A reentrant/new producer falls back to the pinned immutable native bytes.
+    const auto* buffer=info.mVertexBuffer.get();
+    if(buffer && info.metalSourcePublication()->revision()==payload.producer_revision &&
+       buffer->hasPublishedMetalVertexBuffer() && buffer->hasPublishedMetalIndexBuffer() &&
+       buffer->getMetalVertexBuffer()==payload.vertices.get() && buffer->getMetalIndexBuffer()==payload.indices.get() &&
+       buffer->getSize()>=payload.vertices->length() && buffer->getIndicesSize()>=payload.indices->length())
+    {
+        if(buffer->getMappedData())bytes=buffer->getMappedData();
+        if(buffer->getMappedIndices())indices=buffer->getMappedIndices();
+    }
+    const auto stride = batch.index_type == ALMetalIndexType::uint32 ? 4u : 2u;
+    if (!bytes || !indices || batch.index_offset>=payload.indices->length()) return;
+    const auto start=ALMetalDiagnosticTelemetry::machTimeNs();
+    batch.probe_footprint=ALProbeMips::certify(bytes,payload.vertices->length(),
+        indices+batch.index_offset,payload.indices->length()-batch.index_offset,stride,
+        batch.index_count,batch.vertex_count,batch.position_offset,
+        {batch.texcoord_offset,batch.texcoord1_offset,batch.texcoord2_offset});
+    ALProbeMips::stats.geometry_ns+=ALMetalDiagnosticTelemetry::machTimeNs()-start;
+    if (batch.probe_footprint.units[0]>0) ++ALProbeMips::stats.qualified;
+}
+
 inline void qualifyBounds(const LLDrawInfo& info, const ALMetalWorldSimpleBatch& batch, Payload& payload)
 {
     if (payload.bounds_attempted) return;
@@ -939,6 +981,7 @@ inline WorldLease world(const LLDrawInfo& info, WorldFlavor flavor,
         variant.key = key;
         if (!buildWorld(info, flavor, *value, variant.prototype))
             return {{}, nullptr, "Native scene world material/layout is incomplete"};
+        qualifyProbeFootprint(info, variant.prototype, *value);
         if (flavor.visibility_bounds || flavor.cohort_bounds) qualifyBounds(info, variant.prototype, *value);
         if (!flavor.native_materials) variant.cpu_slots_frozen = variant.prototype.freezeCpuSlots();
         if (flavor.native_materials && flavor.family != WorldFamily::simple)

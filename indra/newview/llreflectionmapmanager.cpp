@@ -62,6 +62,7 @@
 #include "alframepacingaba.h"
 #include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetalprobeintervention.h"
+#include "alprobevisualreview.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
 #include <bit>
 #include <ctime>
@@ -2490,6 +2491,9 @@ bool LLReflectionMapManager::updateProbeFace(
         ProbeTrace::recordMetrics(face_tag, "fx3_roles", {n[PI::base].bytes, n[PI::normal].bytes,
             n[PI::specular].bytes, n[PI::orm].bytes, n[PI::emissive].bytes,
             n[PI::replacement].n, n[PI::replacement].bytes, sequence});
+        if (PI::current.mode==PI::Mode::candidate)
+            ProbeTrace::recordMetrics(face_tag, "fx3_tail", {tx,a.tail_requests,a.tail_eligible,a.tail_hits,
+                a.tail_misses,a.tail_unsupported,n[PI::replacement].n,n[PI::replacement].bytes});
         ProbeTrace::recordMetrics(face_tag, "fx3_publish", {tx, generation, sequence,
             U64(probe->mCubeIndex), radiance && face == 5 && native_face_published,
             a.detail, a.detail_rows, a.errors});
@@ -2540,6 +2544,20 @@ bool LLReflectionMapManager::updateProbeFace(
     {
         native_face_published =
             gPipeline.endMetalReflectionProbeFaceCapture();
+        auto& visual=ALProbeReview::review;
+        if (native_face_published && visual.on() && PI::current.pass!=PI::Pass::other &&
+            visual.include(pacingProbeId(probe),tx))
+        {
+            const auto id=pacingProbeId(probe);
+            auto* device=getViewerMetalDevice();
+            visual.write(device,mirror.mNativeSourceCube.get(),radiance?2:1,gFrameCount,id,tx,face,0,face);
+            if (face==5 && !radiance)
+                visual.write(device,mirror.mNativeStagedSH.get(),3,gFrameCount,id,tx);
+            if (face==5 && radiance && mirror.mNativeFilteredCube)
+                for (U32 side=0;side<6;++side)
+                    for (U32 mip=0;mip<mirror.mNativeFilteredCube->descriptor().mipmap_level_count;++mip)
+                        visual.write(device,mirror.mNativeFilteredCube.get(),4,gFrameCount,id,tx,side,mip,side);
+        }
     }
 #endif
 

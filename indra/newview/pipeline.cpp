@@ -95,6 +95,7 @@
 #include "../almetal/almetaltextureops.h"
 #include "../almetal/almetaluirenderer.h"
 #include "../almetal/almetalworld.h"
+#include "alprobevisualreview.h"
 #include "../almetal/almetalworldcohort.h"
 #include "../almetal/almetalshadowprepare.h"
 #include "../almetal/almetalshadowcache.h"
@@ -11134,6 +11135,14 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         // Values: source frame, color id/generation, world-depth
                         // id/generation, output width/height, effective resolution mode.
                         const auto* color = capture.presentation_target->colorTexture(0);
+                        auto& visual=ALProbeReview::review;
+                        if (visual.on() && visual.take_main && post_source && color)
+                        {
+                            visual.write(getViewerMetalDevice(),post_source->colorTexture(0),5,gFrameCount,visual.bookmark);
+                            visual.write(getViewerMetalDevice(),color,6,gFrameCount,visual.bookmark);
+                            visual.take_main=false;
+                            visual.seen=visual.bookmark+1;
+                        }
                         const auto* depth = capture.target->depthStencilTexture();
                         if (color && depth)
                             ALMetalDiagnosticTelemetry::recordMetrics(

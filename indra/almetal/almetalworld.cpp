@@ -11924,6 +11924,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         // Allocation pressure retains complete scalar rendering.
         routed_cpu_cohorts.clear();
     }
+    ALMetalTexture::ProbePins probe_pins(*command);
     stage.next("cpu2_g_encoder");
     auto encoder = ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world simple G-buffer encoder", error);
@@ -12569,6 +12570,65 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             encoded = encoder->setVertexBuffer(
                 9, *batch.vertices, batch.cloth_offset, error);
         }
+        const bool reduced = scene.probe_policy.mode==Intervention::Mode::candidate &&
+            scene.probe_policy.pass!=Intervention::Pass::other && !draw.skinPalette() &&
+            !batch.avatar_rigid && !batch.avatar_skinning && !batch.avatar_cloth &&
+            !batch.alpha_mask && !batch.temporal_animated_alpha_filtering &&
+            !batch.terrain && !batch.impostor && !bump;
+        const float stretch = reduced ? ALProbeMips::projection(batch.probe_footprint,
+            draw.modelviewProjection(),draw.textureMatrix(),scene.width,scene.height,scene.material_mip_bias) : 0.f;
+        const auto probe_image = [&](Intervention::Role role, const ALMetalTexture* original,
+                                     std::size_t slot=0) -> const ALMetalTexture*
+        {
+            const auto* normal=mImpl->materialImage(scene.probe_policy,role,original);
+            if (!original || scene.probe_policy.mode!=Intervention::Mode::candidate ||
+                !original->descriptor().image_source) return normal;
+            auto* const a=Intervention::audit;
+            if (a) ++a->tail_requests;
+            const auto& desc=original->descriptor();
+            const auto skip=ALProbeMips::firstLevel(desc.width,desc.height,desc.mipmap_level_count);
+            const auto choose=[&] {
+                if (!reduced || !skip || !(stretch>0) || role==Intervention::emissive ||
+                    desc.format!=ALMetalPixelFormat::rgba8_unorm_srgb) return false;
+                float repeat=1.f;
+                unsigned plane=0;
+                bool sharp=role!=Intervention::base;
+                if (batch.pbr_slot_count)
+                {
+                    if (slot>=batch.pbr_slot_count) return false;
+                    const auto& m=batch.pbrSlots()[slot];
+                    if (m.alpha_cutoff>=0 || m.emissive_color[0]>0 || m.emissive_color[1]>0 ||
+                        m.emissive_color[2]>0) return false;
+                    const unsigned layer=role==Intervention::normal ? 1 : role==Intervention::orm ? 2 : 0;
+                    const auto& transform=m.texture_transform[layer];
+                    if (!std::isfinite(transform[0]) || !std::isfinite(transform[1])) return false;
+                    repeat=std::min(std::abs(transform[0]),std::abs(transform[1]));
+                    sharp |= m.roughness_factor<.5f || m.metallic_factor>.5f;
+                }
+                else if (batch.material_slot_count)
+                {
+                    if (batch.material_alpha_mode || slot>=batch.material_slot_count ||
+                        batch.materialSlots()[slot].fullbright>0) return false;
+                    if (role==Intervention::normal && material_normal_map) plane=1;
+                    if (role==Intervention::specular && material_specular_map) plane=2;
+                    sharp |= batch.materialSlots()[slot].env_intensity>0;
+                }
+                return ALProbeMips::fits(stretch,batch.probe_footprint.units[plane],repeat,desc.width>>skip,sharp);
+            };
+            if (!choose()) { if (a) ++a->tail_unsupported; return normal; }
+            if (a) ++a->tail_eligible;
+            const auto* copy=original->probeMips(probe_pins);
+            if (!copy) { if (a) ++a->tail_misses; return normal; }
+            if (a)
+            {
+                ++a->tail_hits;
+                const auto& v=original->resourceView();
+                const auto& c=copy->resourceView();
+                a->add(v.identity(),v.generation(),v.backingBytes(),Intervention::substituted);
+                a->add(c.identity(),c.generation(),c.backingBytes(),Intervention::replacement);
+            }
+            return copy;
+        };
         if (encoded && bump)
         {
             encoded =
@@ -12578,7 +12638,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                 // normals with raw AnisoWrap; an sRGB asset declaration must
                 // not color-decode this tangent-space data.
                 encoder->setFragmentTextureLinear(
-                    32, mImpl->materialImage(scene.probe_policy, Intervention::normal, batch.normal_texture), error);
+                    32, probe_image(Intervention::normal, batch.normal_texture), error);
         }
         if (encoded && material)
         {
@@ -12636,10 +12696,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             encoded = avatar && !batch.avatar_diffuse_srgb
                 ? encoder->setFragmentTextureLinear(
                       static_cast<std::uint32_t>(texture_index),
-                      mImpl->materialImage(scene.probe_policy, Intervention::base, batch.diffuse_textures[texture_index]), error)
+                      probe_image(Intervention::base, batch.diffuse_textures[texture_index], texture_index), error)
                 : encoder->setFragmentTexture(
                       static_cast<std::uint32_t>(texture_index),
-                      mImpl->materialImage(scene.probe_policy, Intervention::base, batch.diffuse_textures[texture_index]), error);
+                      probe_image(Intervention::base, batch.diffuse_textures[texture_index], texture_index), error);
         }
         if (encoded && material)
         {
@@ -12661,10 +12721,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                     // when the shared asset texture carries an sRGB format.
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(8 + slot),
-                        mImpl->materialImage(scene.probe_policy, Intervention::normal, normal_texture), error) &&
+                        probe_image(Intervention::normal, normal_texture, source), error) &&
                     encoder->setFragmentTexture(
                         static_cast<std::uint32_t>(16 + slot),
-                        mImpl->materialImage(scene.probe_policy, Intervention::specular, specular_texture), error);
+                        probe_image(Intervention::specular, specular_texture, source), error);
             }
         }
         if (encoded && pbr)
@@ -12680,13 +12740,13 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                 encoded =
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(8 + slot),
-                        mImpl->materialImage(scene.probe_policy, Intervention::normal, pbr_slot.normal_texture), error) &&
+                        probe_image(Intervention::normal, pbr_slot.normal_texture, source), error) &&
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(16 + slot),
-                        mImpl->materialImage(scene.probe_policy, Intervention::orm, pbr_slot.orm_texture), error) &&
+                        probe_image(Intervention::orm, pbr_slot.orm_texture, source), error) &&
                     encoder->setFragmentTexture(
                         static_cast<std::uint32_t>(24 + slot),
-                        mImpl->materialImage(scene.probe_policy, Intervention::emissive, pbr_slot.emissive_texture), error);
+                        probe_image(Intervention::emissive, pbr_slot.emissive_texture, source), error);
             }
         }
         encoded = encoded && encoder->drawIndexed(ALMetalPrimitiveType::triangle,

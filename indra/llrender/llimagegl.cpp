@@ -44,6 +44,7 @@
 #include "almetalresource.h"
 #include "almetalresidencycensus.h"
 #include "almetaltexturetrial.h"
+#include "almetalprobemips.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetaltextureops.h"
 #include <arm_neon.h>
@@ -1982,6 +1983,8 @@ bool LLImageGL::generateMetalMipmaps(ALMetalCommandBuffer& command_buffer)
         LL_WARNS("Metal") << "Could not generate LLImageGL Metal mipmaps: " << error << LL_ENDL;
         return false;
     }
+    if (ALProbeMips::enabled && sImageMetalDevice)
+        texture->prepareProbeMips(*sImageMetalDevice, command_buffer);
     return true;
 }
 

@@ -18,7 +18,7 @@ enum Phase : unsigned
     wsLeadB2, wsB2, wsLeadA3, wsA3, wsLeadB3, wsB3,
     wsMoveLeadA, wsMoveA, wsMoveLeadB, wsMoveB,
     wsDetailA, wsDetailB, wsProfileA, wsProfileB,
-    resourceLead, resourceNative = resourceLead + 22, resourceRestore = resourceNative + 5, resourceRewarm
+    resourceLead, resourceNative = resourceLead + 22, resourceRestore = resourceNative + 5, resourceRewarm, reviewOriginal, reviewCandidate
 };
 struct Controller
 {

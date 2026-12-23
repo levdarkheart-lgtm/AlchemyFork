@@ -21,23 +21,41 @@
         {ResourceMode::declaration,91}, {ResourceMode::baseline,121},
         {ResourceMode::both,121}, {ResourceMode::irradiance,121}, {ResourceMode::baseline,121}
     };
+    static constexpr Window validation[] = {
+        {ResourceMode::baseline,181}, {ResourceMode::candidate,181}, {ResourceMode::baseline,181},
+        {ResourceMode::candidate,181}, {ResourceMode::baseline,181}, {ResourceMode::candidate,181},
+        {ResourceMode::baseline,40}, {ResourceMode::candidate,40}
+    };
     void noticeResources()
     {
         namespace PI = ALProbeIntervention;
         const unsigned p = unsigned(c.phase);
         const bool active = p >= resourceLead || c.phase == tail;
         const bool automatic = resources == ResourceMode::automatic;
+        const bool validate=resources==ResourceMode::candidate;
         auto policy = ResourceMode::baseline;
+        cameraYaw=0.f;
+        auto& visual=ALProbeReview::review;
+        visual.phase=p;
+        if (validate && (p==reviewOriginal || p==reviewCandidate))
+        {
+            if (!visual.output) visual.output=openNew("visual.bin");
+            visual.seen=visual.bookmark=0;
+            visual.take_main=false;
+            visual.transactions={};
+            trial=3;
+            if (p==reviewCandidate) policy=ResourceMode::candidate;
+        }
         if (p >= resourceLead && p < resourceNative)
         {
             const unsigned index = (p-resourceLead)/2;
-            policy = automatic ? isolation[index].mode : resources;
-            trial = index >= 8 ? 2 : 1;
+            policy = validate ? validation[index].mode : automatic ? isolation[index].mode : resources;
+            trial = validate ? (index>=3 ? 2 : 1) : (index>=8 ? 2 : 1);
         }
         else if (p >= resourceNative && p < resourceRestore)
         {
             trial = 3;
-            policy = ResourceMode(p-resourceNative);
+            policy = validate && p!=resourceNative ? ResourceMode::candidate : ResourceMode(p-resourceNative);
         }
         PI::requested = policy;
         PI::recording.store(active);
@@ -87,12 +105,38 @@
             return;
         }
         if (elapsed >= 330*second) { c.enter(aborted,now); return; }
+        const bool validate=resources==ResourceMode::candidate;
+        if (validate && (p==resourceLead+13 || p==resourceLead+15))
+        {
+            cameraYaw=elapsed<40*second ? float(.1745329252*std::sin(.6283185307*(double(elapsed)/second))) : 0.f;
+        }
+        if (validate && (p==reviewOriginal || p==reviewCandidate))
+        {
+            auto& v=ALProbeReview::review;
+            // Keep the owner's position and FOV fixed. Six relative headings
+            // use the same timeline twice. The original heading is restored.
+            static constexpr float offsets[]{0.f,-.35f,.35f,-.7f,.7f,1.05f};
+            if (elapsed>=55*second && elapsed<121*second)
+            {
+                const auto t=unsigned(elapsed/second)-55;
+                const auto index=t/11;
+                cameraYaw=offsets[index];
+                if (v.bookmark!=index) { v.bookmark=index; v.take_main=false; }
+                if (t%11>=6 && v.seen<=index) v.take_main=true;
+            }
+            else cameraYaw=0.f;
+        }
         if (!quiescent) return;
         if (p >= resourceLead && p < resourceNative)
         {
             const unsigned index = (p-resourceLead)/2;
             const bool lead = (p-resourceLead)%2 == 0;
-            if (elapsed < second * (lead ? 14 : isolation[index].seconds)) return;
+            if (elapsed < second * (lead ? 14 : validate ? validation[index].seconds : isolation[index].seconds)) return;
+            if (validate)
+            {
+                c.enter(p==resourceLead+15 ? resourceNative : Phase(p+1),now);
+                return;
+            }
             c.enter(!lead && resources != ResourceMode::automatic ? resourceRestore : Phase(p+1),now);
         }
         else if (p >= resourceNative && p < resourceRestore)
@@ -100,7 +144,11 @@
             if (now < tracePoll) return;
             tracePoll = now + second/2;
             if (::access((dir+"/trace-"+std::to_string(p)).c_str(),F_OK)==0 || elapsed >= 300*second)
-                c.enter(Phase(p+1),now);
+                c.enter(validate && p==resourceNative+1 ? reviewOriginal : Phase(p+1),now);
+        }
+        else if (validate && (p==reviewOriginal || p==reviewCandidate))
+        {
+            if (elapsed>=128*second) c.enter(p==reviewOriginal ? reviewCandidate : resourceRestore,now);
         }
         else if (c.phase == resourceRestore)
         {

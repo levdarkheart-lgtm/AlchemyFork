@@ -70,6 +70,7 @@ struct Audit
     std::FILE* output = nullptr;
     N detail_tx = 0, detail_rows = 0, errors = 0, command = 0, logical = 0;
     bool lead = false, detail = false;
+    N tail_requests=0, tail_eligible=0, tail_hits=0, tail_misses=0, tail_unsupported=0;
     void emit(const std::array<N,8>& row) noexcept
     {
         if (!detail) return;
@@ -88,6 +89,7 @@ struct Audit
         ++epoch;
         transaction = tx;
         counts = {};
+        tail_requests=tail_eligible=tail_hits=tail_misses=tail_unsupported=0;
         fallbacks = overflow = 0;
     }
     void add(N id, N generation, N bytes, unsigned step) noexcept

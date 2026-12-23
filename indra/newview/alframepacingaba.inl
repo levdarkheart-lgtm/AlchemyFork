@@ -3,6 +3,8 @@
 #include "alframepacingaba.h"
 #include "../almetal/almetalprobeintervention.h"
 #include "../almetal/almetalproberecording.h"
+#include "../almetal/almetalprobemips.h"
+#include "alprobevisualreview.h"
 #include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetaltexturestudy.h"
 #include "../almetal/almetalresidencycensus.h"
@@ -119,7 +121,7 @@ struct Session
         {
             if (directory) return;
             resources = ALProbeIntervention::parse(mode);
-            if (!intervention() || resources == ResourceMode::candidate) return;
+            if (!intervention()) return;
             directory = ::getenv("ALCHEMY_METAL_PROBE_RESOURCE_DIRECTORY");
             workingSet = c.forensic = true;
         }
@@ -132,6 +134,7 @@ struct Session
         {
             ALProbeIntervention::storage().reset(new (std::nothrow) ALProbeIntervention::Audit);
             if (!ALProbeIntervention::storage()) { dir.clear(); return; }
+            ALProbeMips::enabled=resources==ResourceMode::candidate;
             LL_INFOS("Metal") << "Probe resource trial armed, fixes 1 and 2 off" << LL_ENDL;
         }
         else if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
@@ -161,7 +164,7 @@ struct Session
             auto& audit = *ALProbeIntervention::storage();
             if (c.phase == resourceLead && !audit.output) audit.output = openNew("material.bin");
             // One detail traversal for the first lead of each distinct mode.
-            audit.lead = (c.phase == resourceLead || c.phase == resourceLead+2 ||
+            audit.lead = resources!=ResourceMode::candidate && (c.phase == resourceLead || c.phase == resourceLead+2 ||
                           c.phase == resourceLead+6 || c.phase == resourceLead+10 ||
                           c.phase == resourceLead+12) && audit.detail_rows < 1500000;
             audit.detail_tx = 0;
@@ -211,6 +214,17 @@ struct Session
                         LL_WARNS("Metal") << "Probe resource detail incomplete" << LL_ENDL;
                 }
                 ALProbeIntervention::storage().reset();
+                if (resources==ResourceMode::candidate)
+                {
+                    ALProbeMips::release();
+                    auto& v=ALProbeReview::review;
+                    if (v.output)
+                    {
+                        if (std::fclose(v.output)) ++v.failures;
+                        v.output=nullptr;
+                        LL_INFOS("Metal") << "Probe review bytes=" << v.bytes << " errors=" << v.failures << LL_ENDL;
+                    }
+                }
             }
             cameraYaw = 0.f;
             configureAccounting(false, false);
@@ -419,6 +433,22 @@ struct Session
             if (intervention())
                 D::recordMetrics(tag, "fx3_phase", {unsigned(resources), unsigned(ALProbeIntervention::requested),
                     unsigned(c.phase), trial, unsigned(quiescent), unsigned(safe), unsigned(fastAccounting()), unsigned(s.stage)});
+            if (resources==ResourceMode::candidate)
+            {
+                const auto& m=ALProbeMips::stats;
+                D::recordMetrics(tag,"fx3_mips",{m.live.load(),m.high.load(),m.created.load(),
+                    m.refused.load(),m.retired.load(),m.invalidated.load(),m.evicted.load(),m.failed.load()});
+                D::recordMetrics(tag,"fx3_mip_cost",{m.attempts.load(),m.bytes.load(),m.create_ns.load(),
+                    m.qualified.load(),m.geometry_ns.load(),unsigned(c.phase),ALProbeMips::enabled.load(),
+                    std::bit_cast<U32>(cameraYaw)});
+                if (ALProbeReview::review.on())
+                {
+                    D::recordMetrics(tag,"fx3_camera",{ALProbeReview::review.bookmark,
+                        std::bit_cast<U32>(current[0]),std::bit_cast<U32>(current[1]),std::bit_cast<U32>(current[2]),
+                        std::bit_cast<U32>(current[3]),std::bit_cast<U32>(current[4]),std::bit_cast<U32>(current[5]),
+                        std::bit_cast<U32>(current[9])});
+                }
+            }
             recordAccounting();
             invalidate |= changed || gTeleportDisplay || f.end_teleport_state != LLAgent::TELEPORT_NONE ||
                 s.stage != ALTextureTrial::Stage::off || ALTextureTrial::tracking.load() || s.attached;

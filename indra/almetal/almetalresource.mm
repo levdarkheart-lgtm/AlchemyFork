@@ -9,6 +9,7 @@
  */
 
 #include "almetalresource.h"
+#include "almetalprobemips.h"
 #include "almetalresidencycensus.h"
 #include <string_view>
 #include "almetaldiagnostictelemetry.h"
@@ -1241,8 +1242,10 @@ struct ALMetalTextureAllocationRecord
     ALMetalTextureDescriptor descriptor;
 };
 
+#include "almetalprobemips_native.inl"
 struct ALMetalTexture::Impl
 {
+    std::shared_ptr<ALProbeMips::Slot> probe_slot;
     id<MTLDevice> device = nil;
     id<MTLTexture> texture = nil;
     id<MTLTexture> shader_view = nil;
@@ -1284,6 +1287,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::retainSharedBacking(
         source.mImpl->allocation_record =
             std::make_shared<ALMetalTextureAllocationRecord>(source.mDescriptor);
     }
+    impl->probe_slot = source.mImpl->probe_slot;
     impl->allocation_record = source.mImpl->allocation_record;
     impl->device = source.mImpl->device;
     impl->texture = source.mImpl->texture;
@@ -1424,7 +1428,13 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
             descriptor.storage == ALMetalStorageMode::private_gpu && descriptor.sample_count == 1 &&
             descriptor.usage == ALMetalTextureUsage::shader_read && !texture.heap &&
             !texture.parentTexture && !texture.buffer && !texture.isFramebufferOnly)
+        {
             impl->resource_view.markImageSource((__bridge const void*)native_device);
+            if (ALProbeMips::enabled && descriptor.format == ALMetalPixelFormat::rgba8_unorm_srgb &&
+                descriptor.array_length == 1 && descriptor.hazard_tracking == ALMetalHazardTrackingMode::tracked &&
+                ALProbeMips::firstLevel(descriptor.width,descriptor.height,descriptor.mipmap_level_count))
+                impl->probe_slot=ALProbeMips::admit();
+        }
         if (begin) observeAllocation(device, impl->resource_view, allocation, texture, begin, end);
         auto result = std::unique_ptr<ALMetalTexture>(
             new ALMetalTexture(std::move(impl), descriptor));
@@ -1549,7 +1559,9 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::createFromIOSurface(
 const RP::View& ALMetalTexture::resourceView() const noexcept
 { static const RP::View unavailable; return mImpl ? mImpl->resource_view : unavailable; }
 bool ALMetalTexture::issueResourceGeneration(const std::shared_ptr<RP::Command>& current) noexcept
-{ return mImpl && mImpl->resource_view.issueGeneration(current); }
+{
+    if (mImpl && mImpl->probe_slot) mImpl->probe_slot->invalidate();
+    return mImpl && mImpl->resource_view.issueGeneration(current); }
 
 void* ALMetalTexture::nativeHandle() const noexcept
 {
@@ -1669,6 +1681,8 @@ bool ALMetalTexture::isCompressed() const noexcept
     return blockWidth() > 1 || blockHeight() > 1;
 }
 
+#include "almetalprobemips_copy.inl"
+
 bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
                             std::uint32_t mip_level,
                             std::uint32_t slice,
@@ -1677,6 +1691,8 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
                             std::size_t bytes_per_row,
                             std::string* error)
 {
+    if (mImpl && mImpl->probe_slot) mImpl->probe_slot->invalidate();
+
     if (!bytes)
     {
         setError(error, "Cannot upload a Metal texture from a null source");
@@ -1788,6 +1804,8 @@ bool ALMetalTexture::copyFrom(ALMetalCommandBuffer& command_buffer,
                               ALMetalTextureCopy copy,
                               std::string* error)
 {
+    if (mImpl && mImpl->probe_slot) mImpl->probe_slot->invalidate();
+
     if (!mImpl || !source.mImpl)
     {
         setError(error, "Metal texture copy requires live source and destination textures");
@@ -1878,6 +1896,8 @@ bool ALMetalTexture::copyFrom(ALMetalCommandBuffer& command_buffer,
 bool ALMetalTexture::generateMipmaps(ALMetalCommandBuffer& command_buffer,
                                      std::string* error)
 {
+    if (mImpl && mImpl->probe_slot) mImpl->probe_slot->invalidate();
+
     if (mDescriptor.mipmap_level_count <= 1)
     {
         setError(error, "Metal texture has no mip levels to generate");
