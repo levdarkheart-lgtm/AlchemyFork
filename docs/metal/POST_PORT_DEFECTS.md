@@ -21265,10 +21265,10 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-22
 - Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
 - Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
-- Next action: Owner reviews local Alchemy Lightbox Review70293/source4abc9a1b0a: Tab/Shift-Tab across numeric fields and one committed edit. Current owner session/profile remains intact; no publication until scoped owner acceptance.
+- Next action: Complete owner-directed main merge/GitHub push and release from current main including accepted Highlights; qualify combined UI/app inputs and verify final PR gates. Owner explicitly authorizes integration/publication; separate interactive Tab success remains unreported.
 - Verification: Old production row fails both new real-control cases. Child-only override also fails Tab root discovery and is removed. Final row-local policy passes focused traversal/query/one-commit coverage and all117 llui CTest entries. Doctor/canonical build,346ARM64/source/PNJ/SDK/ad-hoc signature/strict-audit and matching-symbol checks pass. Owner interactive acceptance remains pending.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -21277,6 +21277,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Tests-only e6ade06b18 reproduces exclusion; first child-only correction fails the keyboard regression and is withdrawn. Existing leaf-filter policy supports the final narrow row-default correction without a global focus rewrite. Full117-entry llui run passes; private failures and command/source receipts retained.
 
 - 2026-12-22: Local70293/source4abc9a1b0a qualifies; named app, matching symbols and receipts retained privately.117UI CTest entries pass, old production control fails. Status ready_for_owner; signing remains ad-hoc and Gatekeeper assessment rejects it. No launch, source push, PR, merge, release or grading repair.
+
+- 2026-12-23: Owner explicitly instructs Tab merge, GitHub push and release, overriding earlier keep-separate direction. Preserve qualified c06e90597e/70293 and accepted Highlights; combine exact two Tab source/test files with main d7f74850b8. This is owner-authorized integration, not an invented interactive retest. Combined checks and immutable-source release dispatch follow.
 
 ## PPD-874 — Lightbox Highlights has little effect at white and an unqualified HDR response
 

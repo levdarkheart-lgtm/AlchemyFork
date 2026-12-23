@@ -116,3 +116,23 @@ Owner interactive Tab acceptance remains pending. Ready for owner, local only;
 no app launch, source push, PR, merge or release. Current Alpha29 session97557
 continues under read-only log watch, with startup live-monitoring gap and actual
 content/region/animation/voice warnings retained; no whole-session clean claim.
+
+## Owner-directed main promotion and release — 23 December 2026
+
+Owner explicitly instructs merge Tab, push GitHub and kick off a release. This
+supersedes the earlier keep-on-branch instruction and grants this scope's merge,
+push and publication authority. No separate interactive Tab success was reported;
+record the owner's integration decision without inventing a live test.
+
+Promotion branch codex/issue-171-main-promotion starts from current fetched main
+d7f74850b8062c63cdd84088841c78907bedf7d8 in the root-owned reusable build worktree.
+Qualified Tab branchc06e90597e and both named Tab70293/Highlights70296 app copies
+remain preserved. Only alsettingrow.cpp and its test are copied byte-for-byte
+from qualified4abc9a1b0a. Current accepted Highlights and all main behavior stay
+included; no shadow, exposure, shared environment or personal settings change.
+Product diff is the row-local default plus real focus/query/commit regressions;
+no temporary child-only experiment or logging/helper ships. Combined canonical
+build, complete affected UI CTests and app/source/decoder checks follow. Release
+will use the merged immutable main SHA and a fresh alpha number after querying
+existing runs/releases/tags. Do not duplicate a dispatch or claim publication
+completion from a queued run.
