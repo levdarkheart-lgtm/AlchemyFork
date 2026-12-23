@@ -1057,3 +1057,88 @@ TEST_CASE("Native cached reads rerecord an exact same-command generation and rel
         output.reset();CHECK(f.device->uniqueResourceStats().owned_backings==0);
     }
 }
+
+#include "../almetaltexturetrial.h"
+#include "../almetaltexturestudy.h"
+
+TEST_CASE("Fixed image residency preserves native rendered pixels and releases the last reader",
+          "[metal-resource-plan-native][texture-trial]")
+{
+    namespace Trial = ALTextureTrial;
+    namespace TP = ALMetalResourcePlanning::TexturePolicy;
+    using S = Trial::Stage;
+    @autoreleasepool
+    {
+        Fixture f;
+        auto target = ALMetalRenderTarget::create(*f.device,f.targetDescriptor(),&f.error);
+        REQUIRE(target);
+        ALMetalTextureDescriptor d;
+        d.width = side; d.height = side;
+        d.image_source = true;
+        auto tex = ALMetalTexture::create(*f.device,d,&f.error);
+        REQUIRE(tex);
+        auto render = [&](bool probe) {
+            auto command = f.device->makeCommandBuffer("Fixed image comparison",&f.error);
+            REQUIRE(command);
+            if (probe) command->resourceUsePlan()->probeFace={4,5,1,true};
+            f.clear(*target,*command,{1.,0.,1.,1.});
+            REQUIRE(command->commitAndWait(&f.error));
+            std::array<std::uint8_t,side*side*4> pixels{};
+            REQUIRE(target->colorTexture(0)->readback(*f.device,0,0,{},pixels.data(),side*4,&f.error));
+            magenta(pixels);
+        };
+        REQUIRE(Trial::status().stage==S::off);
+        render(true);
+        CHECK_FALSE(Trial::tracking.load());
+        for (auto reason : {TP::cancelled,TP::memory,TP::scene,TP::shutdown,TP::ok})
+        {
+            REQUIRE(Trial::start(*f.device,std::tmpfile(),std::tmpfile()));
+            auto plan = f.device->resourcePlan();
+            for (unsigned i=0; i<3; ++i)
+            {
+                auto c = plan->command();
+                c->probeFace = {1,1,0,false};
+                const auto pass = c->beginPass(RP::Pass::render);
+                REQUIRE(c->use(tex->resourceView(),RP::Access::read));
+                REQUIRE(c->endPass(pass));
+                RP::TextureUse sample;
+                sample.stamp = 1+i*(TP::second+1);
+                REQUIRE(c->prepareSubmit(nullptr,false,0,&sample));
+                REQUIRE(c->submitted(i+1));
+                c->retire(RP::Outcome::completed);
+            }
+            Trial::select(true);
+            if (reason != TP::cancelled)
+            {
+                REQUIRE(eventually([] {return Trial::status().stage==S::retained;}));
+                REQUIRE(Trial::status().retained==1);
+                CHECK(Trial::status().requests==0);
+                Trial::prepare();
+                if (reason!=TP::memory)
+                {
+                    REQUIRE(eventually([] {return Trial::status().stage==S::resident;}));
+                    CHECK(Trial::status().requests==1);
+                    render(false);
+                    CHECK(Trial::status().attached==0);
+                    render(true);
+                    CHECK(Trial::status().attached==1);
+                    if (reason==TP::ok)
+                    {
+                        Trial::drain();
+                        REQUIRE(eventually([] {return Trial::status().stage==S::retained;}));
+                        CHECK(Trial::status().retained==1);
+                        render(true);
+                        CHECK(Trial::status().attached==1);
+                    }
+                }
+            }
+            Trial::release(reason);
+            REQUIRE(eventually([] {return Trial::status().stage==S::off;}));
+            CHECK(Trial::status().failure==reason);
+            CHECK(Trial::status().readers==0);
+            CHECK(Trial::status().retained==0);
+            CHECK_FALSE(Trial::tracking.load());
+        }
+        render(true);
+    }
+}

@@ -60,6 +60,7 @@
 #include "../almetal/almetalworld.h"
 #include "alnativeframeplan.h"
 #include "alframepacingaba.h"
+#include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
 #include <bit>
 #include <ctime>
@@ -2463,6 +2464,12 @@ bool LLReflectionMapManager::updateProbeFace(
         gPipeline.mRT = &gPipeline.mMainRT;
         return false;
     }
+    // The native pipeline has admitted this exact scheduled cube face.
+    // Carry its semantic scope only over synchronous capture on this owner.
+    std::optional<ALTextureTrial::Capture> texture_capture;
+    if (ALTextureTrial::measuring.load(std::memory_order_relaxed) && probe != mDefaultProbe &&
+        !realtime_capture && probe == mUpdatingProbe && tx && face < 6)
+        texture_capture.emplace(ALTextureTrial::Face{tx,pacingProbeId(probe),face,radiance});
     if (pacing) world_begin = ProbeTrace::machTimeNs();
 #endif
 

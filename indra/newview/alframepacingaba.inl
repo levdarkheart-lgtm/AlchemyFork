@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
 #include "alframepacingaba.h"
+#include "../almetal/almetaltexturetrial.h"
+#include "../almetal/almetaltexturestudy.h"
 #include "../almetal/almetalresidencycensus.h"
 #include "alpacingspan.h"
 #include "alprobereadiness.h"
@@ -67,6 +69,7 @@ struct Session
     bool first = true;
     unsigned control = 1;
     os_log_t signposts = nullptr;
+#include "altexturetrialphases.inl"
     Session()
     {
         const char* directory = ::getenv("ALCHEMY_METAL_FRAME_PACING_ABA");
@@ -82,12 +85,33 @@ struct Session
             directory = residency;
             c.forensic = c.residency = true;
         }
+        if (const char* mode = ::getenv("ALCHEMY_METAL_TEXTURE_RESIDENCY_EXPERIMENT");
+            mode && std::string_view(mode)!="off")
+        {
+            const std::string_view requested(mode);
+            if (directory || (requested!="automatic" && requested!="observe" &&
+                requested!="resident" && requested!="retain"))
+            {
+                LL_WARNS("Metal") << "Texture experiment off, conflicting or unknown mode" << LL_ENDL;
+                return;
+            }
+            directory = ::getenv("ALCHEMY_METAL_TEXTURE_TRIAL_DIRECTORY");
+            if (!directory || *directory!='/')
+            {
+                LL_WARNS("Metal") << "Texture experiment off, private directory required" << LL_ENDL;
+                return;
+            }
+            experiment = requested;
+            c.forensic = true;
+        }
         if (!directory || *directory != '/') return;
         struct stat st{};
         if (::lstat(directory, &st) || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid() ||
             (st.st_mode & 0777) != 0700 || ::getenv("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY")) return;
         dir = directory;
         if (c.residency) ALResidencyCensus::enabled.store(true);
+        if (!experiment.empty()) LL_INFOS("Metal") << "TextureResidency trial armed mode="
+            << std::string(experiment) << " effective=off" << LL_ENDL;
         trigger = dir + "/start";
         replicate = dir + "/replicate";
         metalDone = dir + "/metal_done";
@@ -113,16 +137,30 @@ struct Session
             c.enter(aborted, now);
         }
         if (c.residency && c.phase != detail1 && c.phase != metal) ALResidencyCensus::closeStream();
+        if (!experiment.empty())
+        {
+            ALTextureTrial::measuring.store(c.phase >= fixOff);
+            const auto s = ALTextureTrial::status();
+            LL_INFOS("Metal") << "TextureResidency trial=" << trial << " phase=" << unsigned(c.phase)
+                << " stage=" << unsigned(s.stage) << " epoch=" << s.epoch << " retained=" << s.retained
+                << " bytes=" << s.bytes << " requests=" << s.requests << " attached=" << s.attached
+                << " readers=" << s.readers << " failure=" << s.failure << LL_ENDL;
+        }
         if (c.forensic) D::setForensicsTier(c.tier());
         LL_INFOS("Metal") << "MetalFramePacingABA phase=" << unsigned(c.phase) << " mach_ns=" << now
             << " ready=" << readiness.consecutive_ready_frames << " degraded=" << c.degraded
             << " outstanding=" << D::ordinaryOutstanding() << LL_ENDL;
         os_signpost_event_emit(signposts, OS_SIGNPOST_ID_EXCLUSIVE, "ABA phase", "phase=%u", unsigned(c.phase));
-        D::recordMetrics({}, "aba_transition", {unsigned(c.phase), now, c.degraded, c.replicate});
+        D::recordMetrics({}, "aba_transition", {unsigned(c.phase), now, c.degraded, experiment.empty() ? unsigned(c.replicate) : trial});
     }
     void finish()
     {
         Baseline::active.store(0);
+        if (!experiment.empty())
+        {
+            ALTextureTrial::measuring.store(false);
+            ALTextureTrial::release();
+        }
         settings.links.clear();
         ALProbeReadiness::requestObservation(false);
         finished = true;
@@ -135,8 +173,8 @@ struct Session
         const auto& version = LLVersionInfo::instance();
         cfg.source_sha = version.getSourceRevision();
         cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
-        cfg.max_duration_seconds = c.forensic ? 2000 : 1200;
-        cfg.max_bytes = 8ULL << 30;
+        cfg.max_duration_seconds = !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
+        cfg.max_bytes = (!experiment.empty() ? 14ULL : 8ULL) << 30;
         std::string error;
         if (!D::start(cfg, &error))
         {
@@ -144,7 +182,7 @@ struct Session
             return false;
         }
         ALProbeReadiness::requestObservation(true);
-        c.enter(prepare || !c.forensic ? warmup : settleNormal, D::machTimeNs());
+        c.enter(prepare || !c.forensic ? warmup : experiment.empty() ? settleNormal : fixOff, D::machTimeNs());
         notice(c.start);
         return true;
     }
@@ -167,7 +205,7 @@ struct Session
             Baseline::active.store(control);
             LL_INFOS("Metal") << "MetalFramePacingABA minimal control " << control << LL_ENDL;
         }
-        if (!controlEnd && now-controlStart >= (c.residency ? 8 : c.forensic ? 45 : 30)*second)
+        if (!controlEnd && now-controlStart >= (c.residency || !experiment.empty() ? 8 : c.forensic ? 45 : 30)*second)
         {
             Baseline::active.store(0);
             controlEnd = now;
@@ -229,7 +267,8 @@ struct Session
             tracePoll = now + second;
             trace_finished = ::access((before == metal ? metalDone : profilerDone).c_str(), F_OK) == 0;
         }
-        c.advance(now, readiness.admitted(), safe, quiescent && D::ordinaryOutstanding()==0,
+        if (!experiment.empty()) advanceTexture(now);
+        else c.advance(now, readiness.admitted(), safe, quiescent && D::ordinaryOutstanding()==0,
                   invalidate, trace_finished);
         if (before != c.phase) notice(now);
         if (c.phase == baseline)
@@ -294,6 +333,12 @@ struct Session
                !r->paused && !invalid && observed && !lostWorld && !modeChange;
         invalidate = (c.freezing() && !safe) || (c.phase != warmup &&
             (modeChange || region != regionNow || displayChange || (r && r->reset)));
+        if (!experiment.empty() && c.phase >= fixOff)
+        {
+            const auto s = ALTextureTrial::status();
+            D::recordMetrics(tag,"fx1_status",{trial,unsigned(s.stage),s.epoch,s.failure,s.readers,s.retained,s.bytes,s.attached});
+            invalidate |= changed || gTeleportDisplay || f.end_teleport_state != LLAgent::TELEPORT_NONE;
+        }
         const auto stats = D::statistics();
         const Ns dropped = stats.dropped_budget + stats.dropped_contention + stats.dropped_full;
         const Ns flags = Ns(quiescent) | Ns(invalid || !observed)<<1 | Ns(readiness.admitted())<<2 |
@@ -320,6 +365,7 @@ struct Session
         if (now >= nextSystem)
         {
             nextSystem = now + second;
+            if (!experiment.empty()) D::recordMetrics(tag,"fx1_thermal",{ALTextureTrial::thermal()});
             const auto memory = LLMemory::getMemoryBudgetSnapshot();
             if (auto* fetch = LLAppViewer::getTextureFetch())
                 D::recordMetrics(tag,"aba_stream",{Ns(fetch->getNumRequests()),Ns(fetch->getNumHTTPRequests()),

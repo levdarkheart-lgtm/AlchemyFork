@@ -43,6 +43,8 @@
 #include "almetaldevice.h"
 #include "almetalresource.h"
 #include "almetalresidencycensus.h"
+#include "almetaltexturetrial.h"
+#include "almetaldiagnostictelemetry.h"
 #include "almetaltextureops.h"
 #include <arm_neon.h>
 #endif
@@ -225,6 +227,14 @@ static std::atomic<U64> sContentStamps{ 0 };
 void LLImageGL::touchContents()
 {
 #if LL_DARWIN
+    if (ALTextureTrial::measuring.load(std::memory_order_relaxed) && on_main_thread() &&
+        !mUploadInFlight && mMetalTexture)
+    {
+        namespace D = ALMetalDiagnosticTelemetry;
+        const auto& view = mMetalTexture->resourceView();
+        D::recordMetrics(D::currentFrameTag(),"fx1_image",{mNativePublication.identity(),
+            view.identity(),view.generation(),static_cast<unsigned>(mCurrentDiscardLevel),static_cast<unsigned>(mMipLevels)});
+    }
     if (ALResidencyCensus::active.load(std::memory_order_relaxed) && on_main_thread() &&
         !mUploadInFlight && mMetalTexture)
     {
@@ -1821,6 +1831,7 @@ bool LLImageGL::prepareMetalTexture(std::unique_ptr<ALMetalCommandBuffer>& comma
     descriptor.mipmap_level_count = static_cast<U32>(llmax(mMipLevels, 1));
     descriptor.storage = ALMetalStorageMode::private_gpu;
     descriptor.usage = ALMetalTextureUsage::shader_read;
+    descriptor.image_source = true;
     descriptor.label = "Alchemy image texture";
     switch (mDeprecatedSourceFormat)
     {

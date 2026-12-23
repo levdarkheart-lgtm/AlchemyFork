@@ -65,6 +65,16 @@ struct SubmissionSample
     Use uses[64];
 };
 struct State;
+struct TextureStudy;
+struct TextureSet;
+struct TextureUse;
+struct ProbeFace
+{
+    std::uint64_t transaction = 0, probe = 0;
+    unsigned face = 0;
+    bool radiance = false;
+    explicit operator bool() const noexcept { return transaction && probe && face < 6; }
+};
 class View;
 class Command;
 class Plan;
@@ -101,6 +111,9 @@ private:
     bool mRegistered = false;
     bool mReported = false;
     CensusInfo mCensus;
+    friend struct TextureStudy;
+    const void* mImageDevice = nullptr;
+    std::uint32_t mStudyEpoch = 0, mStudySlot = 0;
     void reportBacking() noexcept;
     friend class View;
     friend class Command;
@@ -123,6 +136,7 @@ public:
     // Factory-captured native backing, for validating a declared import or
     // format view. It grants no encoding permission and owns no extra lease.
     const void* nativeIdentity() const noexcept;
+    void markImageSource(const void* device) noexcept;
     void observeCreation(const CensusInfo&) noexcept;
     std::uint64_t generation() const noexcept { return mGeneration; }
     bool canIssueGeneration(const std::shared_ptr<Command>& current = {}) const noexcept;
@@ -193,7 +207,9 @@ public:
         }
     };
     EncoderObservation encoderObservation;
-    bool prepareSubmit(SubmissionSample* sample = nullptr, bool detailed = false, std::uint64_t census_id = 0) noexcept;
+    ProbeFace probeFace;
+    bool prepareSubmit(SubmissionSample* sample = nullptr, bool detailed = false,
+                       std::uint64_t census_id = 0, TextureUse* texture = nullptr) noexcept;
     bool submitted(std::uint64_t actual_queue_serial) noexcept;
     void retire(Outcome) noexcept;
     CommandStats stats() const noexcept;
@@ -229,6 +245,9 @@ private:
     CommandStats mStats;
     std::uint64_t mActivePass = 0;
     unsigned mPassKind = 0;
+    friend struct TextureStudy;
+    TextureUse* mPendingTexture = nullptr; // protected by State, only through native commit
+    std::shared_ptr<TextureSet> mTextureReader;
     bool mSubmitting = false;
     std::uint64_t mIdentity = 0;
     // Release stores publish every transition that can end the cached read's
@@ -250,6 +269,7 @@ public:
     // One-shot allocation exception seam, independent of the native allocator.
     // Normal devices never arm this; ownership must remain transactional.
     void failNextAllocationForTesting() noexcept;
+    friend struct TextureStudy;
 private:
     std::shared_ptr<State> mState;
 };

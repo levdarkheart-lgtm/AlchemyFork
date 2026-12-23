@@ -11,6 +11,8 @@
 #include "almetaldevice.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetalpipelinecache.h"
+#include "almetaltexturestudy.h"
+#include "almetaltexturetrial.h"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -589,13 +591,29 @@ bool ALMetalCommandBuffer::commit(std::string* error)
     ALMetalResourcePlanning::SubmissionSample sample;
     const auto serial = mImpl->resource_plan ? mImpl->submission_order->next_serial : 0;
     const auto prepare_start = tier && serial ? D::machTimeNs() : 0;
-    if (mImpl->resource_plan && !mImpl->resource_plan->prepareSubmit(tier ? &sample : nullptr, tier == 2, tier ? diagnostic.command_id : 0))
+    using namespace ALMetalResourcePlanning;
+    const auto face = mImpl->resource_plan ? mImpl->resource_plan->probeFace : ProbeFace{};
+    const bool trial = ALTextureTrial::tracking.load(std::memory_order_relaxed);
+    TextureUse texture;
+    if (trial)
+    {
+        texture.frame = diagnostic.frame.frame_id;
+        texture.main = diagnostic.frame.view_kind == D::ViewKind::main;
+        texture.stamp = D::machTimeNs();
+    }
+    if (mImpl->resource_plan && !mImpl->resource_plan->prepareSubmit(
+            tier ? &sample : nullptr, tier == 2, tier ? diagnostic.command_id : 0, trial ? &texture : nullptr))
     {
         setError(error, "Metal resource use plan is invalid or still has an active pass");
         return false;
     }
 
     const auto prepare_end = prepare_start ? D::machTimeNs() : 0;
+    // The registry lock is released. Only immutable per-command attachment
+    // occurs here. Set construction and requests run off the submission path.
+    const auto attachStart = texture.set ? clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) : 0;
+    const bool attached = texture.set && texture.set->attach((__bridge void*)mImpl->command_buffer);
+    const auto attachCPU = attachStart ? clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-attachStart : 0;
     if (const auto plan = mImpl->resource_plan)
     {
         [mImpl->command_buffer addCompletedHandler:^(id<MTLCommandBuffer> completed)
@@ -737,6 +755,14 @@ bool ALMetalCommandBuffer::commit(std::string* error)
         const auto id_value = diagnostic.command_id;
         const auto enc = mImpl->resource_plan ? mImpl->resource_plan->encoderObservation :
             ALMetalResourcePlanning::Command::EncoderObservation{};
+        if (face)
+        {
+            D::commandMetric(diagnostic,"fx1_face",{id_value,face.transaction,face.probe,face.face,
+                face.radiance,attached,attachCPU,texture.epoch});
+            if (texture.epoch)
+                D::commandMetric(diagnostic,"fx1_use",{id_value,texture.images,texture.bytes,texture.old,
+                    texture.selected,texture.selectedBytes,texture.selectedOld,texture.recentMain});
+        }
         D::commandMetric(diagnostic, "fx_submit",
             {id_value, outer_start, native_start, native_end, outer_end, cpu_start, cpu_end, host});
         D::commandMetric(diagnostic, "fx_commit_cpu",

@@ -2108,6 +2108,9 @@ void LLAppViewer::flushLFSIO()
 
 bool LLAppViewer::cleanup()
 {
+#if LL_DARWIN
+    ALTextureTrial::release(ALMetalResourcePlanning::TexturePolicy::shutdown);
+#endif
     // Suppress native translation callbacks before any viewer/UI teardown.
     al_native_im_translation_shutdown();
 #if LL_DARWIN

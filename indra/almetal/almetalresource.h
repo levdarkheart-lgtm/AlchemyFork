@@ -313,6 +313,8 @@ struct ALMetalTextureDescriptor
         ALMetalTextureSwizzle::alpha,
     };
     std::string label;
+    // Set only by the viewer image upload owner, never by target factories.
+    bool image_source = false;
 };
 
 struct ALMetalRegion2D

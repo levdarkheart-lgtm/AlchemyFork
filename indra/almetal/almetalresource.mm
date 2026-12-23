@@ -1420,6 +1420,11 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
         allocation.kind = RP::Kind::texture; allocation.declared_bytes = textureAllocationBytes(descriptor);
         allocation.memoryless = descriptor.storage == ALMetalStorageMode::memoryless;
         if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error, descriptor.label)) return nullptr;
+        if (descriptor.image_source && descriptor.type == ALMetalTextureType::texture_2d &&
+            descriptor.storage == ALMetalStorageMode::private_gpu && descriptor.sample_count == 1 &&
+            descriptor.usage == ALMetalTextureUsage::shader_read && !texture.heap &&
+            !texture.parentTexture && !texture.buffer && !texture.isFramebufferOnly)
+            impl->resource_view.markImageSource((__bridge const void*)native_device);
         if (begin) observeAllocation(device, impl->resource_view, allocation, texture, begin, end);
         auto result = std::unique_ptr<ALMetalTexture>(
             new ALMetalTexture(std::move(impl), descriptor));

@@ -102,6 +102,9 @@ target_sources(
     almetalframeinterpolationbridge.cpp
     almetalaurora.mm
     almetaltemporalworldhistory.cpp
+    almetaltexturestudy.h
+    almetaltexturetrial.h
+    almetaltexturetrial.mm
     almetalresourceplan.cpp
     almetalresourceplan.h
     almetaldiagnostictelemetry.mm
@@ -228,6 +231,7 @@ set_source_files_properties(
   almetalpipeline.mm
   almetalpipelinecache.mm
   almetalresource.mm
+  almetaltexturetrial.mm
   almetalretainedbackground.mm
   almetalshadowindirect.mm
   almetalshadowprepare.mm

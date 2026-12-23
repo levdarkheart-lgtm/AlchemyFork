@@ -37,6 +37,7 @@
 #include "../almetal/almetalworldanimated.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
 #include "../almetal/almetalresidencycensus.h"
+#include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetalwaterclip.h"
 #include <algorithm>
 #include <chrono>
@@ -3336,6 +3337,14 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             const ALMetalDiagnosticTelemetry::FrameTag tag{gFrameCount,
                 ALMetalDiagnosticTelemetry::ViewKind::main, -1};
             const auto cache = sNativeSceneSources.stats();
+            if (ALTextureTrial::measuring.load(std::memory_order_relaxed))
+                if (const auto* gpu = getViewerMetalDevice())
+                {
+                    const auto a = gpu->uniqueResourceStats();
+                    ALMetalDiagnosticTelemetry::recordMetrics(tag,"fx1_ws",{cache.age_evictions,
+                        cache.capacity_evictions,cache.entries,cache.unique_resources,cache.estimated_bytes,
+                        a.backing_creations,a.backing_retirements,a.active_commands});
+                }
             if (ALResidencyCensus::active.load(std::memory_order_relaxed))
             {
                 if (const auto* gpu = getViewerMetalDevice())

@@ -546,3 +546,184 @@ TEST_CASE("Interleaved generation uses preserve old readers across retirement an
     CHECK(plan.stats().errored_commands == 1);
     CHECK(plan.stats().backing_creations == plan.stats().backing_retirements);
 }
+
+#include "../almetaltexturestudy.h"
+namespace TP = ALMetalResourcePlanning::TexturePolicy;
+
+TEST_CASE("Fixed texture ranking and history have strict boundaries", "[metal-resource-plan][texture-trial]")
+{
+    TP::History h;
+    CHECK_FALSE(h.observe(1,1,true,true,true));
+    CHECK_FALSE(h.observe(1,1+TP::second,true,true,true));
+    CHECK(h.observe(1,2+2*TP::second,true,true,true));
+    CHECK(h.returns == 1);
+    CHECK(h.observe(1,3+3*TP::second,true,false,true));
+    CHECK_FALSE(h.observe(1,4+3*TP::second,true,true,true));
+    CHECK(h.returns == 1);
+    CHECK(h.observe(1,5+4*TP::second,true,true,true));
+    CHECK(h.returns == 2);
+    h.observe(2,6+5*TP::second,true,true,true);
+    CHECK(h.rejected);
+    TP::History written;
+    written.observe(1,10,false,false,true);
+    CHECK(written.rejected);
+    std::array<TP::Rank,4> order{{{3,400,2,0},{9,2,3,1},{5,400,2,2},{1,1,2,3}}};
+    std::sort(order.begin(),order.end());
+    CHECK(order[0].identity == 9);
+    CHECK(order[1].identity == 3);
+    CHECK(order[2].identity == 5);
+    TP::Prefix prefix;
+    CHECK_FALSE(prefix.take(0));
+    CHECK_FALSE(prefix.take(UINT64_MAX));
+    CHECK_FALSE(prefix.take(TP::budget+1));
+    CHECK(prefix.take(TP::budget));
+    CHECK_FALSE(prefix.take(1));
+    TP::Prefix count;
+    for (unsigned i=0; i<TP::members; ++i) REQUIRE(count.take(1));
+    CHECK_FALSE(count.take(1));
+    TP::Prefix almost{UINT64_MAX-2,1};
+    CHECK_FALSE(almost.take(3,UINT64_MAX));
+}
+
+TEST_CASE("Texture experiment holds only the selected backing and drains exact readers",
+          "[metal-resource-plan][texture-trial]")
+{
+    RP::Plan plan;
+    int device = 0, other = 1;
+    auto d = owned(); d.kind = RP::Kind::texture;
+    auto owner = std::make_shared<int>(4);
+    auto image = plan.allocate(d,owner,owner.get());
+    image.markImageSource(&device);
+    auto alias = image;
+    auto wrong = plan.allocate(d,owner,owner.get()); wrong.markImageSource(&other);
+    auto buffer = plan.allocate(owned(),owner,owner.get()); buffer.markImageSource(&device);
+    auto study = std::make_shared<RP::TextureStudy>(&device);
+    auto make = [&] {
+        auto c = plan.command();
+        c->probeFace = {3,4,0,false};
+        use(c,image,RP::Access::read);
+        use(c,alias,RP::Access::read);
+        use(c,buffer,RP::Access::read);
+        use(c,wrong,RP::Access::read);
+        REQUIRE(c->stats().resources == 3);
+        return c;
+    };
+    RP::TextureUse off;
+    auto disabled = make();
+    REQUIRE(disabled->prepareSubmit(nullptr,false,0,&off));
+    REQUIRE(disabled->submitted(1));
+    disabled->retire(RP::Outcome::completed);
+    REQUIRE_FALSE(off.epoch);
+    CHECK_FALSE(off.set);
+    REQUIRE(study->start(plan,study));
+    REQUIRE_FALSE(study->start(plan,study));
+    for (unsigned i=0; i<3; ++i)
+    {
+        auto c = make();
+        RP::TextureUse sample;
+        sample.stamp = 1+i*(TP::second+1);
+        REQUIRE(c->prepareSubmit(nullptr,false,0,&sample));
+        if (i==1) c->retire(RP::Outcome::completed);
+        REQUIRE(c->submitted(i+2));
+        c->retire(RP::Outcome::completed);
+        CHECK(sample.images==1);
+        CHECK(sample.bytes==80);
+    }
+    REQUIRE(study->observed==1);
+    study->freeze(plan);
+    SECTION("No observation lease after expired backing")
+    {
+        alias = {}; image = {};
+        study->select(plan,true,nullptr);
+        CHECK(study->failure.load()==TP::empty);
+        CHECK(study->selection.count==0);
+    }
+    SECTION("Observation alone does not retain")
+    {
+        const auto owners = owner.use_count();
+        study->select(plan,false,nullptr);
+        CHECK(study->selection.count==1);
+        CHECK(owner.use_count()==owners);
+        CHECK_FALSE(study->leases[0].owner);
+    }
+    SECTION("Bounded candidate overflow")
+    {
+        study->ranked = TP::candidates;
+        study->select(plan,true,nullptr);
+        CHECK(study->failure.load()==TP::overflow);
+    }
+    SECTION("History overflow")
+    {
+        study->observed = TP::histories;
+        auto extra = plan.allocate(d,owner,owner.get());
+        extra.markImageSource(&device);
+        auto cmd = plan.command();
+        use(cmd,extra,RP::Access::read);
+        RP::TextureUse sample;
+        REQUIRE(cmd->prepareSubmit(nullptr,false,0,&sample));
+        REQUIRE(cmd->submitted(5));
+        CHECK(study->failure.load()==TP::overflow);
+    }
+    SECTION("Published generation")
+    {
+        struct FakeSet final : RP::TextureSet { bool attach(void*) noexcept override { return true; } };
+        study->select(plan,true,nullptr);
+        REQUIRE(study->selection.count==1);
+        CHECK_FALSE(study->publish(plan,{}));
+        auto set = std::make_shared<FakeSet>();
+        std::weak_ptr<FakeSet> weak = set;
+        REQUIRE(study->publish(plan,set));
+        REQUIRE_FALSE(study->publish(plan,set));
+        auto c = make();
+        RP::TextureUse sample;
+        sample.stamp = 10*TP::second;
+        REQUIRE(c->prepareSubmit(nullptr,false,0,&sample));
+        REQUIRE(sample.set==set.get());
+        CHECK(set->readers.load()==1);
+        set.reset();
+        SECTION("Abandonment before commit")
+        {
+            study->stop(plan,true);
+            CHECK_FALSE(weak.expired());
+            c.reset();
+        }
+        SECTION("Concurrent retirement during failure")
+        {
+            REQUIRE(c->submitted(5));
+            CHECK(sample.selectedOld==80);
+            std::thread retire([&]{ c->retire(RP::Outcome::error); });
+            study->invalidate(TP::scene);
+            study->stop(plan,true);
+            retire.join();
+            CHECK(study->failure.load()!=0);
+        }
+        SECTION("Uncommitted write invalidates selected backing")
+        {
+            auto writer=plan.command(); use(writer,image,RP::Access::write);
+            CHECK(study->failure.load()==TP::write);
+            c->retire(RP::Outcome::abandoned);
+            study->stop(plan,true);
+        }
+        SECTION("Replacement blocks new attachments")
+        {
+            c->retire(RP::Outcome::abandoned);
+            alias={};
+            REQUIRE(image.issueGeneration());
+            CHECK(study->failure.load()==TP::rollover);
+            auto later=plan.command();
+            later->probeFace={4,5,0,true};
+            RP::TextureUse stale;
+            REQUIRE(later->prepareSubmit(nullptr,false,0,&stale));
+            CHECK_FALSE(stale.set);
+            study->stop(plan,true);
+        }
+        CHECK(weak.expired());
+    }
+    study->stop(plan,true);
+    auto next = std::make_shared<RP::TextureStudy>(&device);
+    REQUIRE(next->start(plan,next));
+    CHECK(next->epoch!=study->epoch);
+    study->stop(plan,true);
+    CHECK_FALSE(study->start(plan,study));
+    next->stop(plan,true);
+}

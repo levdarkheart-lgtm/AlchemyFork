@@ -11,7 +11,9 @@ enum Phase : unsigned
 {
     idle, warmup, a1, drain, settleB, b, resume, a2,
     drain2, settleB2, b2, resume2, a3, tail, done, aborted,
-    detail1, detail2, metal, profiler, recovery, settleNormal, baseline
+    detail1, detail2, metal, profiler, recovery, settleNormal, baseline,
+    fixOff, fixTrain, fixSelect, fixA1, fixPrepare, fixLead, fixB, fixDrain,
+    fixWashout, fixA2, fixRelease, fixFinal, fixTraceA, fixTraceB
 };
 struct Controller
 {
@@ -23,7 +25,7 @@ struct Controller
     {
         if (!forensic || phase == idle || phase == baseline || phase == done || phase == aborted) return 0;
         if (phase == detail1 || phase == detail2) return 2;
-        if (phase == metal) return 3;
+        if (phase == metal || phase == fixTraceA || phase == fixTraceB) return 3;
         if (phase == profiler) return 4;
         return 1;
     }

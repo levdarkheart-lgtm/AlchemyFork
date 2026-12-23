@@ -15,6 +15,7 @@
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetalresidencycensus.h"
+#include "almetaltexturetrial.h"
 #include "almetalprobeprofile.h"
 #include "almetalresourceplan.h"
 #include "almetalworldinputs.h"
@@ -12020,7 +12021,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     std::uint64_t terrain_source_draws=0,terrain_source_fallback_draws=0;
     std::uint64_t cohort_draws=0;
     ProbeBatchSample batch_sample;
-    const bool census_draws = ALResidencyCensus::active.load(std::memory_order_relaxed);
+    const bool trialDraws = ALTextureTrial::measuring.load(std::memory_order_relaxed) &&
+        owned_command && ALTextureTrial::ordinary && command->resourceUsePlan() &&
+        ALMetalDiagnosticTelemetry::currentFrameTag().view_kind == ALMetalDiagnosticTelemetry::ViewKind::ordinary_probe;
+    if (trialDraws) command->resourceUsePlan()->probeFace = ALTextureTrial::ordinary;
+    const bool census_draws = trialDraws || ALResidencyCensus::active.load(std::memory_order_relaxed);
     stage.next("cpu2_g_draws");
     for (std::size_t index = 0; encoded && index < draw_count; ++index,draw_cursor.advance())
     {
@@ -12586,7 +12591,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
-    if (census_draws)
+    if (trialDraws)
+        ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),"fx1_geo",
+            {command->diagnosticCommandID(),profile.count[2],profile.count[3]});
+    else if (census_draws)
     {
         const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
         ALResidencyCensus::emit({11,ALResidencyCensus::now(),tag.frame_id,unsigned(tag.view_kind),

@@ -4,6 +4,7 @@
  */
 #include "almetalresourceplan.h"
 #include "almetalresidencycensus.h"
+#include "almetaltexturestudy.h"
 #include <algorithm>
 #include <limits>
 #include <mutex>
@@ -16,6 +17,8 @@ struct State
 {
     mutable std::mutex mutex;
     Stats stats;
+    std::shared_ptr<TextureStudy> study;
+    unsigned texture_epoch = 0;
     std::uint64_t next_identity = 1;
     std::uint64_t next_command_identity = 1;
     bool fail_next_allocation = false;
@@ -44,6 +47,15 @@ Allocation::Allocation(std::shared_ptr<State> state, Description d,
                        std::shared_ptr<const void> owner, const void* identity)
 : mState(std::move(state)), mDescription(d), mNativeOwner(std::move(owner)), mNativeIdentity(identity) {}
 namespace RC = ALResidencyCensus;
+void View::markImageSource(const void* device) noexcept
+{
+    // Called only during native construction, before the first publication.
+    if (mAllocation && mAllocation->mNativeOwner && mAllocation->mNativeIdentity &&
+        mAllocation->mDescription.kind == Kind::texture &&
+        mAllocation->mDescription.origin == Origin::viewer_owned &&
+        !mAllocation->mDescription.memoryless && mAllocation->mDescription.metal_reported_bytes.value_or(0))
+        mAllocation->mImageDevice = device;
+}
 void Allocation::reportBacking() noexcept
 {
     if (mReported) return;
@@ -119,6 +131,8 @@ void View::release() noexcept
     {
         std::lock_guard lock(mAllocation->mState->mutex);
         --mAllocation->mAliases; --mAllocation->mState->stats.logical_aliases;
+        if (!mAllocation->mAliases && mAllocation->mStudyEpoch && mAllocation->mState->study)
+            mAllocation->mState->study->changed(*mAllocation, TexturePolicy::withdrawn);
     }
     mAllocation.reset(); mGeneration = 0;
 }
@@ -155,6 +169,8 @@ bool View::issueGeneration(const std::shared_ptr<Command>& current) noexcept
     std::lock_guard lock(mAllocation->mState->mutex);
     if (!mayIssueGeneration(current)) return false;
     mGeneration = ++mAllocation->mGeneration;
+    if (mAllocation->mImageDevice && mAllocation->mState->study)
+        mAllocation->mState->study->changed(*mAllocation, TexturePolicy::rollover);
     if (RC::active.load(std::memory_order_relaxed))
     {
         mAllocation->reportBacking();
@@ -259,7 +275,11 @@ bool Command::useLocked(const View& view, unsigned bits)
     }
     if ((bits & 1u) && !(use.access & 1u)) ++mStats.read_resources;
     if ((bits & 2u) && !(use.access & 2u))
-    { ++mStats.write_resources; ++use.allocation->mUncommittedWrites; }
+    {
+        ++mStats.write_resources; ++use.allocation->mUncommittedWrites;
+        if (allocation.mStudyEpoch && mState->study)
+            mState->study->changed(allocation, TexturePolicy::write);
+    }
     use.access |= bits; use.pass_kinds |= mPassKind; use.last_pass = mActivePass;
     return true;
 }
@@ -300,7 +320,8 @@ void Command::markOpaque() noexcept
     if (mStats.opaque || mStats.retired || mStats.submitted) return;
     mStats.opaque = true; ++mState->stats.opaque_uncommitted_commands; advanceReadEpoch();
 }
-bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64_t census_id) noexcept
+bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64_t census_id,
+                            TextureUse* texture) noexcept
 {
     std::lock_guard lock(mState->mutex);
     if (!mStats.valid || mStats.retired || mSubmitting || mStats.submitted || mActivePass) return false;
@@ -341,6 +362,17 @@ bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64
                 static_cast<unsigned>(use.allocation->description().kind)};
         }
     }
+    if (texture && mState->study && !mState->study->failure.load())
+    {
+        mPendingTexture = texture;
+        texture->epoch = mState->study->epoch;
+        if (probeFace && !mStats.opaque && mState->study->published)
+        {
+            mTextureReader = mState->study->published;
+            ++mTextureReader->readers;
+            texture->set = mTextureReader.get();
+        }
+    }
     mSubmitting = true; advanceReadEpoch(); return true;
 }
 bool Command::submitted(std::uint64_t serial) noexcept
@@ -352,6 +384,8 @@ bool Command::submitted(std::uint64_t serial) noexcept
     // A very short native command may complete before commit() returns. Its
     // callback has already retired these uses; do not resurrect or subtract twice.
     if (mStats.retired) return true;
+    if (mPendingTexture && mState->study) mState->study->observe(*this);
+    mPendingTexture = nullptr;
     if (mStats.opaque)
     {
         --mState->stats.opaque_uncommitted_commands;
@@ -371,11 +405,21 @@ void Command::retire(Outcome outcome) noexcept
 {
     // Destroy backing leases after releasing the registry lock: an allocation
     // may be the final owner and its destructor updates this same registry.
+    std::shared_ptr<TextureSet> reader;
     decltype(mUses) retired;
     decltype(mIndex) retired_index;
     {
         std::lock_guard lock(mState->mutex);
         if (mStats.retired) return;
+        // A completion can win the race with submitted(). Observe once,
+        // under the same registry lock, before the registered uses disappear.
+        if (mPendingTexture && mState->study && outcome != Outcome::abandoned)
+            mState->study->observe(*this);
+        mPendingTexture = nullptr;
+        if (outcome == Outcome::error && mState->study)
+            mState->study->invalidate(TexturePolicy::gpu);
+        reader = std::move(mTextureReader);
+        if (reader) --reader->readers;
         mStats.retired = true;
         advanceReadEpoch();
         --mState->stats.active_commands;
@@ -444,4 +488,149 @@ std::shared_ptr<Command> Plan::command() { return std::shared_ptr<Command>(new C
 Stats Plan::stats() const noexcept { std::lock_guard lock(mState->mutex); return mState->stats; }
 void Plan::failNextAllocationForTesting() noexcept
 { std::lock_guard lock(mState->mutex); mState->fail_next_allocation = true; }
+}
+
+namespace ALMetalResourcePlanning
+{
+namespace TP = TexturePolicy;
+bool TextureStudy::start(Plan& plan, const std::shared_ptr<TextureStudy>& self) noexcept
+{
+    auto& registry = *plan.mState;
+    std::lock_guard lock(registry.mutex);
+    if (!device || epoch || self.get() != this || registry.study ||
+        registry.texture_epoch == std::numeric_limits<unsigned>::max()) return false;
+    epoch = ++registry.texture_epoch;
+    registry.study = self;
+    return true;
+}
+void TextureStudy::changed(Allocation& allocation, unsigned reason) noexcept
+{
+    if (allocation.mStudyEpoch != epoch)
+    {
+        if (!learning || allocation.mImageDevice != device || reason != TP::rollover) return;
+        // A generation issued during training disqualifies even a first sighting.
+        allocation.mStudyEpoch = epoch;
+        allocation.mStudySlot = TP::histories;
+        return;
+    }
+    if (allocation.mStudySlot >= observed) return;
+    auto& h = records[allocation.mStudySlot].history;
+    h.rejected = true;
+    if (h.selected) invalidate(reason);
+}
+void TextureStudy::observe(Command& command) noexcept
+{
+    auto& batch = *command.mPendingTexture;
+    if (batch.epoch != epoch || failure.load()) return;
+    const bool scene = bool(command.probeFace) && !command.mStats.opaque;
+    for (const auto& use : command.mUses)
+    {
+        auto& a = *use.allocation;
+        if (a.mImageDevice != device) continue;
+        if (a.mStudyEpoch != epoch)
+        {
+            if (observed >= records.size()) { invalidate(TP::overflow); return; }
+            a.mStudyEpoch = epoch;
+            a.mStudySlot = observed++;
+            records[a.mStudySlot].allocation = use.allocation;
+        }
+        if (a.mStudySlot >= observed) continue;
+        auto& h = records[a.mStudySlot].history;
+        const auto size = *a.mDescription.metal_reported_bytes;
+        const bool shader = use.access == 1 && (use.pass_kinds & ~3u) == 0 &&
+            use.generation == a.mGeneration && !a.mUncommittedWrites && !a.mSubmittedWrites;
+        const bool returning = h.observe(use.generation, batch.stamp, shader,
+                                         scene && !command.probeFace.radiance, learning);
+        if (h.selected && h.rejected) invalidate(TP::write);
+        if (scene)
+        {
+            ++batch.images;
+            batch.bytes += size;
+            if (returning) batch.old += size;
+            if (h.main && batch.frame >= h.main && batch.frame-h.main <= 3) batch.recentMain += size;
+            if (h.selected)
+            {
+                ++batch.selected;
+                batch.selectedBytes += size;
+                if (returning) batch.selectedOld += size;
+            }
+        }
+        if (batch.main) h.main = batch.frame;
+    }
+}
+void TextureStudy::freeze(Plan& plan) noexcept
+{
+    std::lock_guard lock(plan.mState->mutex);
+    if (plan.mState->study.get() != this || !learning) { invalidate(TP::scene); return; }
+    learning = false;
+    eligible = observed; // number of records at cutoff, including disqualifications
+}
+void TextureStudy::select(Plan& plan, bool retain, std::FILE* report) noexcept
+{
+    // Do not release even a temporary Allocation while holding State::mutex.
+    // The last strong reference can run its destructor and reacquire that lock.
+    const auto cutoff = eligible;
+    eligible = 0;
+    for (unsigned i=0; i<cutoff && !failure.load(); ++i)
+    {
+        auto a = records[i].allocation.lock();
+        std::lock_guard lock(plan.mState->mutex);
+        const auto& h = records[i].history;
+        if (!a || h.rejected || !a->mAliases || !h.generation) { ++rejected; continue; }
+        ++eligible;
+        if (h.returns < 2) continue;
+        if (ranked == ranking.size()) { invalidate(TP::overflow); return; }
+        ranking[ranked++] = {a->identity(), *a->description().metal_reported_bytes, h.returns, i};
+    }
+    std::sort(ranking.begin(), ranking.begin()+ranked);
+    bool prefix = true;
+    if (report) std::fprintf(report,"epoch,rank,backing_identity,generation,allocated_bytes,returns,selected,retained,valid\n");
+    for (unsigned i=0; i<ranked && !failure.load(); ++i)
+    {
+        const auto& key = ranking[i];
+        auto& record = records[key.slot];
+        auto a = record.allocation.lock();
+        bool valid, selected = false;
+        N generation;
+        {
+            std::lock_guard lock(plan.mState->mutex);
+            generation = record.history.generation;
+            valid = a && plan.mState->study.get() == this && a->mState == plan.mState &&
+                a->mImageDevice == device && a->mStudyEpoch == epoch && a->mStudySlot == key.slot &&
+                a->identity() == key.identity && a->mGeneration == generation && !record.history.rejected &&
+                a->mNativeOwner && a->mNativeIdentity && a->mAliases && !a->mUncommittedWrites &&
+                !a->mSubmittedWrites && a->description().metal_reported_bytes == key.bytes;
+            if (!valid) ++rejected;
+            else if (prefix)
+            {
+                prefix = selected = selection.take(key.bytes);
+                if (selected && retain)
+                {
+                    leases[selection.count-1] = {a->mNativeOwner, a->mNativeIdentity};
+                    record.history.selected = true;
+                }
+            }
+        }
+        if (report) std::fprintf(report,"%u,%u,%llu,%llu,%llu,%u,%d,%d,%d\n",epoch,i+1,
+            (unsigned long long)key.identity,(unsigned long long)generation,(unsigned long long)key.bytes,
+            key.returns,selected,selected && retain,valid);
+    }
+    if (!selection.count) invalidate(TP::empty);
+}
+bool TextureStudy::publish(Plan& plan, const std::shared_ptr<TextureSet>& set) noexcept
+{
+    std::lock_guard lock(plan.mState->mutex);
+    if (plan.mState->study.get()!=this || failure.load() || published || !set ||
+        learning || !selection.count || !leases[0].owner) return false;
+    published = set;
+    return true;
+}
+void TextureStudy::stop(Plan& plan, bool release) noexcept
+{
+    std::shared_ptr<TextureSet> retired;
+    std::lock_guard lock(plan.mState->mutex);
+    if (plan.mState->study.get() != this) return;
+    retired = std::move(published);
+    if (release) plan.mState->study.reset();
+}
 }
