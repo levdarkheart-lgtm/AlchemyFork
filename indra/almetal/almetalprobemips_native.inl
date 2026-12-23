@@ -7,7 +7,6 @@ struct Copy
 {
     std::unique_ptr<ALMetalTexture> texture;
     U charge = 0;
-    std::atomic<bool> ready{false};
     ~Copy()
     {
         texture.reset();
@@ -20,16 +19,18 @@ struct Slot
     std::mutex lock;
     U revision = 0;
     U generation = 0;
+    std::weak_ptr<Copy> pending;
     std::shared_ptr<Copy> copy;
     void invalidate(bool eviction=false)
     {
         std::lock_guard guard(lock);
         ++revision;
-        if (copy)
+        if (copy || !pending.expired())
         {
             ++stats.invalidated;
             if (eviction) ++stats.evicted;
         }
+        pending.reset();
         copy.reset();
     }
 };

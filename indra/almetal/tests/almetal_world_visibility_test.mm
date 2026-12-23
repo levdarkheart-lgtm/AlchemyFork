@@ -188,6 +188,7 @@ TEST_CASE("almetal: independent probe levels retain exact data and only substitu
             if (commit) REQUIRE(producer->commitAndWait(&f.error));
         };
         prepare(false);
+        CHECK(M::stats.live.load()==initial);
         auto cmd=f.device->makeCommandBuffer("Probe mip consumer",&f.error);
         REQUIRE(cmd);
         ALMetalTexture::ProbePins pins(*cmd);

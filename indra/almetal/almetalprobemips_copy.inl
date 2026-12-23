@@ -20,7 +20,7 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
     U revision;
     {
         std::lock_guard guard(s.lock);
-        if (s.copy) return;
+        if (s.copy || !s.pending.expired()) return;
         revision=s.revision;
     }
     try
@@ -67,17 +67,29 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
                    sliceCount:1 levelCount:desc.mipmap_level_count];
         [blit endEncoding];
         pass.endEncoder();
+        // A validation layer may keep completion blocks even for commands
+        // never submitted. Only the producer's owner list pins the pending
+        // copy. Abandonment drops it without waiting for a callback.
+        const std::weak_ptr<Copy> pending=lease;
+        const std::weak_ptr<Slot> target=mImpl->probe_slot;
         [cb addCompletedHandler:^(id<MTLCommandBuffer> finished) {
-            if (finished.status==MTLCommandBufferStatusCompleted)
-                lease->ready.store(true,std::memory_order_release);
-            else ++ALProbeMips::stats.failed;
+            const bool success=finished.status==MTLCommandBufferStatusCompleted;
+            if (!success) ++ALProbeMips::stats.failed;
+            if (const auto slot=target.lock())
+            {
+                std::lock_guard guard(slot->lock);
+                if (slot->revision!=revision || slot->pending.owner_before(pending) ||
+                    pending.owner_before(slot->pending)) return;
+                if (success && ALProbeMips::enabled) slot->copy=pending.lock();
+                slot->pending.reset();
+            }
         }];
         ++stats.created;
         stats.bytes+=size;
         std::lock_guard guard(s.lock);
-        if (s.revision!=revision || !enabled || s.copy) return;
+        if (s.revision!=revision || !enabled || s.copy || !s.pending.expired()) return;
         s.generation=resourceView().generation();
-        s.copy=std::move(lease);
+        s.pending=pending;
     }
     catch (...) { ++stats.failed; }
 }
@@ -88,8 +100,7 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins) const noexcept
         nativeDevice()!=pins.command.nativeDevice()) return nullptr;
     auto& s=*mImpl->probe_slot;
     std::lock_guard guard(s.lock);
-    if (!s.copy || s.generation!=resourceView().generation() ||
-        !s.copy->ready.load(std::memory_order_acquire)) return nullptr;
+    if (!s.copy || s.generation!=resourceView().generation()) return nullptr;
     // A single retained list avoids a quadratic walk of all earlier owners.
     try
     {
