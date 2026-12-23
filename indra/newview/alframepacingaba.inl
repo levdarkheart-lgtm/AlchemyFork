@@ -5,6 +5,7 @@
 #include "../almetal/almetalproberecording.h"
 #include "../almetal/almetalprobemips.h"
 #include "alprobevisualreview.h"
+#include "alprobefootprintcache.h"
 #include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetaltexturestudy.h"
 #include "../almetal/almetalresidencycensus.h"
@@ -435,6 +436,9 @@ struct Session
                     unsigned(c.phase), trial, unsigned(quiescent), unsigned(safe), unsigned(fastAccounting()), unsigned(s.stage)});
             if (resources==ResourceMode::candidate)
             {
+                const auto& cache=ALProbeFootprints::stats;
+                D::recordMetrics(tag,"fx3_proofs",{cache.hits,cache.misses,cache.bypass,cache.replaced,
+                    cache.scan_ns,cache.disallowed,cache.invalid_hits,sizeof(ALProbeFootprints::Cache)});
                 const auto& m=ALProbeMips::stats;
                 D::recordMetrics(tag,"fx3_mips",{m.live.load(),m.high.load(),m.created.load(),
                     m.refused.load(),m.retired.load(),m.invalidated.load(),m.evicted.load(),m.failed.load()});

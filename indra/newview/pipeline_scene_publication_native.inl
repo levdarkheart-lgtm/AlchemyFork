@@ -7,6 +7,7 @@
  * no live scene access on workers and no payload-destructor owner mutations.
  */
 #include "alnativesourceworkingset.h"
+#include "alprobefootprintcache.h"
 #include "../almetal/almetalresidencycensus.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
 #include "alnativeframebudget.h"
@@ -361,27 +362,31 @@ inline void qualifyProbeFootprint(const LLDrawInfo& info, ALMetalWorldSimpleBatc
     if (!payload.vertices || !payload.indices || batch.vertices != payload.vertices.get() ||
         batch.indices != payload.indices.get() || info.mAvatar || info.mSkinInfo ||
         batch.weight_offset || batch.cloth_offset || batch.avatar_rigid || batch.avatar_skinning || batch.avatar_cloth) return;
-    const auto* bytes = static_cast<const U8*>(payload.vertices->mappedBytes());
-    const auto* indices = static_cast<const U8*>(payload.indices->mappedBytes());
-    // Prefer the established cached CPU shadow over reading write-combined
-    // Metal storage, but only while it proves this exact published generation.
-    // A reentrant/new producer falls back to the pinned immutable native bytes.
+    namespace F=ALProbeFootprints;
     const auto* buffer=info.mVertexBuffer.get();
-    if(buffer && info.metalSourcePublication()->revision()==payload.producer_revision &&
-       buffer->hasPublishedMetalVertexBuffer() && buffer->hasPublishedMetalIndexBuffer() &&
-       buffer->getMetalVertexBuffer()==payload.vertices.get() && buffer->getMetalIndexBuffer()==payload.indices.get() &&
-       buffer->getSize()>=payload.vertices->length() && buffer->getIndicesSize()>=payload.indices->length())
+    // A prior leased generation cannot borrow a new store's content stamp.
+    if (!buffer || info.metalSourcePublication()->revision()!=payload.producer_revision ||
+        !buffer->hasPublishedMetalVertexBuffer() || !buffer->hasPublishedMetalIndexBuffer() ||
+        buffer->getMetalVertexBuffer()!=payload.vertices.get() || buffer->getMetalIndexBuffer()!=payload.indices.get() ||
+        buffer->getSize()<payload.vertices->length() || buffer->getIndicesSize()<payload.indices->length() ||
+        !buffer->getMappedData() || !buffer->getMappedIndices() || batch.index_offset>=payload.indices->length())
     {
-        if(buffer->getMappedData())bytes=buffer->getMappedData();
-        if(buffer->getMappedIndices())indices=buffer->getMappedIndices();
+        ++F::stats.disallowed;
+        return;
     }
-    const auto stride = batch.index_type == ALMetalIndexType::uint32 ? 4u : 2u;
-    if (!bytes || !indices || batch.index_offset>=payload.indices->length()) return;
     const auto start=ALMetalDiagnosticTelemetry::machTimeNs();
-    batch.probe_footprint=ALProbeMips::certify(bytes,payload.vertices->length(),
-        indices+batch.index_offset,payload.indices->length()-batch.index_offset,stride,
-        batch.index_count,batch.vertex_count,batch.position_offset,
-        {batch.texcoord_offset,batch.texcoord1_offset,batch.texcoord2_offset});
+    auto* cache=F::get();
+    if (!cache) { ++F::stats.disallowed; return; }
+    const auto stride=batch.index_type == ALMetalIndexType::uint32 ? 4u : 2u;
+    const F::Key key{buffer->getContentStamp(),payload.vertices->length(),payload.indices->length(),
+        batch.index_offset,batch.index_count,stride,batch.vertex_count,batch.position_offset,
+        batch.texcoord_offset,batch.texcoord1_offset,batch.texcoord2_offset};
+    batch.probe_footprint=cache->lookup(key,gFrameCount,[]{return ALMetalDiagnosticTelemetry::machTimeNs();},[&] {
+        return ALProbeMips::certify(buffer->getMappedData(),key.vertex_bytes,
+            reinterpret_cast<const U8*>(buffer->getMappedIndices())+key.index_offset,
+            key.index_bytes-key.index_offset,stride,batch.index_count,batch.vertex_count,
+            batch.position_offset,{batch.texcoord_offset,batch.texcoord1_offset,batch.texcoord2_offset});
+    });
     ALProbeMips::stats.geometry_ns+=ALMetalDiagnosticTelemetry::machTimeNs()-start;
     if (batch.probe_footprint.units[0]>0) ++ALProbeMips::stats.qualified;
 }
