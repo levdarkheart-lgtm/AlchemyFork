@@ -14,6 +14,7 @@
  */
 
 #include "almetaluirenderer.h"
+#include "almetaldiagnostictelemetry.h"
 
 #include "almetalsurface.h"
 #include "almetalframeinterpolationbridge.h"
@@ -1408,6 +1409,8 @@ struct ALMetalUIRenderer::Impl
             return true;
         }
 
+        namespace D = ALMetalDiagnosticTelemetry;
+        const auto setup_begin = D::pacingEnabled() ? D::machTimeNs() : 0;
         if (frame_background)
         {
             const ALMetalTextureDescriptor& background =
@@ -1645,6 +1648,9 @@ struct ALMetalUIRenderer::Impl
         frame_vertices = 0;
         frame_width = width;
         frame_height = height;
+        if (setup_begin)
+            D::recordMetrics(D::currentFrameTag(), "pacing_ui_open",
+                {frame->commandBuffer().diagnosticCommandID(), setup_begin, D::machTimeNs(), width, height});
         if (frame_background)
         {
             const ALMetalViewport viewport{
@@ -3743,6 +3749,11 @@ try
     }
 
     const auto append_and_submit_reference = [&] {
+        namespace D = ALMetalDiagnosticTelemetry;
+        if (D::pacingEnabled())
+            D::recordMetrics(D::currentFrameTag(), "pacing_ui_close",
+                {mImpl->frame->commandBuffer().diagnosticCommandID(), D::machTimeNs(),
+                 mImpl->frame_batches, mImpl->frame_vertices});
         // Unsupported deferred admission retains the ordinary single R acquire.
         // Optional G is restricted to the already-prefetched producer route.
         if (presentation_surface && !mImpl->appendDrawablePresentation(*presentation_surface, error)) return false;

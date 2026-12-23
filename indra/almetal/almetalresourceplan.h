@@ -51,6 +51,19 @@ struct CommandStats
     std::uint64_t passes = 0, active_pass = 0, submission_serial = 0;
     bool opaque = false, submitted = false, retired = false, valid = true;
 };
+// Bounded scalar observations only. Neither leases nor pointers leave the
+// existing submission lock. An absent sample must never imply an absent use.
+struct SubmissionSample
+{
+    struct Use
+    {
+        std::uint64_t identity, generation, first_pass, last_pass;
+        unsigned access, pass_kinds, kind;
+    };
+    CommandStats stats;
+    std::uint64_t count = 0;
+    Use uses[64];
+};
 struct State;
 class View;
 class Command;
@@ -151,7 +164,25 @@ public:
     ReadUseResult useCachedRead(const View&, ReadUseCache&);
     void markOpaque() noexcept;
     void invalidate() noexcept;
-    bool prepareSubmit() noexcept;
+    // Set on the encoding owner before publication. This observer is separate
+    // from pass registration (which can also include present and opaque work).
+    struct EncoderObservation
+    {
+        using Clock = std::uint64_t (*)() noexcept;
+        Clock clock = nullptr, thread = nullptr;
+        std::uint64_t first = 0, last = 0, first_thread = 0, begins = 0, ends = 0;
+        void begin() noexcept
+        {
+            if (!clock) return;
+            if (!begins++) { first_thread = thread(); first = clock(); }
+        }
+        void end() noexcept
+        {
+            if (clock) { last = clock(); ++ends; }
+        }
+    };
+    EncoderObservation encoderObservation;
+    bool prepareSubmit(SubmissionSample* sample = nullptr, bool detailed = false) noexcept;
     bool submitted(std::uint64_t actual_queue_serial) noexcept;
     void retire(Outcome) noexcept;
     CommandStats stats() const noexcept;

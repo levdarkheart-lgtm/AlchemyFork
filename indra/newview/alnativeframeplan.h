@@ -46,6 +46,7 @@ public:
     MainScope(const MainScope&) = delete;
     MainScope& operator=(const MainScope&) = delete;
     void recordRequiredWork();
+    std::uint64_t pacingOptionalCpu() const noexcept { return mOptionalCpu; }
 private:
     friend class OptionalScope;
     void begin(ALNativeFrameBudget::FrameInputs inputs);

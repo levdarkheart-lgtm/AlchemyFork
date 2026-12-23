@@ -39,6 +39,7 @@
 #include "llstatusbar.h"
 #if LL_DARWIN
 #include "../almetal/almetalsurface.h"
+#include "../almetal/almetaldiagnostictelemetry.h"
 #endif
 #include "lltimer.h"
 
@@ -356,6 +357,16 @@ void LLViewerStats::updatePresentedFPS()
         // recordings. Publish only at this UI cadence, avoiding a new timer
         // query/accumulator update on each interpolation service tick.
         sample(LLStatViewer::PRESENTED_FPS, mPresentedFPS);
+        if (ALMetalDiagnosticTelemetry::pacingEnabled())
+        {
+            namespace D = ALMetalDiagnosticTelemetry;
+            const auto ns = [](double ms) -> std::uint64_t {
+                return std::isfinite(ms) && ms >= 0. ? std::uint64_t(ms * 1.e6 + .5) : UINT64_MAX;
+            };
+            D::recordMetrics(D::currentFrameTag(),"aba_stats",{D::machTimeNs(),
+                std::uint64_t(mPresentedFPS*1000.+.5),ns(mPresentedFrameMeanMS),ns(mPresentedFrameMedianMS),
+                ns(mPresentedFrameJitterMS),requested,timing_requested,mPresentedIntervalHistory.clipped});
+        }
     }
 }
 

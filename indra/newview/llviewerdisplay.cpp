@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
 
 #include "alcinematicmode.h"
 
@@ -36,6 +37,7 @@
 #include "alhuddepth.h"
 #include "almetalbenchmark.h"
 #include "alquietdiagnostics.h"
+#include "alpacingspan.h"
 #include "alprobereadiness.h"
 #if LL_DARWIN
 #include "../almetal/almetaldevice.h"
@@ -173,7 +175,10 @@ void display_startup()
         return;
     }
 
-    gPipeline.updateGL();
+    {
+        ALFramePacingABA::Span pacing_span("cpu_gpu_updates");
+        gPipeline.updateGL();
+    }
 
     // Written as branch to appease GCC which doesn't like different
     // pointer types across ternary ops
@@ -1520,7 +1525,10 @@ void display_end_frame()
     LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("End Frame");
     {
         LLPerfStats::RecordSceneTime T(LLPerfStats::StatType_t::RENDER_IDLE);
-        fill_pacing_slack();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_pacing_slack_work");
+            fill_pacing_slack();
+        }
     }
     LLPerfStats::RecordSceneTime T(LLPerfStats::StatType_t::RENDER_DISPLAY);
 #if LL_DARWIN
@@ -1724,7 +1732,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("List");
                 F32 max_image_decode_time = 0.050f * gFrameIntervalSeconds.value();          // 50 ms/second decode time
                 max_image_decode_time     = llclamp(max_image_decode_time, 0.002f, 0.005f);  // min 2ms/frame, max 5ms/frame)
-                gTextureList.updateImages(max_image_decode_time);
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_texture_processing");
+                    gTextureList.updateImages(max_image_decode_time);
+                }
             }
 
             {
@@ -1863,7 +1874,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
     if (gDisconnected)
     {
         LLAppViewer::instance()->pingMainloopTimeout("Display:Disconnected");
-        render_ui();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_ui_and_finalize");
+            render_ui();
+        }
         swap();
     }
 
@@ -1936,6 +1950,7 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
 #if LL_DARWIN
             if (gPipeline.isMetalFrameInterpolationEnabled()) gGL.pumpMetalPresentationHandoff();
 #endif
+            ALFramePacingABA::Span pacing_hero("cpu_hero_probes");
             gPipeline.mHeroProbeManager.update();
             gPipeline.mHeroProbeManager.renderProbes();
 #if LL_DARWIN
@@ -1984,11 +1999,17 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
             const F32 max_object_creation_time = llmin(0.005f*10.f*gFrameIntervalSeconds.value(), 0.005f); // 50 ms/second update time, max 5ms/frame
             gPipeline.createObjects(max_object_creation_time);
             gPipeline.processPartitionQ();
-            gPipeline.updatePriorityGeometry();
+            {
+                ALFramePacingABA::Span pacing_span("cpu_geometry_update");
+                gPipeline.updatePriorityGeometry();
+            }
             stop_glerror();
         }
 
-        gPipeline.updateGL();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_gpu_updates");
+            gPipeline.updateGL();
+        }
 
         stop_glerror();
 
@@ -2037,7 +2058,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
             sMetalBenchmarkProvenance.main_view_captured = true;
         }
 #endif
-        gPipeline.updateCull(*LLViewerCamera::getInstance(), result);
+        {
+            ALFramePacingABA::Span pacing_span("cpu_culling");
+            gPipeline.updateCull(*LLViewerCamera::getInstance(), result);
+        }
         stop_glerror();
 
         LLGLState::checkStates();
@@ -2056,7 +2080,11 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 if (gFrameCount > 1 && !for_snapshot)
                 { //for some reason, ATI 4800 series will error out if you
                   //try to generate a shadow before the first frame is through
-                    gPipeline.generateSunShadow(*LLViewerCamera::getInstance());
+                    {
+                        ALFramePacingABA::Span pacing_span("cpu_shadow_preparation");
+                        ALProbeForensics::Scope forensic("cpu2_shadow_owner");
+                        gPipeline.generateSunShadow(*LLViewerCamera::getInstance());
+                    }
 #if LL_DARWIN
                     if (gPipeline.isMetalFrameInterpolationEnabled()) gGL.pumpMetalPresentationHandoff();
 #endif
@@ -2116,7 +2144,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("List");
                 F32 max_image_decode_time = 0.050f*gFrameIntervalSeconds.value(); // 50 ms/second decode time
                 max_image_decode_time = llclamp(max_image_decode_time, 0.002f, 0.005f ); // min 2ms/frame, max 5ms/frame)
-                gTextureList.updateImages(max_image_decode_time);
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_texture_processing");
+                    gTextureList.updateImages(max_image_decode_time);
+                }
             }
 
             {
@@ -2143,7 +2174,15 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
         {
             LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("display - 4")
             LLViewerCamera::sCurCameraID = LLViewerCamera::CAMERA_WORLD;
-            gPipeline.stateSort(*LLViewerCamera::getInstance(), result);
+            {
+                ALFramePacingABA::Span pacing_span("cpu_state_sort");
+                gPipeline.stateSort(*LLViewerCamera::getInstance(), result);
+                if (ALMetalDiagnosticTelemetry::pacingEnabled())
+                    ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
+                        "aba_cull",{result.getVisibleListSize(),result.getVisibleGroupsSize(),
+                        result.getDrawableGroupsSize(),result.getVisibleBridgeSize(),result.getAlphaGroupsSize(),
+                        result.getRiggedAlphaGroupsSize()});
+            }
             stop_glerror();
 
             if (rebuild)
@@ -2275,7 +2314,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
 #if LL_DARWIN
             if (gPipeline.isMetalFrameInterpolationEnabled()) gGL.pumpMetalPresentationHandoff();
 #endif
-            gPipeline.renderGeomDeferred(*LLViewerCamera::getInstance(), true);
+            {
+                ALFramePacingABA::Span pacing_span("cpu_world_encoding");
+                gPipeline.renderGeomDeferred(*LLViewerCamera::getInstance(), true);
+            }
 #if LL_DARWIN
             if (gPipeline.isMetalFrameInterpolationEnabled()) gGL.pumpMetalPresentationHandoff();
 #endif
@@ -2296,7 +2338,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
 
         if (LLPipeline::sRenderDeferred)
         {
-            gPipeline.renderDeferredLighting();
+            {
+                ALFramePacingABA::Span pacing_span("cpu_lighting_encoding");
+                gPipeline.renderDeferredLighting();
+            }
         }
 
         LLPipeline::sUnderWaterRender = false;
@@ -2309,7 +2354,10 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
         LLAppViewer::instance()->pingMainloopTimeout("Display:RenderUI");
         if (!for_snapshot)
         {
-            render_ui();
+            {
+                ALFramePacingABA::Span pacing_span("cpu_ui_and_finalize");
+                render_ui();
+            }
 #if LL_DARWIN
             // Application-owned GL is still traversed during conversion, but
             // it is no longer a presentation fallback.
@@ -2426,6 +2474,7 @@ std::string getProfileStatsFilename()
 // WIP simplified copy of display() that does minimal work
 void display_cube_face()
 {
+    ALProbeForensics::Scope camera_stage("cpu2_camera");
     LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("Render Cube Face");
     LL_PROFILE_GPU_ZONE("display cube face");
 
@@ -2469,14 +2518,17 @@ void display_cube_face()
         gPipeline.toggleRenderType(LLPipeline::RENDER_TYPE_HUD_PARTICLES);
     }
 
+    camera_stage.next("cpu2_camera_update");
     display_update_camera(native_probe_face);
 
+    camera_stage.next("cpu2_environment");
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("Env Update");
         // update all the sky/atmospheric/water settings
         LLEnvironment::instance().update(LLViewerCamera::getInstance());
     }
 
+    camera_stage.finish();
     LLSpatialGroup::sNoDelete = true;
 
     S32 occlusion = LLPipeline::sUseOcclusion;
@@ -2486,7 +2538,10 @@ void display_cube_face()
     static LLCullResult result;
     LLViewerCamera::sCurCameraID = LLViewerCamera::CAMERA_WORLD;
     LLPipeline::sUnderWaterRender = LLViewerCamera::getInstance()->cameraUnderWater();
-    gPipeline.updateCull(*LLViewerCamera::getInstance(), result);
+    {
+        ALFramePacingABA::Span pacing_span("cpu_culling");
+        gPipeline.updateCull(*LLViewerCamera::getInstance(), result);
+    }
 
     if (!native_probe_face)
     {
@@ -2502,7 +2557,11 @@ void display_cube_face()
         gPipeline.beginMetalWorldGBufferCapture();
     }
 #endif
-    gPipeline.generateSunShadow(*LLViewerCamera::getInstance());
+    {
+        ALFramePacingABA::Span pacing_span("cpu_shadow_preparation");
+        ALProbeForensics::Scope forensic("cpu2_shadow_owner");
+        gPipeline.generateSunShadow(*LLViewerCamera::getInstance());
+    }
 
     if (!native_probe_face)
     {
@@ -2511,7 +2570,15 @@ void display_cube_face()
 
     {
         LLViewerCamera::sCurCameraID = LLViewerCamera::CAMERA_WORLD;
-        gPipeline.stateSort(*LLViewerCamera::getInstance(), result);
+        {
+            ALFramePacingABA::Span pacing_span("cpu_state_sort");
+            gPipeline.stateSort(*LLViewerCamera::getInstance(), result);
+            if (ALMetalDiagnosticTelemetry::pacingEnabled())
+                ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
+                    "aba_cull",{result.getVisibleListSize(),result.getVisibleGroupsSize(),
+                    result.getDrawableGroupsSize(),result.getVisibleBridgeSize(),result.getAlphaGroupsSize(),
+                    result.getRiggedAlphaGroupsSize()});
+        }
 
         if (rebuild)
         {
@@ -2548,14 +2615,20 @@ void display_cube_face()
 
     LLViewerCamera::sCurCameraID = LLViewerCamera::CAMERA_WORLD;
 
-    gPipeline.renderGeomDeferred(*LLViewerCamera::getInstance());
+    {
+        ALFramePacingABA::Span pacing_span("cpu_world_encoding");
+        gPipeline.renderGeomDeferred(*LLViewerCamera::getInstance());
+    }
 
     if (!native_probe_face)
     {
         gPipeline.mRT->deferredScreen.flush();
     }
 
-    gPipeline.renderDeferredLighting();
+    {
+        ALFramePacingABA::Span pacing_span("cpu_lighting_encoding");
+        gPipeline.renderDeferredLighting();
+    }
 
     LLPipeline::sUnderWaterRender = false;
 
@@ -2873,7 +2946,10 @@ void render_ui(F32 zoom_factor, int subfield)
     }
 
     // apply gamma correction and post effects
-    gPipeline.renderFinalize();
+    {
+        ALFramePacingABA::Span pacing_span("cpu_postprocessing_encoding");
+        gPipeline.renderFinalize();
+    }
 
     // A cutout frame is its subject and nothing else. Nothing drawn over the
     // frame belongs to that, and the coverage the subject is lifted out by
@@ -2884,7 +2960,12 @@ void render_ui(F32 zoom_factor, int subfield)
         const bool metal_world_ui_probe =
             gPipeline.beginMetalWorldUICompositionCapture();
 #endif
-        render_ui_over_world();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_ui_encoding");
+            ALProbeForensics::mark(6);
+            ALProbeForensics::Scope forensic("cpu2_ui_encode");
+            render_ui_over_world();
+        }
 #if LL_DARWIN
         if (metal_world_ui_probe)
         {

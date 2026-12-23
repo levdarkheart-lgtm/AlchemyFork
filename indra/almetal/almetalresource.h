@@ -652,7 +652,7 @@ private:
     static std::unique_ptr<ALMetalRenderPass> createColorAttachment(
         const ALMetalDevice&, void*, ALMetalPixelFormat,
         const ALMetalRenderPassColorConfig&, const ALMetalResourcePlanning::View*, std::string*);
-    bool registerResourceUses(ALMetalCommandBuffer&, std::string* error) const;
+    bool registerResourceUses(ALMetalCommandBuffer&, std::uint64_t pass, std::string* error) const;
     friend class ALMetalRenderEncoder;
     struct Impl;
     explicit ALMetalRenderPass(std::unique_ptr<Impl> impl);

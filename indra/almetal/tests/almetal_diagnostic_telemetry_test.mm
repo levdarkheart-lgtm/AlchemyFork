@@ -5,6 +5,7 @@
  */
 #include "../almetaldiagnostictelemetry.h"
 #include "../almetaldevice.h"
+#include "../almetalresource.h"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -427,4 +428,254 @@ TEST_CASE("almetal: contained diagnostic owner and settled cost observations",
         }
     }
     raw.flush(); REQUIRE(raw.good());
+}
+
+TEST_CASE("almetal: pacing ordinary drain is independent of callbacks, recording losses and session changes",
+          "[almetal][diagnostic-telemetry][pacing]")
+{
+    Session first;
+    first.config.pacing = true;
+    first.config.ring_records = 2;
+    first.config.writer_interval_ms = 100;
+    first.start();
+    REQUIRE(DT::pacingEnabled());
+    auto epoch = DT::pacingSession();
+    REQUIRE(epoch != 0);
+
+    DT::CommandToken pending;
+    {
+        ALMetalDiagnosticFrameScope ordinary({32, DT::ViewKind::ordinary_probe, 5});
+        auto failed = DT::commandCreateBegin("test"); DT::commandCreateEnd(failed, false);
+        CHECK(DT::ordinaryOutstanding() == 0);
+        pending = DT::commandCreateBegin("test"); DT::commandCreateEnd(pending, true);
+        auto abandoned = DT::commandCreateBegin("test"); DT::commandCreateEnd(abandoned, true);
+        CHECK(DT::ordinaryOutstanding() == 2);
+        DT::commandAbandoned(abandoned);
+        CHECK(DT::ordinaryOutstanding() == 1);
+        DT::commandCommitBegin(pending); DT::commandCommitEnd(pending);
+    }
+    {
+        ALMetalDiagnosticFrameScope main({33, DT::ViewKind::main, -1});
+        auto unrelated = DT::commandCreateBegin("test"); DT::commandCreateEnd(unrelated, true);
+        for (unsigned i = 0; i < 1024; ++i) DT::recordMetrics({}, "pressure", {i});
+        CHECK(DT::ordinaryOutstanding() == 1);
+        DT::commandCompleted(pending, 4, 2., 3.);
+        CHECK(DT::ordinaryOutstanding() == 0);
+        DT::commandAbandoned(unrelated);
+    }
+    {
+        ALMetalDiagnosticFrameScope ordinary({33, DT::ViewKind::ordinary_probe, 0});
+        pending = DT::commandCreateBegin("test"); DT::commandCreateEnd(pending, true);
+        DT::commandCommitBegin(pending); DT::commandCommitEnd(pending);
+    }
+    auto rows = first.rows();
+    CHECK(number(rows.back(), @"ordinary_outstanding") == 1);
+    CHECK(number(rows.back(), @"dropped_full") > 0);
+    CHECK_FALSE(DT::pacingEnabled());
+    CHECK(DT::pacingSession() == 0);
+
+    Session second;
+    second.config.pacing = true;
+    second.start();
+    REQUIRE(DT::pacingSession() != epoch);
+    DT::commandCompleted(pending, 4, 3., 4.);
+    DT::pacingCallback(epoch, "stale", {1});
+    CHECK(DT::ordinaryOutstanding() == 0);
+    DT::pacingCallback(DT::pacingSession(), "fresh", {1});
+    auto restarted = second.rows();
+    CHECK(number(restarted.back(), @"attempted") == 1);
+    CHECK(number(restarted.back(), @"commands_completed") == 0);
+    REQUIRE(restarted.size() == 3);
+    CHECK([restarted[1][@"name"] isEqual:@"fresh"]);
+}
+
+TEST_CASE("almetal: pacing producer slots preserve unique values and account every attempt",
+          "[almetal][diagnostic-telemetry][pacing]")
+{
+    Session session;
+    session.config.pacing = true;
+    session.start();
+    constexpr unsigned each = 512;
+    constexpr unsigned producers = 4;
+    std::array<std::thread, producers> workers;
+    for (unsigned i = 0; i < producers; ++i)
+        workers[i] = std::thread([i] {
+            for (unsigned n = 0; n < each; ++n)
+                DT::recordMetrics({}, "slot", {i, n, each * i + n});
+        });
+    for (auto& worker : workers) worker.join();
+    auto rows = session.rows();
+    std::array<bool, each * producers> seen{};
+    auto footer = rows.back();
+    CHECK(number(footer, @"attempted") == seen.size());
+    CHECK(number(footer, @"written") + number(footer, @"dropped_contention") == seen.size());
+    CHECK(number(footer, @"dropped_full") == 0);
+    CHECK(number(footer, @"written") == rows.size() - 2);
+    CHECK(number(footer, @"written") > 0);
+    for (auto row : events(rows, @"metrics"))
+    {
+        NSArray* values = row[@"values"];
+        const auto i = [values[0] unsignedIntValue];
+        const auto n = [values[1] unsignedIntValue];
+        const auto slot = [values[2] unsignedIntValue];
+        REQUIRE(i < producers); REQUIRE(n < each); REQUIRE(slot == each * i + n);
+        REQUIRE_FALSE(seen[slot]);
+        seen[slot] = true;
+    }
+}
+
+TEST_CASE("almetal: pacing ordinary native commands keep ID and count through abandonment and retirement",
+          "[almetal][diagnostic-telemetry][diagnostic-native][pacing]")
+{
+    @autoreleasepool
+    {
+        std::string error;
+        auto device = ALMetalDevice::create(&error); REQUIRE(device);
+        Session session; session.config.pacing = true; session.start();
+        std::uint64_t id_value = 0;
+        {
+            ALMetalDiagnosticFrameScope ordinary({77, DT::ViewKind::ordinary_probe, 5});
+            auto command = device->makeCommandBuffer("Alchemy native reflection-probe SH publication", &error);
+            REQUIRE(command);
+            id_value = command->diagnosticCommandID();
+            REQUIRE(id_value != 0);
+            {
+                auto abandoned = device->makeCommandBuffer("Alchemy native reflection-probe array publication", &error);
+                REQUIRE(abandoned);
+                CHECK(DT::ordinaryOutstanding() == 2);
+            }
+            CHECK(DT::ordinaryOutstanding() == 1);
+            REQUIRE(command->commitAndWait(&error)); // Fixture only.
+        }
+        CHECK(DT::ordinaryOutstanding() == 0);
+        auto rows = session.rows();
+        auto completions = events(rows, @"command_complete");
+        REQUIRE(completions.size() == 1);
+        CHECK(number(completions[0], @"command_id") == id_value);
+        CHECK(number(completions[0], @"view_kind") == 3);
+        CHECK(number(completions[0], @"view_index") == 5);
+        auto metrics = events(rows, @"metrics");
+        REQUIRE(metrics.size() == 1);
+        CHECK([metrics[0][@"name"] isEqual:@"pacing_command"]);
+        CHECK([metrics[0][@"values"][0] unsignedLongLongValue] == id_value);
+        CHECK(number(rows.back(), @"ordinary_outstanding") == 0);
+    }
+}
+
+TEST_CASE("almetal: forensic tiers require an active pacing epoch and cannot contaminate the next",
+          "[almetal][diagnostic-telemetry][pacing][forensics]")
+{
+    DT::setForensicsTier(3);
+    CHECK_FALSE(DT::forensicsEnabled());
+    {
+        Session session; session.start();
+        DT::setForensicsTier(1);
+        CHECK_FALSE(DT::forensicsEnabled());
+    }
+    {
+        Session session; session.config.pacing = true; session.start();
+        CHECK(DT::forensicsTier() == 0);
+        DT::setForensicsTier(5);
+        CHECK_FALSE(DT::forensicsEnabled());
+        DT::setForensicsTier(4);
+        CHECK(DT::forensicsTier() == 4);
+    }
+    CHECK_FALSE(DT::forensicsEnabled());
+    Session session; session.config.pacing = true; session.start();
+    CHECK(DT::forensicsTier() == 0);
+}
+
+TEST_CASE("almetal: submission samples have bounded scan and output and retain no leases",
+          "[almetal][diagnostic-telemetry][pacing][forensics]")
+{
+    namespace RP = ALMetalResourcePlanning;
+    RP::Plan plan;
+    for (bool detailed : {false, true})
+    {
+        auto command = plan.command();
+        const auto pass = command->beginPass(RP::Pass::render);
+        REQUIRE(pass);
+        for (unsigned i = 0; i != 300; ++i)
+        {
+            auto view = plan.allocate({});
+            REQUIRE(command->use(view, i < 16 ? RP::Access::read : RP::Access::read_write));
+        }
+        REQUIRE(command->endPass(pass));
+        RP::SubmissionSample sample;
+        REQUIRE(command->prepareSubmit(&sample, detailed));
+        CHECK(sample.stats.resources == 300);
+        CHECK(sample.stats.write_resources == 284);
+        CHECK(sample.count == (detailed ? 64 : 4));
+        CHECK(sample.uses[0].access == (detailed ? 1 : 3));
+        CHECK(sample.uses[0].first_pass == pass);
+        CHECK(sample.uses[0].last_pass == pass);
+        CHECK(sample.uses[0].pass_kinds == 1);
+        REQUIRE(command->submitted(1));
+        command->retire(RP::Outcome::completed);
+        CHECK(plan.stats().owned_backings == 0);
+    }
+}
+
+TEST_CASE("almetal: trace command preserves queue order and native lifecycle joins across a tier change",
+          "[almetal][diagnostic-telemetry][diagnostic-native][pacing][forensics]")
+{
+    @autoreleasepool
+    {
+        std::string error;
+        auto device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
+        REQUIRE(device);
+        Session session; session.config.pacing = true; session.start();
+        DT::setForensicsTier(3);
+        ALMetalDiagnosticFrameScope ordinary({98, DT::ViewKind::ordinary_probe, 3});
+        ALMetalBufferDescriptor descriptor;
+        descriptor.length = 65536;
+        auto buffer = ALMetalBuffer::create(*device, descriptor, &error);
+        REQUIRE(buffer);
+        auto command = device->makeCommandBuffer("Alchemy trace fixture", &error);
+        REQUIRE(command);
+        const auto command_id = command->diagnosticCommandID();
+        const auto queue = device->diagnosticQueueID();
+        REQUIRE(command_id);
+        REQUIRE(queue);
+        id<MTLCommandBuffer> native = (__bridge id<MTLCommandBuffer>)command->nativeIdentity();
+        NSString* expected = [NSString stringWithFormat:@"ALF2_C%llu_F98_Q%llu",
+            static_cast<unsigned long long>(command_id), static_cast<unsigned long long>(queue)];
+        CHECK([native.label isEqual:expected]);
+        DT::setForensicsTier(1);
+        REQUIRE(buffer->fillWords(*command, 0, descriptor.length, 0, &error));
+        REQUIRE(command->commitAndWait(&error)); // Native test only.
+        auto rows = session.rows();
+        CHECK(number(rows.back(), @"dropped_full") == 0);
+        CHECK(number(rows.back(), @"dropped_contention") == 0);
+        auto metrics = events(rows, @"metrics");
+        auto values = [&](NSString* name) -> NSArray* {
+            for (auto row : metrics)
+                if ([row[@"name"] isEqual:name]) return row[@"values"];
+            return nil;
+        };
+        for (NSString* name in @[@"fx_threads", @"fx_encode", @"fx_submit", @"fx_commit_cpu",
+                                 @"fx_scheduled", @"fx_completed", @"fx_retire", @"fx_resources", @"fx_use"])
+        {
+            REQUIRE(values(name));
+            CHECK([values(name)[0] unsignedLongLongValue] == command_id);
+        }
+        auto submit = values(@"fx_submit");
+        for (unsigned i = 1; i < 4; ++i)
+            CHECK([submit[i] unsignedLongLongValue] <= [submit[i+1] unsignedLongLongValue]);
+        CHECK([submit[7] unsignedLongLongValue] > 0);
+        CHECK([values(@"fx_threads")[6] unsignedLongLongValue] == 3);
+        CHECK([values(@"fx_completed")[3] unsignedLongLongValue] == MTLCommandBufferStatusCompleted);
+        auto enc = values(@"fx_encode");
+        CHECK([enc[1] unsignedLongLongValue] > 0);
+        CHECK([enc[2] unsignedLongLongValue] >= [enc[1] unsignedLongLongValue]);
+        CHECK([enc[3] unsignedLongLongValue] == 1);
+        CHECK([enc[4] unsignedLongLongValue] == 1);
+        CHECK([enc[5] unsignedLongLongValue] == [enc[7] unsignedLongLongValue]);
+        CHECK([enc[6] unsignedLongLongValue] == queue);
+        const auto backing = buffer->resourceView().identity();
+        CHECK([values(@"fx_use")[1] unsignedLongLongValue] == backing);
+        CHECK([values(@"fx_use")[3] unsignedLongLongValue] == 2);
+        CHECK([values(@"fx_allocation")[0] unsignedLongLongValue] == backing);
+        CHECK([values(@"fx_storage")[7] unsignedLongLongValue] == queue);
+    }
 }

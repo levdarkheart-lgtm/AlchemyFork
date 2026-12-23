@@ -11,9 +11,12 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <pthread/qos.h>
+#include <pthread.h>
+#include <time.h>
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cerrno>
 #include <chrono>
 #include <cmath>
@@ -34,6 +37,8 @@ constexpr std::size_t maximum_ring_records = 8192;
 constexpr std::uint64_t footer_reserve = 4096;
 constexpr std::size_t name_capacity = 96;
 std::atomic<std::uint64_t> active_session{0};
+std::atomic<std::uint64_t> pacing_session{0};
+std::atomic<unsigned> recording_tier{0};
 thread_local FrameTag current_frame;
 struct State;
 std::atomic<State*> initialized_state{nullptr};
@@ -81,6 +86,11 @@ struct State
     // native callback. Only active session IDs can touch its current ring.
     std::array<Record, maximum_ring_records> ring;
     std::atomic_flag ring_busy = ATOMIC_FLAG_INIT;
+    // Pacing producers reserve distinct slots. Only the writer releases a
+    // consumed slot. No producer waits on another producer or the writer.
+    std::atomic<std::uint64_t> reserved{0}, consumed{0}, peak_reserved{0};
+    std::array<std::atomic<bool>, maximum_ring_records> ready{};
+    std::atomic<std::uint64_t> ordinary{0};
     std::size_t read = 0, write = 0, count = 0, capacity = 0;
     std::atomic<std::uint32_t> producers{0};
     std::atomic<StopReason> reason{StopReason::none};
@@ -148,6 +158,37 @@ void enqueue(State& s, Record& record) noexcept
 {
     record.sequence = s.counters.attempted.fetch_add(1, std::memory_order_relaxed) + 1;
     record.mach_ns = machTimeNs();
+    if (s.config.pacing)
+    {
+        auto ticket = s.reserved.load(std::memory_order_relaxed);
+        for (unsigned attempt = 0; attempt < 8; ++attempt)
+        {
+            const auto read = s.consumed.load(std::memory_order_acquire);
+            if (ticket < read)
+            {
+                ticket = s.reserved.load(std::memory_order_relaxed);
+                continue;
+            }
+            if (ticket - read >= s.capacity)
+            {
+                s.counters.full.fetch_add(1, std::memory_order_relaxed);
+                return;
+            }
+            if (!s.reserved.compare_exchange_strong(ticket, ticket + 1, std::memory_order_relaxed))
+                continue;
+            const auto slot = ticket % s.capacity;
+            s.ring[slot] = record;
+            s.counters.queued.fetch_add(1, std::memory_order_relaxed);
+            const auto depth = ticket - read + 1;
+            auto peak = s.peak_reserved.load(std::memory_order_relaxed);
+            if (depth > peak)
+                s.peak_reserved.compare_exchange_strong(peak, depth, std::memory_order_relaxed);
+            s.ready[slot].store(true, std::memory_order_release);
+            return;
+        }
+        s.counters.contention.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
     if (s.ring_busy.test_and_set(std::memory_order_acquire))
     {
         s.counters.contention.fetch_add(1, std::memory_order_relaxed);
@@ -167,6 +208,20 @@ void enqueue(State& s, Record& record) noexcept
 
 std::size_t drain(State& s, std::array<Record, 32>& batch) noexcept
 {
+    if (s.config.pacing)
+    {
+        const auto read = s.consumed.load(std::memory_order_relaxed);
+        std::size_t count = 0;
+        for (; count < batch.size() && count < s.capacity; ++count)
+        {
+            const auto slot = (read + count) % s.capacity;
+            if (!s.ready[slot].load(std::memory_order_acquire)) break;
+            batch[count] = s.ring[slot];
+            s.ready[slot].store(false, std::memory_order_relaxed);
+        }
+        if (count) s.consumed.store(read + count, std::memory_order_release);
+        return count;
+    }
     if (s.ring_busy.test_and_set(std::memory_order_acquire)) return 0;
     const auto count = std::min(s.count, batch.size());
     for (std::size_t i = 0; i < count; ++i)
@@ -236,7 +291,12 @@ const char* staticCommandLabel(const char* label) noexcept
         "Alchemy static SSAO noise upload", "Alchemy native world light-map and deferred-light chain",
         "Alchemy image upload batch", "Alchemy image upload",
         "Alchemy native image subimage upload", "Alchemy image scale-down blit",
-        "Alchemy image scale-down bilinear render",
+        "Alchemy image scale-down bilinear render", "Alchemy production UI frame",
+        "Alchemy native reflection-probe radiance publication",
+        "Alchemy native reflection-probe array publication",
+        "Alchemy native hero-probe radiance publication",
+        "Alchemy streamed shadow view", "Alchemy direct raw directional-shadow maps",
+        "Alchemy direct raw projector-shadow maps",
     };
     if (label)
         for (const auto* known : labels) if (std::strcmp(label, known) == 0) return known;
@@ -281,7 +341,7 @@ const char* kindName(Kind kind) noexcept
     return "unknown";
 }
 
-std::string serialize(const Record& r, std::uint64_t session)
+std::string serialize(const Record& r, std::uint64_t session, bool pacing)
 {
     std::ostringstream out;
     out << std::setprecision(17) << "{\"event\":\"" << kindName(r.kind)
@@ -332,6 +392,10 @@ std::string serialize(const Record& r, std::uint64_t session)
             if (valid) out << r.gpu_start; else out << "null";
             out << ",\"gpu_end_seconds\":";
             if (valid) out << r.gpu_end; else out << "null";
+            if (pacing)
+                out << ",\"gpu_start_bits\":" << std::bit_cast<std::uint64_t>(r.gpu_start)
+                    << ",\"gpu_end_bits\":" << std::bit_cast<std::uint64_t>(r.gpu_end)
+                    << ",\"callback_received_ns\":" << r.values[0];
         }
     }
     out << "}\n";
@@ -393,7 +457,11 @@ void footer(State& s)
         << ",\"pending_created_at_cutoff\":" << count.commands_created - std::min(count.commands_created, count.commands_completed + count.commands_abandoned)
         << ",\"pending_committed_at_cutoff\":" << count.commands_committed - std::min(count.commands_committed, count.commands_completed)
         << ",\"bytes_before_footer\":" << count.bytes_written << ",\"io_errors\":" << count.io_errors
-        << ",\"late_callbacks_ignored\":true}\n";
+        << ",\"late_callbacks_ignored\":true";
+    if (s.config.pacing)
+        out << ",\"sampled_peak_reserved\":" << s.peak_reserved.load()
+            << ",\"ordinary_outstanding\":" << s.ordinary.load();
+    out << "}\n";
     writeText(s, out.str());
 }
 
@@ -410,12 +478,24 @@ void writerMain(State* sink) noexcept
     try
     {
         std::array<Record, 32> batch;
+        std::string packed;
+        if (s.config.pacing) packed.reserve(32768);
         bool stopping = false;
+        auto next_snapshot = s.start_ns + 1'000'000'000;
         for (;;)
         {
-            if (!stopping && machTimeNs() - s.start_ns >= s.duration_ns)
+            const auto now = machTimeNs();
+            if (!stopping && now - s.start_ns >= s.duration_ns)
                 disable(s, StopReason::duration_limit);
             stopping = s.reason.load() != StopReason::none;
+            if (!stopping && now >= next_snapshot && forensicsEnabled())
+            {
+                next_snapshot = now + 1'000'000'000;
+                const auto consumed = s.consumed.load(std::memory_order_relaxed);
+                recordMetrics({}, "fx_writer", {now, clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID),
+                    forensicsThread(), s.reserved.load() - consumed, s.peak_reserved.load(),
+                    s.counters.written.load(), s.counters.bytes.load(), s.capacity});
+            }
             // A producer inside its bounded memory copy may finish after
             // disable. Drain only after all such CPU copies have retired.
             if (stopping && s.producers.load(std::memory_order_acquire) != 0)
@@ -427,17 +507,25 @@ void writerMain(State* sink) noexcept
                 std::this_thread::sleep_for(std::chrono::milliseconds(s.config.writer_interval_ms));
                 continue;
             }
+            packed.clear();
+            std::size_t packed_count = 0;
             for (std::size_t i = 0; i < count; ++i)
             {
-                auto row = serialize(batch[i], s.session_id);
-                if (s.counters.bytes.load() + row.size() + footer_reserve > s.config.max_bytes)
+                auto row = serialize(batch[i], s.session_id, s.config.pacing);
+                if (s.counters.bytes.load() + packed.size() + row.size() + footer_reserve > s.config.max_bytes)
                 {
                     s.counters.budget.fetch_add(1);
                     disable(s, StopReason::byte_limit);
                     continue;
                 }
-                if (writeText(s, row)) s.counters.written.fetch_add(1);
+                if (s.config.pacing)
+                {
+                    packed += row;
+                    ++packed_count;
+                }
+                else if (writeText(s, row)) s.counters.written.fetch_add(1);
             }
+            if (packed_count && writeText(s, packed)) s.counters.written.fetch_add(packed_count);
         }
         footer(s);
     }
@@ -460,6 +548,8 @@ void commandEvent(CommandToken token, Kind kind) noexcept
     if (kind == Kind::abandon) producer.sink->counters.abandoned.fetch_add(1);
     if (kind == Kind::commit_end) producer.sink->counters.committed.fetch_add(1);
     enqueue(*producer.sink, record);
+    if (kind == Kind::abandon && producer.sink->config.pacing && token.frame.view_kind == ViewKind::ordinary_probe)
+        producer.sink->ordinary.fetch_sub(1, std::memory_order_release);
 }
 }
 
@@ -500,6 +590,9 @@ bool start(const Config& config, std::string* error) noexcept
         if (s.fd < 0) { setError(error, "Diagnostic telemetry could not create its new local file"); return false; }
         s.session_id = ++s.next_session;
         s.counters.reset(); s.next_command.store(0); s.read = s.write = s.count = 0;
+        s.reserved.store(0); s.consumed.store(0); s.peak_reserved.store(0); s.ordinary.store(0);
+        if (config.pacing)
+            for (auto& slot : s.ready) slot.store(false, std::memory_order_relaxed);
         s.capacity = config.ring_records; s.reason.store(StopReason::none);
         s.duration_ns = static_cast<std::uint64_t>(config.max_duration_seconds * 1e9);
         const auto before = machTimeNs();
@@ -515,8 +608,15 @@ bool start(const Config& config, std::string* error) noexcept
             << ",\"calibration_before_mach_ns\":" << before << ",\"calibration_unix_ns\":" << utc_ns
             << ",\"calibration_after_mach_ns\":" << after << ",\"ring_records\":" << s.capacity
             << ",\"record_size_bytes\":" << sizeof(Record) << ",\"max_bytes\":" << config.max_bytes
-            << ",\"max_duration_ns\":" << s.duration_ns
-            << ",\"lossy_nonblocking_producers\":true,\"gpu_interval_is_frame_or_busy_time\":false}\n";
+            << ",\"max_duration_ns\":" << s.duration_ns;
+        if (config.pacing)
+        {
+            mach_timebase_info_data_t t{};
+            mach_timebase_info(&t);
+            header << ",\"mach_timebase_numer\":" << t.numer << ",\"mach_timebase_denom\":" << t.denom
+                   << ",\"pacing\":true";
+        }
+        header << ",\"lossy_nonblocking_producers\":true,\"gpu_interval_is_frame_or_busy_time\":false}\n";
         if (!writeText(s, header.str()))
         { setError(error, "Diagnostic telemetry header could not be written"); return false; }
         s.writer_finished.store(false);
@@ -525,6 +625,8 @@ bool start(const Config& config, std::string* error) noexcept
         catch (...)
         { s.writer_finished.store(true); setError(error, "Diagnostic telemetry writer could not start"); return false; }
         startup_file.owned = false;
+        recording_tier.store(0, std::memory_order_release);
+        pacing_session.store(config.pacing ? s.session_id.load() : 0, std::memory_order_release);
         active_session.store(s.session_id.load(), std::memory_order_release);
         s.writer_released.store(true, std::memory_order_release);
         return true;
@@ -546,6 +648,42 @@ void stop() noexcept
 }
 
 bool enabled() noexcept { return active_session.load(std::memory_order_relaxed) != 0; }
+std::uint64_t pacingSession() noexcept
+{
+    const auto epoch = pacing_session.load(std::memory_order_relaxed);
+    return epoch && epoch == active_session.load(std::memory_order_acquire) ? epoch : 0;
+}
+bool pacingEnabled() noexcept { return pacingSession() != 0; }
+
+void setForensicsTier(unsigned tier) noexcept
+{
+    recording_tier.store(tier <= 4 && pacingEnabled() ? tier : 0, std::memory_order_release);
+}
+unsigned forensicsTier() noexcept
+{
+    const auto tier = recording_tier.load(std::memory_order_acquire);
+    return tier && pacingEnabled() ? tier : 0;
+}
+std::uint64_t forensicsThread() noexcept
+{
+    std::uint64_t tid = 0;
+    return pthread_threadid_np(nullptr, &tid) == 0 ? tid : 0;
+}
+
+std::uint64_t ordinaryOutstanding() noexcept
+{
+    return pacingEnabled() ? state().ordinary.load(std::memory_order_acquire) : 0;
+}
+
+void pacingCallback(std::uint64_t session, const char* name,
+                    const std::array<std::uint64_t, 8>& values) noexcept
+{
+    if (!session) return;
+    Producer producer(session); if (!producer.sink) return;
+    Record record; record.kind = Kind::metrics; record.values = values;
+    copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
+}
+
 FrameTag currentFrameTag() noexcept { return current_frame; }
 
 Statistics statistics() noexcept
@@ -599,23 +737,41 @@ bool commandTokenActive(CommandToken token) noexcept
     return token.session_id && active_session.load(std::memory_order_relaxed) == token.session_id;
 }
 
+void commandMetric(CommandToken token, const char* name,
+                   const std::array<std::uint64_t, 8>& values) noexcept
+{
+    if (!token.session_id) return;
+    Producer producer(token.session_id); if (!producer.sink) return;
+    Record record; record.kind = Kind::metrics; record.values = values; record.frame = token.frame;
+    copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
+}
+
 void commandCreateEnd(CommandToken token, bool created) noexcept
 {
     Producer producer(token.session_id); if (!token.session_id || !producer.sink) return;
     Record record; record.kind = Kind::create_end; record.command_id = token.command_id; record.frame = token.frame; record.created = created;
-    if (created) producer.sink->counters.created.fetch_add(1);
+    if (created)
+    {
+        producer.sink->counters.created.fetch_add(1);
+        if (producer.sink->config.pacing && token.frame.view_kind == ViewKind::ordinary_probe)
+            producer.sink->ordinary.fetch_add(1, std::memory_order_release);
+    }
     enqueue(*producer.sink, record);
 }
 void commandCommitBegin(CommandToken token) noexcept { commandEvent(token, Kind::commit_begin); }
 void commandCommitEnd(CommandToken token) noexcept { commandEvent(token, Kind::commit_end); }
 void commandAbandoned(CommandToken token) noexcept { commandEvent(token, Kind::abandon); }
 
-void commandCompleted(CommandToken token, std::uint32_t status, double start, double end, std::int64_t error) noexcept
+void commandCompleted(CommandToken token, std::uint32_t status, double start, double end,
+                      std::int64_t error, std::uint64_t received_ns) noexcept
 {
     Producer producer(token.session_id); if (!token.session_id || !producer.sink) return;
     Record record; record.kind = Kind::complete; record.command_id = token.command_id; record.frame = token.frame;
     record.native_status = status; record.gpu_start = start; record.gpu_end = end; record.error_code = error;
+    record.values[0] = received_ns;
     producer.sink->counters.completed.fetch_add(1); enqueue(*producer.sink, record);
+    if (producer.sink->config.pacing && token.frame.view_kind == ViewKind::ordinary_probe)
+        producer.sink->ordinary.fetch_sub(1, std::memory_order_release);
 }
 
 void commandWaitBegin(CommandToken token) noexcept

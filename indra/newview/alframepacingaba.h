@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+#pragma once
+#include <cstdint>
+
+// Main-owner state. No viewer or Metal references escape to the controller.
+namespace ALFramePacingABA
+{
+using Ns = std::uint64_t;
+inline constexpr Ns second = 1000000000;
+enum Phase : unsigned
+{
+    idle, warmup, a1, drain, settleB, b, resume, a2,
+    drain2, settleB2, b2, resume2, a3, tail, done, aborted,
+    detail1, detail2, metal, profiler, recovery, settleNormal, baseline
+};
+struct Controller
+{
+    Phase phase = idle;
+    Ns start = 0;
+    bool replicate = false, degraded = false, forensic = false;
+
+    unsigned tier() const noexcept
+    {
+        if (!forensic || phase == idle || phase == baseline || phase == done || phase == aborted) return 0;
+        if (phase == detail1 || phase == detail2) return 2;
+        if (phase == metal) return 3;
+        if (phase == profiler) return 4;
+        return 1;
+    }
+
+    static constexpr Ns measuredDuration = 90*second;
+
+    // Check once at the decision boundary. An end-of-frame system sample can
+    // rearm its own timer before the next iteration starts.
+    bool checkReplication(Ns now) const noexcept
+    {
+        return !forensic && phase == a2 && !replicate && now - start >= measuredDuration;
+    }
+
+    bool freezing() const noexcept
+    {
+        return (phase >= drain && phase <= b) || (phase >= drain2 && phase <= b2);
+    }
+    void enter(Phase next, Ns now) noexcept { phase = next; start = now; }
+
+    // Consume previous-iteration observations at a frame boundary. No waits
+    // are introduced. A non-draining transaction times out into normal service.
+    void advance(Ns now, bool stable, bool safe, bool drained, bool invalidate,
+                 bool trace_finished = false) noexcept
+    {
+        const Ns t = now - start;
+        const bool running = (phase >= warmup && phase < tail) || (phase >= detail1 && phase <= settleNormal);
+        if (running && (invalidate || (freezing() && !safe)))
+        {
+            enter(aborted, now);
+            return;
+        }
+        switch (phase)
+        {
+        case warmup:
+            if (t >= 60*second && stable) enter(forensic ? baseline : a1, now);
+            else if (t >= 240*second)
+            {
+                degraded = true;
+                enter(safe ? (forensic ? baseline : a1) : aborted, now);
+            }
+            break;
+        case settleNormal:
+            if (t >= 3*second) enter(a1, now);
+            break;
+        case detail1: case detail2:
+            if (t >= measuredDuration) enter(phase == detail1 ? drain : a2, now);
+            break;
+        case metal: case profiler:
+            // External tools never hold a render-thread wait. A lost
+            // coordinator leaves a finite, identifiable trace epoch.
+            if (trace_finished || t >= (phase == metal ? 750 : 240)*second)
+                enter(phase == metal ? profiler : recovery, now);
+            break;
+        case recovery:
+            if (t >= 10*second) enter(tail, now);
+            break;
+        case a1: case a2: case a3:
+            if (forensic)
+            {
+                if (t >= 120*second) enter(phase == a1 ? detail1 : metal, now);
+                break;
+            }
+            if (t >= measuredDuration)
+                enter(phase == a1 ? drain : phase == a2 && replicate ? drain2 : tail, now);
+            break;
+        case drain: case drain2:
+            if (drained) enter(phase == drain ? settleB : settleB2, now);
+            else if (t >= 30*second) enter(aborted, now);
+            break;
+        case settleB: case settleB2: case b: case b2:
+            if (!drained) enter(aborted, now);
+            else if ((phase == b || phase == b2) && t >= (forensic ? 45*second : measuredDuration))
+                enter(phase == b ? resume : resume2, now);
+            else if ((phase == settleB || phase == settleB2) && t >= 10*second)
+                enter(phase == settleB ? b : b2, now);
+            break;
+        case resume: case resume2:
+            if (t >= (forensic ? 15 : 10)*second && (stable || t >= 90*second))
+            {
+                if (!stable) degraded = true;
+                enter(forensic ? detail2 : (phase == resume ? a2 : a3), now);
+            }
+            break;
+        case tail:
+            if (t >= 4*second) enter(done, now);
+            break;
+        default: break;
+        }
+    }
+};
+bool freezeRequested() noexcept;
+void probeState(bool quiescent, bool invalid) noexcept;
+}

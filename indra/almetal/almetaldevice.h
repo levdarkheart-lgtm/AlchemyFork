@@ -168,6 +168,14 @@ public:
     // Identity comparisons and completion metadata only: no native GPU
     // encoding permission is granted by this non-owning observer.
     const void* nativeIdentity() const noexcept;
+    // Session-local ID. A command created outside current telemetry returns zero.
+    std::uint64_t diagnosticCommandID() const noexcept;
+    unsigned diagnosticTier() const noexcept;
+    std::uint64_t diagnosticQueueID() const noexcept;
+    // Typed encoders observe their own native creation and endEncoding
+    // boundaries. Opaque native callers have no inferred encoder interval.
+    void observeEncoderBegin() noexcept;
+    void observeEncoderEnd() noexcept;
     // Audited native helpers declare their full resource closure through the
     // current typed pass before using this handle. Missing/unknown closures
     // must keep nativeHandle(), which conservatively marks the scope opaque.
@@ -253,6 +261,7 @@ public:
     void* nativeHandle() const noexcept;
     void* nativeCommandQueue() const noexcept;
     ALMetalResourcePlanMode resourcePlanningMode() const noexcept;
+    std::uint64_t diagnosticQueueID() const noexcept;
     const std::shared_ptr<ALMetalResourcePlanning::Plan>& resourcePlan() const noexcept;
     ALMetalResourcePlanning::Stats uniqueResourceStats() const noexcept;
     // Native allocation FACTORY boundary only (for example an ICB). Register

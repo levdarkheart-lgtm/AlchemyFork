@@ -44,6 +44,7 @@
 
 #if LL_DARWIN
 #include "../almetal/almetalstagetiming.h"
+#include "../almetal/almetaldiagnostictelemetry.h"
 #include "alnativeframeplan.h"
 #include <new>
 #include <optional>
@@ -238,7 +239,13 @@ void LLHeroProbeManager::renderProbes()
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("hpmu - realtime");
 #if LL_DARWIN
-        if (ALNativeFrameBudget::instance().snapshot().draining)
+        namespace D = ALMetalDiagnosticTelemetry;
+        const bool pacing = D::pacingEnabled();
+        const D::FrameTag tag{gFrameCount, D::ViewKind::hero, -1};
+        std::optional<ALMetalDiagnosticFrameScope> hero_scope;
+        if (pacing) hero_scope.emplace(tag);
+        const auto plan = ALNativeFrameBudget::instance().snapshot();
+        if (plan.draining)
         {
             mNativeUpdateCredit.reset();
             mNativeDeferralPending = false;
@@ -266,7 +273,9 @@ void LLHeroProbeManager::renderProbes()
                 mProbes[0]->autoAdjustOrigin();
                 return;
             }
-            bool admitted = required || bool(mNativeUpdateCredit);
+            const bool held = bool(mNativeUpdateCredit);
+            U64 reason = 255, pending_age = 0;
+            bool admitted = required || held;
             if (required) ++mNativeUpdateStats.required_steps;
             if (!admitted)
             {
@@ -277,11 +286,13 @@ void LLHeroProbeManager::renderProbes()
                     mNativeFirstDeferredFrame = frame;
                     mNativeDeferralPending = true;
                 }
+                if (pacing) pending_age = frame - mNativeFirstDeferredFrame;
                 if (!mNativeAdmittedFrameValid || mNativeLastAdmittedFrame != frame)
                 {
                     try
                     {
                         auto admission = budget.tryAcquire(ALNativeFrameBudget::Work::hero_probe, 0, mNativeFirstDeferredFrame);
+                        if (pacing) reason = U64(admission.reason);
                         if (admission)
                         {
                             mNativeUpdateCredit = std::move(admission.credit);
@@ -295,6 +306,9 @@ void LLHeroProbeManager::renderProbes()
                     catch (const std::bad_alloc&) {} // Required work never relies on optional allocation.
                 }
             }
+            if (pacing) D::recordMetrics(tag, "aba_hero_select",
+                {required, held, admitted, reason, plan.frame, pending_age, mMetalRadianceGeneration + 1,
+                 mMetalRadianceEpoch});
             if (!admitted)
             {
                 ++mNativeUpdateStats.deferred_attempts;
@@ -356,7 +370,15 @@ void LLHeroProbeManager::renderProbes()
                     updateProbeFace(mProbes[0], i, dynamic, near_clip);
                 }
             }
+#if LL_DARWIN
+            const auto publication_begin = pacing ? D::machTimeNs() : 0;
+#endif
             generateRadiance(mProbes[0]);
+#if LL_DARWIN
+            if (pacing) D::recordMetrics(tag, "aba_hero_publish",
+                {mMetalRadianceGeneration, mMetalRadianceEpoch, publication_begin,
+                 D::machTimeNs(), mMetalRadianceCaptureComplete, mMetalRadianceReady});
+#endif
         }
 
         mRenderingMirror = false;
@@ -408,6 +430,17 @@ void LLHeroProbeManager::updateProbeFace(LLReflectionMap* probe, U32 face, bool 
     // hacky hot-swap of camera specific render targets
     gPipeline.mRT = &gPipeline.mHeroProbeRT;
 
+    namespace D = ALMetalDiagnosticTelemetry;
+    const bool pacing = D::pacingEnabled();
+    const D::FrameTag tag{gFrameCount, D::ViewKind::hero, S32(face)};
+    std::optional<ALMetalDiagnosticFrameScope> face_scope;
+    if (pacing) face_scope.emplace(tag);
+    const auto started = pacing ? D::machTimeNs() : 0;
+    const auto report = [&](bool attempted, bool published) {
+        if (pacing) D::recordMetrics(tag, "aba_hero_face",
+            {mMetalRadianceGeneration + 1, face, is_dynamic, attempted, published,
+             started, D::machTimeNs(), mMetalRadianceEpoch});
+    };
     const bool native_face_capture = mNearestHero.notNull() &&
         !mNearestHero->isDead() &&
         gPipeline.beginMetalHeroProbeFaceCapture(
@@ -415,6 +448,7 @@ void LLHeroProbeManager::updateProbeFace(LLReflectionMap* probe, U32 face, bool 
             static_cast<U32>(std::lround(mMaxProbeLOD)));
     if (!native_face_capture)
     {
+        report(false, false);
         // Native mirror authority fails closed while its renderer/resources
         // warm or are unavailable. Do not render a hidden GL face that cannot
         // become the published Metal hero probe.
@@ -433,12 +467,14 @@ void LLHeroProbeManager::updateProbeFace(LLReflectionMap* probe, U32 face, bool 
     {
         mMetalRadianceCaptureComplete = false;
         gPipeline.endMetalHeroProbeFaceCapture();
+        report(true, false);
         gPipeline.mRT = &gPipeline.mMainRT;
         return;
     }
     const U32 face_resolution = planned->mResolution;
     probe->update(face_resolution, face, is_dynamic, near_clip);
     const bool face_published = gPipeline.endMetalHeroProbeFaceCapture();
+    report(true, face_published);
     mMetalRadianceCaptureComplete = face_published &&
         mMetalRadianceCaptureComplete;
     if (!face_published)

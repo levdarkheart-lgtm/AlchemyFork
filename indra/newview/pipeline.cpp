@@ -28,6 +28,8 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
+#include <bit>
 
 #include "pipeline.h"
 #include "alpointerset.h"
@@ -101,6 +103,7 @@
 #include "../almetal/almetalworldvisibility.h"
 #include "alnativeframebudget.h"
 #include "alnativeframeplan.h"
+#include "alpacingspan.h"
 #include "alwarningdiagnostics.h"
 #include <dispatch/dispatch.h>
 #include "../almetal/almetalpipeline.h"
@@ -2843,6 +2846,7 @@ static U32 effectiveMetalWorldAnisotropy()
 
 void LLPipeline::finishMetalShadowEncoding(bool submit)
 {
+    ALProbeForensics::Scope forensic("cpu2_finish_shadows");
     for (auto* owner : {mMetalWorldSimpleCapture.get(), mMetalProbeWorldSimpleCapture.get()})
         if (owner) owner->finishShadowEncoding(submit);
 }
@@ -8712,6 +8716,7 @@ void LLPipeline::captureMetalWorldAtmospherics()
 
 void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
 {
+    ALProbeForensics::Scope stage("cpu2_post_requirements");
     if (!mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->world_post_deferred_active ||
         mMetalWorldSimpleCapture->world_post_deferred_phase)
@@ -8877,6 +8882,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
     if (capture.complete && capture.renderer && capture.target &&
         capture.composed_light_target)
     {
+        stage.next("cpu2_post_descriptor");
         ALMetalWorldOpaquePostDeferredScene scene;
         // Owned forward-view projection; virtual lookup uses exact alpha eye
         // positions independently of every batch's rounded MV and MVP.
@@ -9277,6 +9283,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             }
             color_scene.temporal_water_inputs = capture.temporal_water_inputs.get();
         }
+        stage.next("cpu2_post_render");
         auto target = capture.renderer->renderOpaquePostDeferred(
             color_scene, std::move(capture.composed_light_target), &error,
             mCollectWaterDraws ? &encoded_water_draws : nullptr);
@@ -10710,6 +10717,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         bool exact_spatial = true;
                         if (metalfx_ready)
                         {
+                            ALFramePacingABA::Span pacing_spatial("cpu_metalfx_encoding");
                             spatial_target = capture.renderer->renderSpatialUpscale(
                                 *capture.display_post_target, dimensions.mOutputWidth,
                                 dimensions.mOutputHeight, &display_error,
@@ -12448,6 +12456,7 @@ void LLPipeline::invalidateMetalReflectionProbeScene()
 
 void LLPipeline::captureMetalReflectionProbeScene()
 {
+    ALProbeForensics::Scope stage("cpu2_direct_simple_and_masks");
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active)
@@ -12516,6 +12525,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
             break;
         }
     }
+    stage.next("cpu2_direct_material");
     for (bool rigged : { false, true })
     {
         if (!capture.complete)
@@ -12541,6 +12551,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
         }
     }
 
+    stage.next("cpu2_direct_bump");
     // Legacy bump geometry uses the same CPU render maps as its former GL
     // producer, but resolves the normal image without binding a texture unit.
     // Preserve that pool's two-pass alpha classification in the direct Metal
@@ -12623,6 +12634,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
         endMetalWorldGBufferPass();
     }
 
+    stage.next("cpu2_direct_pbr");
     struct PBRPass
     {
         U32 type;
@@ -12646,6 +12658,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
         endMetalWorldGBufferPass();
     }
 
+    stage.next("cpu2_direct_trees");
     if (capture.complete && hasRenderType(LLDrawPool::POOL_TREE))
     {
         beginMetalWorldGBufferPass(false, true);
@@ -12696,6 +12709,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
         }
         endMetalWorldGBufferPass();
     }
+    stage.next("cpu2_direct_terrain");
     if (capture.complete && hasRenderType(LLDrawPool::POOL_TERRAIN))
     {
         for (LLDrawPool* pool : mPools)
@@ -12712,6 +12726,7 @@ void LLPipeline::captureMetalReflectionProbeScene()
             }
         }
     }
+    stage.next("cpu2_direct_avatars");
     for (U32 pool_type : { LLDrawPool::POOL_AVATAR,
                            LLDrawPool::POOL_CONTROL_AV })
     {
@@ -12786,6 +12801,7 @@ void LLPipeline::captureMetalReflectionProbeAvatarAlpha(U32 pool_type)
 
 void LLPipeline::captureMetalReflectionProbePostDeferred()
 {
+    ALProbeForensics::Scope stage("cpu2_post_exclusion");
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active ||
@@ -12862,6 +12878,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         endMetalWorldGBufferPass();
     }
 
+    stage.next("cpu2_post_fullbright_bump");
     // Pool order: fullbright, shiny/emboss, PBR glow, masked
     // fullbright, transparent avatars, legacy glow, pre-water alpha,
     // water, then post-water alpha.
@@ -12909,6 +12926,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         }
     }
 
+    stage.next("cpu2_post_glow");
     if (capture.complete && sRenderGlow &&
         hasRenderType(LLPipeline::RENDER_TYPE_GLTF_PBR))
     {
@@ -12941,6 +12959,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
             true, true, true, true);
     }
 
+    stage.next("cpu2_post_avatars_glow");
     for (U32 pool_type : { LLDrawPool::POOL_AVATAR,
                            LLDrawPool::POOL_CONTROL_AV })
     {
@@ -12977,6 +12996,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         }
     }
 
+    stage.next("cpu2_post_water_haze");
     const bool water_haze = capture.complete && !low_detail_probe &&
         !sImpostorRender && RenderDeferredAtmospheric &&
         (sUnderWaterRender || water_drawn) &&
@@ -12989,6 +13009,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         captureMetalWorldWaterHaze();
     }
 
+    stage.next("cpu2_alpha_pre_water");
     if (capture.complete &&
         hasRenderType(LLPipeline::RENDER_TYPE_ALPHA_PRE_WATER))
     {
@@ -13003,6 +13024,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         }
     }
 
+    stage.next("cpu2_atmosphere_water");
     const bool atmospherics = capture.complete && !low_detail_probe &&
         !sImpostorRender && RenderDeferredAtmospheric;
     if (atmospherics && sUnderWaterRender)
@@ -13021,6 +13043,7 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
         captureMetalWorldAtmospherics();
     }
 
+    stage.next("cpu2_alpha_post_water");
     if (capture.complete &&
         hasRenderType(LLPipeline::RENDER_TYPE_ALPHA_POST_WATER))
     {
@@ -17764,6 +17787,7 @@ void LLPipeline::endMetalWorldGBufferPass()
 
 void LLPipeline::endMetalWorldGBufferCapture()
 {
+    ALProbeForensics::Scope stage("cpu2_gbuffer_finalize_order");
     if (!mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active)
     {
@@ -17853,6 +17877,7 @@ void LLPipeline::endMetalWorldGBufferCapture()
         return;
     }
 
+    stage.next("cpu2_sky_capture");
     capture.modern_sky.reset();
     capture.modern_sky_valid = false;
     capture.modern_sky_drawn = false;
@@ -17881,6 +17906,7 @@ void LLPipeline::endMetalWorldGBufferCapture()
         }
     }
 
+    stage.next("cpu2_scene_descriptor");
     ALMetalWorldGBufferScene scene;
     scene.source_owner = capture.world_resources;
     scene.cpu_source_owner = capture.cpu_sources;
@@ -18050,6 +18076,11 @@ void LLPipeline::endMetalWorldGBufferCapture()
             capture.ssr_source_coordinates = coordinates;
         }
     }
+    stage.next("cpu2_adopt_packets");
+    if (stage.active())
+        stage.metrics("cnt2_scene", {capture.batches.size(), capture.source_references.size(),
+            capture.source_cohorts.size(), capture.draw_order.size(), capture.avatar_palettes.size(),
+            capture.width, capture.height});
     auto inputs = ALMetalWorldViewInputs::adopt(scene, std::move(capture.batches),
         std::move(capture.source_references), std::move(capture.draw_order),
         std::move(capture.source_cohorts),
@@ -18101,7 +18132,9 @@ void LLPipeline::endMetalWorldGBufferCapture()
     const U64 native_draws_before = count_native_draws
         ? ALMetalDevice::encodedDrawCallCount() : 0;
     std::unique_ptr<ALMetalRenderTarget> target;
+    stage.next("cpu2_render_owned_inputs");
     target = inputs ? capture.renderer->renderOwnedInputs(*inputs, &error, &visibility_results) : nullptr;
+    stage.next("cpu2_gbuffer_tail");
     if (target) ++capture.scalar_world_views;
     if (target && !impostor_bake)
     {
@@ -18237,6 +18270,7 @@ void LLPipeline::renderMetalWorldLocalLights(
     LLViewerCamera& camera, const LLMatrix4a& modelview,
     F32 light_scale, S32 local_light_count)
 {
+    ALProbeForensics::Scope stage("cpu2_points_filter");
     if (!isMetalWorldCapturePass() ||
         (!mMetalHeroWorldCaptureActive &&
          !mMetalReflectionWorldCaptureActive && mRT != &mMainRT) ||
@@ -18265,6 +18299,20 @@ void LLPipeline::renderMetalWorldLocalLights(
     const auto& lights = current_values.lights;
     const auto bounded_light_count = current_values.bounded_count;
 
+    if (stage.active())
+    {
+        std::uint64_t fingerprint = 0;
+        for (const auto& value : lights)
+        {
+            for (float v : value.position_radius)
+                fingerprint = ALMetalProbeProfile::mix(fingerprint, std::bit_cast<U32>(v));
+            for (float v : value.color_falloff)
+                fingerprint = ALMetalProbeProfile::mix(fingerprint, std::bit_cast<U32>(v));
+        }
+        stage.metrics("cnt2_points", {mNearbyLights.size(), light_capacity, lights.size(),
+            std::uint64_t(bounded_light_count), lights.capacity()*sizeof(lights[0]), lights.size()*sizeof(lights[0]), fingerprint});
+    }
+    stage.next("cpu2_points_scene");
     ALMetalWorldLocalLightingScene scene;
     scene.gbuffer = capture.target.get();
     scene.lights = lights.empty() ? nullptr : lights.data();
@@ -18321,6 +18369,7 @@ void LLPipeline::renderMetalWorldProjectorLights(
     LLViewerCamera& camera, const LLMatrix4a& modelview,
     F32 light_scale, S32 local_light_count)
 {
+    ALProbeForensics::Scope stage("cpu2_projectors_filter");
     if (!isMetalWorldCapturePass() ||
         (!mMetalHeroWorldCaptureActive &&
          !mMetalReflectionWorldCaptureActive && mRT != &mMainRT) ||
@@ -18566,6 +18615,22 @@ void LLPipeline::renderMetalWorldProjectorLights(
         return;
     }
 
+    if (stage.active())
+    {
+        std::uint64_t fingerprint = 0;
+        std::uint64_t shadowed = 0;
+        for (const auto& value : lights)
+        {
+            for (float v : value.position_radius)
+                fingerprint = ALMetalProbeProfile::mix(fingerprint, std::bit_cast<U32>(v));
+            for (float v : value.color_falloff)
+                fingerprint = ALMetalProbeProfile::mix(fingerprint, std::bit_cast<U32>(v));
+            shadowed += value.shadow_channel >= 0;
+        }
+        stage.metrics("cnt2_projectors", {mNearbyLights.size(), light_capacity, lights.size(),
+            std::uint64_t(shadowed), lights.capacity()*sizeof(lights[0]), lights.size()*sizeof(lights[0]), fingerprint});
+    }
+    stage.next("cpu2_projectors_scene");
     ALMetalWorldProjectorLightingScene scene;
     scene.gbuffer = capture.target.get();
     scene.lights = lights.empty() ? nullptr : lights.data();
@@ -18623,6 +18688,7 @@ void LLPipeline::renderMetalWorldProjectorLights(
 
 void LLPipeline::renderMetalWorldLightingComposition()
 {
+    ALProbeForensics::Scope forensic("cpu2_composition_inputs");
     if (!isMetalWorldCapturePass() ||
         (!mMetalHeroWorldCaptureActive &&
          !mMetalReflectionWorldCaptureActive && mRT != &mMainRT) ||
@@ -18720,6 +18786,7 @@ void LLPipeline::renderMetalWorldLightingComposition()
 bool LLPipeline::renderMetalWorldLightMap(
     LLViewerCamera& camera, bool has_sun_shadow, bool has_ssao)
 {
+    ALProbeForensics::Scope forensic("cpu2_lightmap_inputs");
     if (!isMetalWorldCapturePass() ||
         (!mMetalHeroWorldCaptureActive &&
          !mMetalReflectionWorldCaptureActive && mRT != &mMainRT) ||
@@ -18907,6 +18974,7 @@ void LLPipeline::renderMetalWorldBaseLighting(
     LLViewerCamera& camera, bool has_sun_shadow, bool has_ssao,
     F32 ssao_scale, F32 ssao_max)
 {
+    ALProbeForensics::Scope forensic("cpu2_base_inputs");
 #include "pipeline_zero_lighting_inputs_native.inl"
 
     ALMetalWorldReflectionProbes probes;
@@ -21874,6 +21942,7 @@ void LLPipeline::updateReverseZ(bool reverse_z)
 
 void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
 {
+    ALProbeForensics::Scope stage("cpu2_cull_prepare");
     // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
     // directly. Only the temporal main route can consume an expanded copy.
     std::optional<LLCamera> guarded_camera;
@@ -21918,6 +21987,8 @@ void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
 
     sCull->clear();
 
+    stage.next("cpu2_partition_traversal");
+    ALProbeForensics::Visits visits(ALProbeForensics::Visits::octree, stage);
     for (LLWorld::region_list_t::const_iterator iter = LLWorld::getInstance()->getRegionList().begin();
             iter != LLWorld::getInstance()->getRegionList().end(); ++iter)
     {
@@ -21930,6 +22001,7 @@ void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
             {
                 if (hasRenderType(part->mDrawableType))
                 {
+                    if (stage.active()) ++stage.count[0];
                     part->cull(camera);
                 }
             }
@@ -21939,9 +22011,11 @@ void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
         LLVOCachePartition* vo_part = region->getVOCachePartition();
         if(vo_part)
         {
+            if (stage.active()) ++stage.count[6];
             vo_part->cull(camera, sUseOcclusion > 0);
         }
     }
+    stage.metrics("cnt2_cull", stage.count);
 
 }
 
@@ -22572,6 +22646,7 @@ void LLPipeline::markRebuild(LLDrawable *drawablep, LLDrawable::EDrawableFlags f
 
 void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
 {
+    ALProbeForensics::Scope forensic("cpu2_state_sort");
     // Terrain's secondary visibility backstop must use the same conservative guard band as broad culling.
     // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
     // directly. Only the temporal main route can consume an expanded copy.
@@ -22598,6 +22673,8 @@ void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
 
     //LLVertexBuffer::unbind();
 
+    ALProbeForensics::Visits visits(ALProbeForensics::Visits::drawable, forensic);
+    ALProbeForensics::Scope stage("cpu2_drawable_groups");
     grabReferences(result);
     for (LLCullResult::sg_iterator iter = sCull->beginDrawableGroups(); iter != sCull->endDrawableGroups(); ++iter)
     {
@@ -22628,6 +22705,7 @@ void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
         }
     }
 
+    stage.next("cpu2_bridges");
     if (LLViewerCamera::sCurCameraID == LLViewerCamera::CAMERA_WORLD && !gCubeSnapshot)
     {
         LLSpatialGroup* last_group = NULL;
@@ -22664,6 +22742,7 @@ void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
         }
     }
 
+    stage.next("cpu2_visible_groups");
     for (LLCullResult::sg_iterator iter = sCull->beginVisibleGroups(); iter != sCull->endVisibleGroups(); ++iter)
     {
         LLSpatialGroup* group = *iter;
@@ -22689,6 +22768,7 @@ void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
         }
     }
 
+    stage.next("cpu2_visible_list");
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_DRAWABLE("stateSort");
         for (LLCullResult::drawable_iterator iter = sCull->beginVisibleList();
@@ -22702,7 +22782,25 @@ void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
         }
     }
 
+    stage.finish();
     postSort(camera);
+    if (forensic.active())
+    {
+        for (U32 type = 0; type < LLRenderPass::NUM_RENDER_TYPES; ++type)
+        {
+            const auto entries = result.getRenderMapSize(type);
+            forensic.count[4] += entries;
+            forensic.count[5] += entries != 0;
+        }
+        forensic.count[6] = result.getVisibleBridgeSize();
+        forensic.metrics("cnt2_sort", forensic.count);
+        forensic.metrics("cnt2_maps", {result.getRenderMapSize(LLRenderPass::PASS_SIMPLE),
+            result.getRenderMapSize(LLRenderPass::PASS_SIMPLE_RIGGED),
+            result.getRenderMapSize(LLRenderPass::PASS_GLTF_PBR_RIGGED),
+            result.getRenderMapSize(LLRenderPass::PASS_ALPHA_MASK),result.getRenderMapSize(LLRenderPass::PASS_GRASS),
+            result.getRenderMapSize(LLRenderPass::PASS_GLTF_PBR),
+            result.getRenderMapSize(LLRenderPass::PASS_GLTF_PBR_ALPHA_MASK)});
+    }
 }
 
 void LLPipeline::stateSort(LLSpatialGroup* group, LLCamera& camera)
@@ -22751,6 +22849,8 @@ static bool terrain_patch_in_frustum(const LLDrawable* drawablep, LLCamera& came
 void LLPipeline::stateSort(LLDrawable* drawablep, LLCamera& camera)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
+    auto* visits = ALProbeForensics::Visits::drawable;
+    if (visits) ++(*visits)[0];
     if (!drawablep
         || drawablep->isDead()
         || !hasRenderType(drawablep->getRenderType()))
@@ -22836,6 +22936,12 @@ void LLPipeline::stateSort(LLDrawable* drawablep, LLCamera& camera)
         return;
     }
 
+    if (visits)
+    {
+        ++(*visits)[1];
+        (*visits)[2] += drawablep->mFaces.size();
+        (*visits)[3] += drawablep->isAvatar();
+    }
     if (!drawablep->getVOVolume())
     {
         for (LLDrawable::face_list_t::iterator iter = drawablep->mFaces.begin();
@@ -23161,6 +23267,7 @@ catch (const std::bad_alloc&) { ++ALSceneProducerDrainNative::statistics.allocat
 
 void LLPipeline::postSort(LLCamera &camera)
 {
+    ALProbeForensics::Scope stage("cpu2_post_sort_prepare");
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
 
     assertInitialized();
@@ -23213,6 +23320,7 @@ void LLPipeline::postSort(LLCamera &camera)
     bool shadow_spans_available = shadow_group_view && shadowMembershipEnabled() && !shadow_budget.draining;
     std::size_t shadow_span_count = 0;
 
+    stage.next("cpu2_build_render_map");
     // build render map
     for (LLCullResult::sg_iterator i = sCull->beginVisibleGroups(); i != sCull->endVisibleGroups(); ++i)
     {
@@ -23412,6 +23520,7 @@ void LLPipeline::postSort(LLCamera &camera)
         }
     }
 
+    stage.next("cpu2_sort_finalize");
     mMeshDirtyGroup.clear();
 
     // An impostor bake sets sShadowRender too, but it draws blended alpha for real and
@@ -23420,6 +23529,7 @@ void LLPipeline::postSort(LLCamera &camera)
     // visor, a skirt over stockings) blending in octree order instead of back-to-front.
     if (!sShadowRender || sImpostorRender)
     {
+        stage.next("cpu2_alpha_sort");
         // order alpha groups by distance
         std::sort(sCull->beginAlphaGroups(), sCull->endAlphaGroups(), LLSpatialGroup::CompareDepthGreater());
 
@@ -23427,6 +23537,7 @@ void LLPipeline::postSort(LLCamera &camera)
         std::sort(sCull->beginRiggedAlphaGroups(), sCull->endRiggedAlphaGroups(), LLSpatialGroup::CompareRenderOrder());
     }
 
+    stage.next("cpu2_post_sort_tail");
     // only render if the flag is set. The flag is only set if we are in edit mode or the toggle is set in the menus
     if (LLFloaterReg::instanceVisible("beacons") && !sShadowRender && !gCubeSnapshot)
     {
@@ -23773,6 +23884,8 @@ U32 LLPipeline::sCurRenderPoolType = 0 ;
 
 void LLPipeline::renderGeomDeferred(LLCamera& camera, bool do_occlusion)
 {
+    ALProbeForensics::Scope forensic("cpu2_geometry");
+    ALProbeForensics::mark(4);
     LLAppViewer::instance()->pingMainloopTimeout("Pipeline:RenderGeomDeferred");
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DRAWPOOL;
     LL_PROFILE_GPU_ZONE("renderGeomDeferred");
@@ -23816,6 +23929,7 @@ void LLPipeline::renderGeomDeferred(LLCamera& camera, bool do_occlusion)
         // are in eye space; depth ordering, buckets and neighbor indices also
         // depend on this view. Updating only env_matrix in the native copy
         // would mix last main-view spatial data with this face's positions.
+        ALProbeForensics::Scope stage("cpu2_probe_uniforms");
         if (LLViewerShaderMgr::instance()->mShaderLevel[
                 LLViewerShaderMgr::SHADER_DEFERRED] > 1)
         {
@@ -23825,8 +23939,11 @@ void LLPipeline::renderGeomDeferred(LLCamera& camera, bool do_occlusion)
         // The native probe face owns its complete G-buffer scene directly.
         // Return before legacy light setup, pool prerender, shader/UBO binds,
         // GL state checks and matrix/color-mask mutation.
+        stage.next("cpu2_gbuffer_begin");
         beginMetalWorldGBufferCapture();
+        stage.next("cpu2_probe_scene");
         captureMetalReflectionProbeScene();
+        stage.next("cpu2_gbuffer_end");
         endMetalWorldGBufferCapture();
         return;
     }
@@ -25087,6 +25204,7 @@ void LLPipeline::updateDeferredLightTraversalState(
 
 void LLPipeline::calcNearbyLights(LLCamera& camera)
 {
+    ALProbeForensics::Scope forensic("cpu2_nearby");
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DRAWPOOL;
     assertInitialized();
 
@@ -27290,6 +27408,8 @@ LLVector4 pow4fsrgb(LLVector4 v, F32 f)
 
 void LLPipeline::renderDeferredLighting()
 {
+    ALProbeForensics::Scope forensic("cpu2_lighting");
+    ALProbeForensics::mark(5);
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
     LL_PROFILE_GPU_ZONE("renderDeferredLighting");
 
@@ -27318,10 +27438,12 @@ void LLPipeline::renderDeferredLighting()
         // A native probe face does not need a GL light map, accumulation
         // target or fullscreen pass. Publish the CPU lighting inputs directly
         // and run the established Metal owners in their dependency order.
+        ALProbeForensics::Scope stage("cpu2_pack_deferred");
         LLViewerCamera* camera = LLViewerCamera::getInstance();
         const LLMatrix4a& modelview = camera->getModelview();
         updateNativeDirectionalLightDirections(modelview);
         packDeferredConstants();
+        stage.next("cpu2_nearby_selection");
         calcNearbyLights(*camera);
 
         static LLCachedControl<F32> ssao_scale(
@@ -27337,19 +27459,25 @@ void LLPipeline::renderDeferredLighting()
         // Keep SSAO in the main view; reflecting it here both darkens probe
         // lighting incorrectly and repeats screen-space work for every face.
         const bool has_ssao = false;
+        stage.next("cpu2_lightmap");
         if (RenderDeferredAtmospheric)
         {
             renderMetalWorldLightMap(*camera, has_sun_shadow, has_ssao);
         }
+        stage.next("cpu2_base_dispatch");
 #include "pipeline_base_lighting_dispatch_native.inl"
+        stage.next("cpu2_point_dispatch");
         renderMetalWorldLocalLights(
             *camera, modelview, light_scale,
             std::max<S32>(local_light_count, 0));
+        stage.next("cpu2_projector_dispatch");
         renderMetalWorldProjectorLights(
             *camera, modelview, light_scale,
             std::max<S32>(local_light_count, 0));
+        stage.next("cpu2_composition");
         renderMetalWorldLightingComposition();
 
+        stage.next("cpu2_post_mask");
         pushRenderTypeMask();
         andRenderTypeMask(
             LLPipeline::RENDER_TYPE_ALPHA,
@@ -27382,8 +27510,11 @@ void LLPipeline::renderDeferredLighting()
             LLPipeline::RENDER_TYPE_WATER,
             LLPipeline::RENDER_TYPE_WATEREXCLUSION,
             END_RENDER_TYPES);
+        stage.next("cpu2_post_begin");
         beginMetalWorldPostDeferredCapture();
+        stage.next("cpu2_post_collect");
         renderGeomPostDeferred(*camera);
+        stage.next("cpu2_post_encode");
         endMetalWorldPostDeferredCapture();
         popRenderTypeMask();
         return;

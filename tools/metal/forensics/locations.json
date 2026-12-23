@@ -1,0 +1,884 @@
+{
+  "cpu2_adopt_packets": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 18079
+  },
+  "cpu2_alpha_post_water": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 13046
+  },
+  "cpu2_alpha_pre_water": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 13012
+  },
+  "cpu2_alpha_sort": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::postSort",
+    "line": 23532
+  },
+  "cpu2_atmosphere_water": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 13027
+  },
+  "cpu2_b_additive": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27708
+  },
+  "cpu2_b_base_draw": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27635
+  },
+  "cpu2_b_candidates": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27418
+  },
+  "cpu2_b_command": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27351
+  },
+  "cpu2_b_compute": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27507
+  },
+  "cpu2_b_descriptor": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27298
+  },
+  "cpu2_b_encoder": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27548
+  },
+  "cpu2_b_end": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27719
+  },
+  "cpu2_b_finish": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27746
+  },
+  "cpu2_b_pass": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27361
+  },
+  "cpu2_b_pipeline": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27379
+  },
+  "cpu2_b_sky": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27681
+  },
+  "cpu2_b_target": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27241
+  },
+  "cpu2_b_tile_map": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27601
+  },
+  "cpu2_b_validate": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27128
+  },
+  "cpu2_base_dispatch": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27467
+  },
+  "cpu2_base_inputs": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldBaseLighting",
+    "line": 18977
+  },
+  "cpu2_base_lighting": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderBaseLightingInternal",
+    "line": 27127
+  },
+  "cpu2_bridges": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::stateSort",
+    "line": 22708
+  },
+  "cpu2_build_render_map": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::postSort",
+    "line": 23323
+  },
+  "cpu2_camera": {
+    "category": "probe",
+    "file": "indra/newview/llviewerdisplay.cpp",
+    "function": "display_cube_face",
+    "line": 2477
+  },
+  "cpu2_camera_update": {
+    "category": "probe",
+    "file": "indra/newview/llviewerdisplay.cpp",
+    "function": "display_cube_face",
+    "line": 2521
+  },
+  "cpu2_composition": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27477
+  },
+  "cpu2_composition_inputs": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldLightingComposition",
+    "line": 18691
+  },
+  "cpu2_cube_display": {
+    "category": "probe",
+    "file": "indra/newview/llviewerwindow.cpp",
+    "function": "LLViewerWindow::cubeSnapshot",
+    "line": 6543
+  },
+  "cpu2_cube_snapshot": {
+    "category": "probe",
+    "file": "indra/newview/llviewerwindow.cpp",
+    "function": "LLViewerWindow::cubeSnapshot",
+    "line": 6405
+  },
+  "cpu2_cull_prepare": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::updateCull",
+    "line": 21945
+  },
+  "cpu2_direct_avatars": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12729
+  },
+  "cpu2_direct_bump": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12554
+  },
+  "cpu2_direct_material": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12528
+  },
+  "cpu2_direct_pbr": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12637
+  },
+  "cpu2_direct_simple_and_masks": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12459
+  },
+  "cpu2_direct_terrain": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12712
+  },
+  "cpu2_direct_trees": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbeScene",
+    "line": 12661
+  },
+  "cpu2_drawable_groups": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::stateSort",
+    "line": 22677
+  },
+  "cpu2_environment": {
+    "category": "probe",
+    "file": "indra/newview/llviewerdisplay.cpp",
+    "function": "display_cube_face",
+    "line": 2524
+  },
+  "cpu2_f_auxiliary": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21619
+  },
+  "cpu2_f_candidates": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21532
+  },
+  "cpu2_f_command": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21494
+  },
+  "cpu2_f_coverage": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 23805
+  },
+  "cpu2_f_debug": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 23815
+  },
+  "cpu2_f_debug_buffers": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 20897
+  },
+  "cpu2_f_debug_validate": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 17986
+  },
+  "cpu2_f_draws": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21995
+  },
+  "cpu2_f_encoder": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21730
+  },
+  "cpu2_f_environment": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 20414
+  },
+  "cpu2_f_finish": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 25242
+  },
+  "cpu2_f_palette": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 20852
+  },
+  "cpu2_f_pass": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21715
+  },
+  "cpu2_f_targets": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 21276
+  },
+  "cpu2_f_validate": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 19977
+  },
+  "cpu2_face": {
+    "category": "probe",
+    "file": "indra/newview/llreflectionmapmanager.cpp",
+    "function": "LLReflectionMapManager::updateProbeFace",
+    "line": 2428
+  },
+  "cpu2_finish_shadows": {
+    "category": "shadow",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::finishMetalShadowEncoding",
+    "line": 2849
+  },
+  "cpu2_forward": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderOpaquePostDeferred",
+    "line": 17975
+  },
+  "cpu2_g_command": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11818
+  },
+  "cpu2_g_draws": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 12022
+  },
+  "cpu2_g_encoder": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11864
+  },
+  "cpu2_g_end": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 12587
+  },
+  "cpu2_g_finish": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 12671
+  },
+  "cpu2_g_palette": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11632
+  },
+  "cpu2_g_pass": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11758
+  },
+  "cpu2_g_route": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11839
+  },
+  "cpu2_g_target": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11672
+  },
+  "cpu2_g_terrain": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11597
+  },
+  "cpu2_g_validate": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11573
+  },
+  "cpu2_gbuffer": {
+    "category": "geometry",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderInternal",
+    "line": 11558
+  },
+  "cpu2_gbuffer_begin": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderGeomDeferred",
+    "line": 23942
+  },
+  "cpu2_gbuffer_end": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderGeomDeferred",
+    "line": 23946
+  },
+  "cpu2_gbuffer_finalize_order": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 17790
+  },
+  "cpu2_gbuffer_tail": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 18137
+  },
+  "cpu2_geometry": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderGeomDeferred",
+    "line": 23887
+  },
+  "cpu2_light_map": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderLightMap",
+    "line": 25446
+  },
+  "cpu2_lighting": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27411
+  },
+  "cpu2_lightmap": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27462
+  },
+  "cpu2_lightmap_inputs": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldLightMap",
+    "line": 18789
+  },
+  "cpu2_local_accum": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::accumulateLocalLights",
+    "line": 12990
+  },
+  "cpu2_local_draws": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeLocalLighting",
+    "line": 12942
+  },
+  "cpu2_local_lights": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeLocalLighting",
+    "line": 12819
+  },
+  "cpu2_local_publish": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeLocalLighting",
+    "line": 12847
+  },
+  "cpu2_local_setup": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeLocalLighting",
+    "line": 12854
+  },
+  "cpu2_local_validate": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::validateLocalLighting",
+    "line": 12737
+  },
+  "cpu2_manager": {
+    "category": "probe",
+    "file": "indra/newview/llreflectionmapmanager.cpp",
+    "function": "LLReflectionMapManager::update",
+    "line": 1357
+  },
+  "cpu2_map_blur": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderLightMap",
+    "line": 25542
+  },
+  "cpu2_map_command": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderLightMap",
+    "line": 25471
+  },
+  "cpu2_map_draw": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderLightMap",
+    "line": 25478
+  },
+  "cpu2_map_target": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderLightMap",
+    "line": 25460
+  },
+  "cpu2_nearby": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::calcNearbyLights",
+    "line": 25207
+  },
+  "cpu2_nearby_selection": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27446
+  },
+  "cpu2_pack_deferred": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27441
+  },
+  "cpu2_partition_traversal": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::updateCull",
+    "line": 21990
+  },
+  "cpu2_point_dispatch": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27469
+  },
+  "cpu2_points_filter": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldLocalLights",
+    "line": 18273
+  },
+  "cpu2_points_scene": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldLocalLights",
+    "line": 18315
+  },
+  "cpu2_post_avatars_glow": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 12962
+  },
+  "cpu2_post_begin": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27513
+  },
+  "cpu2_post_collect": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27515
+  },
+  "cpu2_post_descriptor": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::encodeMetalWorldOpaquePostDeferredCapture",
+    "line": 8885
+  },
+  "cpu2_post_encode": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27517
+  },
+  "cpu2_post_exclusion": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 12804
+  },
+  "cpu2_post_fullbright_bump": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 12881
+  },
+  "cpu2_post_glow": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 12929
+  },
+  "cpu2_post_mask": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27480
+  },
+  "cpu2_post_render": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::encodeMetalWorldOpaquePostDeferredCapture",
+    "line": 9286
+  },
+  "cpu2_post_requirements": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::encodeMetalWorldOpaquePostDeferredCapture",
+    "line": 8719
+  },
+  "cpu2_post_sort_prepare": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::postSort",
+    "line": 23270
+  },
+  "cpu2_post_sort_tail": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::postSort",
+    "line": 23540
+  },
+  "cpu2_post_water_haze": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::captureMetalReflectionProbePostDeferred",
+    "line": 12999
+  },
+  "cpu2_probe_lighting": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderProbeLighting",
+    "line": 26940
+  },
+  "cpu2_probe_scene": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderGeomDeferred",
+    "line": 23944
+  },
+  "cpu2_probe_uniforms": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderGeomDeferred",
+    "line": 23932
+  },
+  "cpu2_projector_accum": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::accumulateProjectorLights",
+    "line": 13403
+  },
+  "cpu2_projector_dispatch": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderDeferredLighting",
+    "line": 27473
+  },
+  "cpu2_projector_draws": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeProjectorLighting",
+    "line": 13300
+  },
+  "cpu2_projector_setup": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeProjectorLighting",
+    "line": 13219
+  },
+  "cpu2_projector_validate": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::prepareProjectorLighting",
+    "line": 13121
+  },
+  "cpu2_projectors": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeProjectorLighting",
+    "line": 13217
+  },
+  "cpu2_projectors_filter": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldProjectorLights",
+    "line": 18372
+  },
+  "cpu2_projectors_scene": {
+    "category": "lighting",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::renderMetalWorldProjectorLights",
+    "line": 18633
+  },
+  "cpu2_reflection_update": {
+    "category": "probe",
+    "file": "indra/newview/llreflectionmap.cpp",
+    "function": "LLReflectionMap::update",
+    "line": 51
+  },
+  "cpu2_render_owned_inputs": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 18135
+  },
+  "cpu2_scene_descriptor": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 17909
+  },
+  "cpu2_shadow_native": {
+    "category": "shadow",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderSpotShadow",
+    "line": 9212
+  },
+  "cpu2_shadow_owner": {
+    "category": "shadow",
+    "file": "indra/newview/llviewerdisplay.cpp",
+    "function": "display_cube_face",
+    "line": 2562
+  },
+  "cpu2_sky_aurora": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightAurora",
+    "line": 26601
+  },
+  "cpu2_sky_behind": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderWindLightSkyBehind",
+    "line": 25955
+  },
+  "cpu2_sky_capture": {
+    "category": "geometry",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::endMetalWorldGBufferCapture",
+    "line": 17880
+  },
+  "cpu2_sky_clear_stars": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::clearModernSkyStars",
+    "line": 28547
+  },
+  "cpu2_sky_clouds": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightClouds",
+    "line": 26742
+  },
+  "cpu2_sky_hdri": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeHDRISky",
+    "line": 25605
+  },
+  "cpu2_sky_heavenly": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightHeavenlyBodies",
+    "line": 26295
+  },
+  "cpu2_sky_meteors": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightMeteors",
+    "line": 26455
+  },
+  "cpu2_sky_modern": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeModernSky",
+    "line": 28682
+  },
+  "cpu2_sky_modern_encode": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::encodeModernSky",
+    "line": 28653
+  },
+  "cpu2_sky_modern_stars": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::renderModernSkyStars",
+    "line": 28574
+  },
+  "cpu2_sky_stars": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightStars",
+    "line": 26119
+  },
+  "cpu2_sky_windlight": {
+    "category": "lighting",
+    "file": "indra/almetal/almetalworld.cpp",
+    "function": "ALMetalWorldGBufferRenderer::compositeWindLightSky",
+    "line": 25777
+  },
+  "cpu2_sort_finalize": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::postSort",
+    "line": 23523
+  },
+  "cpu2_state_sort": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::stateSort",
+    "line": 22649
+  },
+  "cpu2_transaction": {
+    "category": "probe",
+    "file": "indra/newview/llreflectionmapmanager.cpp",
+    "function": "LLReflectionMapManager::doProbeUpdate",
+    "line": 2358
+  },
+  "cpu2_ui_encode": {
+    "category": "ui",
+    "file": "indra/newview/llviewerdisplay.cpp",
+    "function": "render_ui",
+    "line": 2966
+  },
+  "cpu2_visible_groups": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::stateSort",
+    "line": 22745
+  },
+  "cpu2_visible_list": {
+    "category": "visibility",
+    "file": "indra/newview/pipeline.cpp",
+    "function": "LLPipeline::stateSort",
+    "line": 22771
+  }
+}

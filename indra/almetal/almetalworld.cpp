@@ -14,6 +14,8 @@
 #include "almetalwaterclip.h"
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
+#include "almetalprobeprofile.h"
+#include "almetalresourceplan.h"
 #include "almetalworldinputs.h"
 #include "almetalworldvisibility.h"
 #include "almetalworldsourcepolicy.h"
@@ -53,6 +55,108 @@
 namespace
 {
     using CommandSettlementObserver = std::function<void(bool)>;
+
+    using ProbeScope = ALMetalProbeProfile::Scope;
+
+    // FrameData is the render owner's frame-local arena. Observe publication
+    // deltas across a pass without retaining any resource or altering lookup.
+    class ProbeArenaSample final
+    {
+    public:
+        ProbeArenaSample(const ProbeScope& scope, const ALMetalWorldFrameData* data) noexcept
+            : mScope(scope), mData(scope.active() ? data : nullptr)
+        {
+            if (mData) mBefore.emplace(mData->stats());
+        }
+        ~ProbeArenaSample()
+        {
+            if (!mData) return;
+            const auto now = mData->stats();
+            const auto& prev = *mBefore;
+            mScope.metrics("cnt2_arena", {now.published_bytes - prev.published_bytes,
+                now.reused_bytes - prev.reused_bytes, now.pages_created - prev.pages_created,
+                now.pages_reused - prev.pages_reused, now.record_publications - prev.record_publications,
+                now.record_reuses - prev.record_reuses, now.retired_pages});
+            mScope.metrics("cnt2_cache", {now.body_record_publications - prev.body_record_publications,
+                now.body_record_reuses - prev.body_record_reuses,
+                now.terrain_publications - prev.terrain_publications, now.terrain_reuses - prev.terrain_reuses,
+                now.candidate_preparations - prev.candidate_preparations, now.candidate_reuses - prev.candidate_reuses,
+                now.published_mask_bytes - prev.published_mask_bytes});
+        }
+    private:
+        const ProbeScope& mScope;
+        const ALMetalWorldFrameData* mData;
+        std::optional<ALMetalWorldFrameDataStats> mBefore;
+    };
+
+    std::uint64_t probeMixView(std::uint64_t hash, const ALMetalResourcePlanning::View& view) noexcept
+    {
+        using ALMetalProbeProfile::mix;
+        return mix(mix(hash, view.identity()), view.generation());
+    }
+
+    // Only selected scalar inputs and anonymous backing generations, in draw
+    // order. Skip special families whose geometry/texture slots are unused.
+    // These are partial fingerprints, never a proof of resource equivalence.
+    struct ProbeBatchSample
+    {
+        ProbeScope::Counters rows{}, families{}, signatures{};
+        void add(const ALMetalWorldSimpleBatch& b, bool rigged, const float* mvp) noexcept
+        {
+            using ALMetalProbeProfile::mix;
+            ++rows[0];
+            rows[1] += b.vertex_count;
+            rows[2] += b.index_count;
+            rows[3] += b.texture_count;
+            rows[4] += b.material_slot_count;
+            rows[5] += b.pbr_slot_count;
+            rows[6] += rigged;
+            families[0] += b.pre_water_alpha || b.post_water_alpha || b.avatar_alpha;
+            families[1] += b.terrain;
+            families[2] += b.impostor || b.impostor_emboss || b.impostor_shiny || b.impostor_fullbright;
+            families[3] += b.water_surface || b.water_exclusion;
+            families[4] += b.water_haze || b.atmospheric_haze;
+            families[5] += bool(b.native_material_source);
+            families[6] += bool(b.native_resource_source);
+            signatures[1] = mix(mix(mix(signatures[1], b.temporal_material_revision),
+                b.material_slot_count), b.pbr_slot_count);
+            signatures[4] += b.temporal_material_revision != 0;
+            if (mvp)
+                for (unsigned i : {0u, 5u, 12u, 13u, 14u})
+                    signatures[3] = mix(signatures[3], std::bit_cast<std::uint32_t>(mvp[i]));
+            if (b.impostor || b.terrain || b.water_haze || b.atmospheric_haze ||
+                b.water_surface || b.water_exclusion) return;
+            if (b.vertices && b.indices)
+            {
+                auto hash = probeMixView(signatures[0], b.vertices->resourceView());
+                hash = probeMixView(hash, b.indices->resourceView());
+                hash = mix(mix(hash, b.temporal_generation), b.position_offset);
+                signatures[0] = mix(mix(hash, b.index_offset), b.index_count);
+                ++signatures[5];
+            }
+            if (b.texture_count && b.diffuse_textures[0])
+            {
+                signatures[2] = probeMixView(signatures[2], b.diffuse_textures[0]->resourceView());
+                ++signatures[6];
+            }
+        }
+        void report(const ProbeScope& scope) const noexcept
+        {
+            scope.metrics("cnt2_batch", rows);
+            scope.metrics("cnt2_family", families);
+            scope.metrics("cnt2_signature", signatures);
+        }
+    };
+
+    template<class Light>
+    std::uint64_t probeLightInputs(std::uint64_t hash, const Light& light) noexcept
+    {
+        using ALMetalProbeProfile::mix;
+        for (auto v : light.position_radius) hash = mix(hash, std::bit_cast<std::uint32_t>(v));
+        for (auto v : light.color_falloff) hash = mix(hash, std::bit_cast<std::uint32_t>(v));
+        for (auto v : light.screen_rect) hash = mix(hash, v);
+        return hash;
+    }
 
     // Forward color and Temporal visibility replay consume the same faces.
     // Generic alpha's double_sided field does not override its color contract.
@@ -3049,6 +3153,11 @@ struct ALMetalWorldGBufferRenderer::Impl
             setError(error, "Metal main frame completion lost its reservation");
             return false;
         }
+        namespace D = ALMetalDiagnosticTelemetry;
+        if (D::pacingEnabled())
+            D::recordMetrics(D::currentFrameTag(), "pacing_main_retire",
+                {pending.command->diagnosticCommandID(), pending.main_ticket, static_cast<std::uint64_t>(status),
+                 main_admission.pendingFrameCount(), main_admission.pendingSubmissionCount()});
         if (status == ALMetalCommandStatus::completed) ++main_stats.completed;
         else ++main_stats.failed;
         return true;
@@ -3104,6 +3213,8 @@ struct ALMetalWorldGBufferRenderer::Impl
             ++main_stats.older_group_waits;
             auto& frame_budget = ALNativeFrameBudget::instance();
             const auto observation_frame = frame_budget.snapshot().frame;
+            namespace D = ALMetalDiagnosticTelemetry;
+            const auto wait_begin = D::pacingEnabled() ? D::machTimeNs() : 0;
             const auto cpu_start = currentThreadCpuNanoseconds();
             const auto start = std::chrono::steady_clock::now();
             bool waited = false;
@@ -3132,6 +3243,10 @@ struct ALMetalWorldGBufferRenderer::Impl
                 // the budget adds only proven nonCPU blocking, never GPU time.
                 frame_budget.recordRequiredMainGpuWait(
                     observation_frame, wall_nanoseconds, cpu_nanoseconds);
+                if (wait_begin)
+                    D::recordMetrics(D::currentFrameTag(), "pacing_main_wait",
+                        {group, decision.blocking_frame, observation_frame, wait_begin, wall_nanoseconds,
+                         cpu_nanoseconds.value_or(0), cpu_nanoseconds.has_value(), tickets.size()});
             }
             std::string retirement_error;
             const bool retired = pruneMainBatches(&retirement_error);
@@ -4602,14 +4717,26 @@ bool ALMetalWorldGBufferRenderer::beginMainFrameBatch(
     ALMetalFrameAdmission::Ticket ticket = 0;
     try
     {
+        namespace D = ALMetalDiagnosticTelemetry;
+        const auto start = D::pacingEnabled() ? D::machTimeNs() : 0;
         ticket = mImpl->reserveMainFrame(group, error);
-        if (!ticket) return false;
+        const auto end = start ? D::machTimeNs() : 0;
+        if (!ticket)
+        {
+            if (start)
+                D::recordMetrics(D::currentFrameTag(), "pacing_main_batch", {0, group, 0, start, end});
+            return false;
+        }
         auto command = mImpl->device->makeCommandBuffer(label, error);
         if (!command)
         {
             mImpl->main_admission.cancel(ticket);
             return false;
         }
+        if (start)
+            D::recordMetrics(D::currentFrameTag(), "pacing_main_batch",
+                {command->diagnosticCommandID(), group, ticket, start, end,
+                 mImpl->main_admission.pendingFrameCount(), mImpl->main_admission.pendingSubmissionCount()});
         mImpl->command_batch = std::move(command);
     }
     catch (const std::bad_alloc&)
@@ -4773,7 +4900,10 @@ bool ALMetalWorldGBufferRenderer::beginShadowFrameBatch(
         setError(error, "Metal shadow frame requires an available renderer and no active batch");
         return false;
     }
+    namespace D = ALMetalDiagnosticTelemetry;
+    const auto start = D::pacingEnabled() ? D::machTimeNs() : 0;
     const auto ticket = mImpl->reserveShadowFrame(frame, error);
+    const auto end = start ? D::machTimeNs() : 0;
     if (!ticket) return false;
     std::unique_ptr<ALMetalCommandBuffer> command;
     try { command = mImpl->device->makeCommandBuffer(label, error); }
@@ -4787,6 +4917,11 @@ bool ALMetalWorldGBufferRenderer::beginShadowFrameBatch(
         mImpl->shadow_submissions->admission.cancel(ticket);
         return false;
     }
+    if (start)
+        D::recordMetrics(D::currentFrameTag(), "pacing_shadow_batch",
+            {command->diagnosticCommandID(), frame, ticket, start, end,
+             mImpl->shadow_submissions->admission.pendingFrameCount(),
+             mImpl->shadow_submissions->admission.pendingSubmissionCount()});
     mImpl->shadow_reservation = ticket;
     mImpl->command_batch = std::move(command);
     mImpl->command_batch_valid = true;
@@ -9074,6 +9209,9 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     std::string* error,
     std::shared_ptr<ALMetalVisibilityResultBatch>* visibility_results)
 {
+    ProbeScope profile("cpu2_shadow_native");
+    if (profile.active()) profile.metrics("cnt2_shadow", {scene.width, scene.height, destination_slice,
+        scene.batch_count, scene.source_batch_count, scene.early_merged_source_count, scene.visibility_query_count});
     if (visibility_results)
     {
         visibility_results->reset();
@@ -9656,6 +9794,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     std::unique_ptr<ALMetalShadowIndirectCommands::Batch> bulk_batch;
     std::unique_ptr<ALMetalShadowIndirectCommands::Batch> opaque_static_batch;
     std::uint64_t coalesced_draws = 0;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     const auto prepare_static = [&](std::vector<ShadowRun>& runs,std::size_t draw_count,
                                     bool indirect,
                                     ALMetalShadowPrepareFailure* preparation_failure = nullptr,
@@ -10332,6 +10471,8 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     {
         return false;
     }
+    if (profile.active()) profile.metrics("cnt2_shadow_done", {scene.batch_count - coalesced_draws - covered_coalesced_draws,
+        coalesced_draws, covered_input_draws, covered_coalesced_draws, opaque_considered, opaque_encoded, bulk_draw_count});
     mImpl->shadow_coalesced_draws += coalesced_draws;
     mImpl->shadow_source_records += scene.source_batch_count
         ? scene.source_batch_count : scene.batch_count;
@@ -11414,6 +11555,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     std::string* error,
     std::shared_ptr<ALMetalVisibilityResultBatch>* visibility_results)
 {
+    ProbeScope profile("cpu2_gbuffer");
     Impl::GBufferFailureScope transaction(mImpl.get(), error);
     if (visibility_results)
     {
@@ -11427,7 +11569,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
 
 
 
+    ProbeArenaSample arena_sample(profile, mImpl->frame_data.get());
+    ProbeScope stage("cpu2_g_validate");
     const std::size_t draw_count = scene.drawCount();
+    if (profile.active()) profile.metrics("cnt2_gscene", {scene.width, scene.height, draw_count,
+        scene.cohort_count, scene.visibility_query_count, validated_shape, bool(mImpl->frame_data)});
     {
         if (!validated_shape && !alMetalValidateWorldView(scene, error)) return nullptr;
         ALMetalWorldDrawCursor cursor(scene);
@@ -11436,16 +11582,19 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             if (const auto* cohort=cursor.cohort())
             {
                 const auto remaining=cohort->logical_begin+cohort->cohort->size()-index;
+                if (profile.active()) profile.count[0] += remaining;
                 cursor.advance(remaining);index+=remaining;
                 continue; // Static sources were validated by the private seal.
             }
             const auto draw=cursor.draw();
+            if (profile.active() && validated_shape && draw.animatedReference()) ++profile.count[1];
             if (!(validated_shape && draw.animatedReference()) &&
                 !alMetalValidateWorldBatch(scene,draw,error)) return nullptr;
             cursor.advance();++index;
         }
     }
 
+    stage.next("cpu2_g_terrain");
     std::unique_ptr<ALMetalBuffer> terrain_factor_buffer;
     std::vector<std::uint16_t> terrain_factors;
     ALMetalWorldDrawCursor terrain_cursor(scene);
@@ -11480,6 +11629,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
+    stage.next("cpu2_g_palette");
     std::vector<std::unique_ptr<ALMetalBuffer>> palette_storage;
     std::unordered_map<std::size_t,const ALMetalBuffer*> palette_buffers;
     // Arena-backed palettes are published inline at the consuming draw. Only
@@ -11519,6 +11669,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
+    stage.next("cpu2_g_target");
+    if (profile.active()) profile.metrics("cnt2_gprep", {profile.count[0], profile.count[1],
+        terrain_factors.size() * sizeof(std::uint16_t), terrain_factors.capacity() * sizeof(std::uint16_t),
+        palette_storage.size(), palette_buffers.size(), palette_buffers.bucket_count()});
     ALMetalRenderTargetDescriptor target_descriptor;
     target_descriptor.width = scene.width;
     target_descriptor.height = scene.height;
@@ -11601,6 +11755,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         return nullptr;
     }
 
+    stage.next("cpu2_g_pass");
     std::shared_ptr<ALMetalVisibilityResultBatch> query_results;
     if (scene.visibility_query_count != 0)
     {
@@ -11660,6 +11815,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     {
         return nullptr;
     }
+    stage.next("cpu2_g_command");
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world G-buffer bootstrap", owned_command, error);
@@ -11667,6 +11823,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     {
         return nullptr;
     }
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     if (scene.source_owner &&
         !command->retainUntilCompletion(scene.source_owner, error))
     {
@@ -11679,6 +11836,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     {
         return nullptr;
     }
+    stage.next("cpu2_g_route");
     ALMetalWorldSourceRoutingStats source_routing_stats;
     ALMetalWorldAnimatedStats animated_stats;
     const bool source_routing = scene.source_routing && !scene.wireframe &&
@@ -11703,6 +11861,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         // Allocation pressure retains complete scalar rendering.
         routed_cpu_cohorts.clear();
     }
+    stage.next("cpu2_g_encoder");
     auto encoder = ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world simple G-buffer encoder", error);
     if (!encoder)
@@ -11859,6 +12018,8 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     std::shared_ptr<const void> previous_terrain_texture_owner;
     std::uint64_t terrain_source_draws=0,terrain_source_fallback_draws=0;
     std::uint64_t cohort_draws=0;
+    ProbeBatchSample batch_sample;
+    stage.next("cpu2_g_draws");
     for (std::size_t index = 0; encoded && index < draw_count; ++index,draw_cursor.advance())
     {
         encoded = encode_visibility_at(index);
@@ -11933,6 +12094,8 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         if(!animated_reference)
         {scalar_common_animated=nullptr;private_pose_record=nullptr;}
         const ALMetalWorldSimpleBatch& batch = draw.source();
+        if (profile.active())
+            batch_sample.add(batch, draw.skinPalette() != nullptr, draw.modelviewProjection());
         if (batch.impostor)
         {
             if (batch.impostor_texture_owner &&
@@ -12174,6 +12337,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         const bool stable_tables = current_cohort || animated_reference ||
             (batch.native_material_source && batch.native_material_source->matches(batch));
 
+        if (profile.active() && !current_cohort && !animated_reference && batch.native_material_source)
+        {
+            ++profile.count[4];
+            profile.count[5] += stable_tables;
+        }
         if (!current_cohort && !animated_reference && stable_tables)
         {
             if (!material_owners)
@@ -12190,6 +12358,8 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             const auto slot = ((bits >> 4) ^ (bits >> 12)) & (retained_material_sources.size() - 1);
             if (retained_material_sources[slot] != source)
             {
+                if (profile.active() && material_owners->size() == material_owners->capacity())
+                    ++profile.count[6];
                 material_owners->push_back(batch.native_material_source);
                 // A throwing push must not certify an unretained source.
                 retained_material_sources[slot] = source;
@@ -12399,6 +12569,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
         encoded = encoded && encoder->drawIndexed(ALMetalPrimitiveType::triangle,
             batch.index_count, batch.index_type, *batch.indices, batch.index_offset, 1, error);
+        if (profile.active() && encoded)
+        {
+            ++profile.count[2];
+            profile.count[3] += batch.index_count / 3;
+        }
         if (encoded && current_cohort) ++cohort_draws;
         if (encoded && animated_reference) ++animated_stats.direct_draws;
         if (encoded && (material || pbr))
@@ -12409,6 +12584,26 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
+    stage.next("cpu2_g_end");
+    if (profile.active())
+    {
+        batch_sample.report(profile);
+        profile.metrics("cnt2_gconstants", {constant_stats.bindings, constant_stats.reused_bindings,
+            constant_stats.material_source_draws, constant_stats.material_source_fallback_draws,
+            scalar_common_builds, scalar_recipe_reads, scalar_common_reuses});
+        profile.metrics("cnt2_animated", {animated_stats.direct_draws, animated_stats.direct_recipe_reads,
+            animated_stats.direct_common_builds, animated_stats.direct_common_reuses,
+            animated_stats.direct_pose_cache_hits, animated_stats.direct_pose_publications, cohort_draws});
+        profile.metrics("cnt2_gdraw", {profile.count[2], profile.count[3], terrain_source_draws,
+            terrain_source_fallback_draws, sizeof(WorldSimpleConstants),
+            material_owners ? material_owners->size() : 0, encoded});
+        profile.metrics("cnt2_gcull", {cpu_visibility_stats.groups, cpu_visibility_stats.coarse_tests,
+            cpu_visibility_stats.fine_tests, cpu_visibility_stats.culled_draws, cpu_visibility_stats.unknown_draws,
+            source_routing_stats.cpu, source_routing_stats.scalar});
+    }
+    if (profile.active()) profile.metrics("cnt2_gmaterial", {profile.count[4], profile.count[5],
+        material_owners ? material_owners->size() : 0, profile.count[6],
+        material_owners ? material_owners->capacity() * sizeof(material_owners->front()) : 0});
     encoded = encoded && encode_visibility_at(draw_count) &&
         visibility_index == scene.visibility_query_count;
 
@@ -12473,10 +12668,12 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             return nullptr;
         }
     }
+    stage.next("cpu2_g_finish");
     if (!mImpl->finishCommandBuffer(owned_command, true, error))
     {
         return nullptr;
     }
+    stage.finish();
     if (visibility_results)
     {
         *visibility_results = std::move(query_results);
@@ -12537,6 +12734,7 @@ bool ALMetalWorldGBufferRenderer::validateLocalLighting(
     const ALMetalWorldLocalLightingScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_local_validate");
     constexpr std::size_t max_light_count = 65535;
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (scene.light_count != 0 && !scene.lights) ||
@@ -12618,6 +12816,8 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
     ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
     const ALMetalWorldLocalLightingScene& scene, LightingAttachments attachments, std::string* error)
 {
+    ProbeScope profile("cpu2_local_lights");
+    if (profile.active()) profile.command(command.diagnosticCommandID());
     const bool with_depth = attachments != LightingAttachments::color_only;
     const auto& input = scene.gbuffer->descriptor();
     const auto* albedo = scene.gbuffer->colorTexture(0);
@@ -12644,12 +12844,14 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
     std::uint64_t depth_draws = 0;
     const bool telemetry = ALMetalDiagnosticTelemetry::enabled();
     bool encoded = true;
+    ProbeScope stage("cpu2_local_publish");
     if (scene.light_count != 0)
     {
         ALMetalWorldDataSlice lights;
         if (!mImpl->publishLightingData(command, scene.lights,
                 scene.light_count * sizeof(ALMetalWorldLocalLight), lights, error))
             return false;
+        stage.next("cpu2_local_setup");
         WorldLocalLightingConstants constants;
         std::memcpy(constants.inverse_projection,
                     scene.inverse_projection,
@@ -12729,8 +12931,15 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
                         1, &constants, sizeof(constants), error) &&
                     encoder.draw(
                         ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+                if (profile.active() && encoded)
+                {
+                    ++profile.count[0];
+                    for (std::size_t i = first; i < first + count; ++i)
+                        profile.count[1] = probeLightInputs(profile.count[1], scene.lights[i]);
+                }
             };
 
+        stage.next("cpu2_local_draws");
         for (std::size_t index = 0;
              index < scene.bounded_light_count; ++index)
         {
@@ -12763,6 +12972,10 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
             encoder.setDepthStencilState(mImpl->overlay_composite_depth.get(), error);
         encoded = encoded && restored;
     }
+    stage.finish();
+    if (profile.active()) profile.metrics("cnt2_local", {scene.light_count, scene.bounded_light_count,
+        profile.count[0], depth_draws, scene.light_count * sizeof(ALMetalWorldLocalLight),
+        profile.count[0] * sizeof(WorldLocalLightingConstants), profile.count[1]});
     if (telemetry && depth_experiment)
         ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
             "point_lamp_depth", {scene.light_count, depth_draws, certificate.valid,
@@ -12774,8 +12987,10 @@ bool ALMetalWorldGBufferRenderer::accumulateLocalLights(
     ALMetalRenderTarget& target, const ALMetalWorldLocalLightingScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_local_accum");
     if (!validateLocalLighting(target, scene, error)) return false;
     if (scene.light_count == 0) return true;
+    ProbeArenaSample arena_sample(profile, mImpl->frame_data.get());
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world local-point-light accumulation",
@@ -12783,6 +12998,7 @@ bool ALMetalWorldGBufferRenderer::accumulateLocalLights(
     if (!command)
     {
         return false;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     }
 
     constexpr std::uint32_t brdf_lut_size = 512;
@@ -12902,6 +13118,7 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
     const ALMetalWorldProjectorLightingScene& scene,
     bool& needs_shadows, std::string* error)
 {
+    ProbeScope profile("cpu2_projector_validate");
     constexpr std::size_t max_light_count = 65535;
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (scene.light_count != 0 && !scene.lights) ||
@@ -12997,7 +13214,9 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
     ALMetalRenderEncoder& encoder, const ALMetalWorldProjectorLightingScene& scene,
     bool needs_shadows, LightingAttachments attachments, std::string* error)
 {
+    ProbeScope profile("cpu2_projectors");
     if (scene.light_count == 0) return true;
+    ProbeScope stage("cpu2_projector_setup");
     const bool with_depth = attachments != LightingAttachments::color_only;
     const auto& input = scene.gbuffer->descriptor();
     const bool depth_experiment = with_depth && scene.lamp_depth_reject && scene.reverse_z;
@@ -13078,6 +13297,7 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         encoder.setFragmentSampler(
             2, mImpl->diffuse_sampler.get(), error);
 
+    stage.next("cpu2_projector_draws");
     for (std::size_t index = 0; encoded && index < scene.light_count; ++index)
     {
         const ALMetalWorldProjectorLight& light = scene.lights[index];
@@ -13141,6 +13361,15 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
                 5, light.cookie_texture, error) &&
             encoder.draw(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+        if (profile.active() && encoded)
+        {
+            ++profile.count[0];
+            profile.count[1] += !default_screen_rect;
+            profile.count[2] += light.shadow_channel >= 0;
+            profile.count[3] = probeLightInputs(profile.count[3], light);
+            if (light.cookie_texture)
+                profile.count[4] = probeMixView(profile.count[4], light.cookie_texture->resourceView());
+        }
     }
 
     if (changed_depth)
@@ -13148,6 +13377,13 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         const bool restored = encoder.setViewport(viewport, error) &&
             encoder.setDepthStencilState(mImpl->overlay_composite_depth.get(), error);
         encoded = encoded && restored;
+    }
+    stage.finish();
+    if (profile.active())
+    {
+        profile.metrics("cnt2_projector", {scene.light_count, profile.count[0], profile.count[1], profile.count[2],
+            depth_draws, unshadowed_draws, profile.count[0] * sizeof(WorldProjectorLightingConstants)});
+        profile.metrics("cnt2_projector_sig", {profile.count[3], profile.count[4], sizeof(projector_shadows)});
     }
     if (telemetry && depth_experiment)
         ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
@@ -13164,6 +13400,7 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
     ALMetalRenderTarget& target, const ALMetalWorldProjectorLightingScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_projector_accum");
     bool needs_shadows = false;
     if (!prepareProjectorLighting(target, scene, needs_shadows, error)) return false;
     if (scene.light_count == 0) return true;
@@ -13176,6 +13413,7 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
         return false;
     }
 
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut =
         scene.light_count != 0 && !mImpl->brdf_lut_ready &&
@@ -17734,6 +17972,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     std::string* error,
     std::uint32_t* encoded_water_draws)
 {
+    ProbeScope profile("cpu2_forward");
     if (encoded_water_draws) *encoded_water_draws = 0;
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         !scene.composed_lighting ||
@@ -17743,6 +17982,8 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         setError(error, "Metal world opaque post-deferred scene is incomplete");
         return nullptr;
     }
+    ProbeArenaSample arena_sample(profile, mImpl->frame_data.get());
+    ProbeScope stage("cpu2_f_debug_validate");
     if (scene.reconstruction_opaque)
     {
         const auto& d = scene.reconstruction_opaque->descriptor();
@@ -19733,6 +19974,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             : batch.skin_palette_float_count == 0 &&
                   batch.skin_joint_count == 0;
     };
+    stage.next("cpu2_f_validate");
     for (std::size_t index = 0; index < scene.batch_count; ++index)
     {
         const ALMetalWorldSimpleBatch& batch = scene.batches[index];
@@ -20169,6 +20411,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
         has_shiny = has_shiny || batch.impostor_shiny;
     }
+    stage.next("cpu2_f_environment");
     if (has_water_exclusion)
     {
         const ALMetalWorldWaterExclusionSurface* surface =
@@ -20606,6 +20849,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         return nullptr;
     }
 
+    stage.next("cpu2_f_palette");
     std::vector<std::unique_ptr<ALMetalBuffer>> palette_storage;
     std::vector<const ALMetalBuffer*> palette_buffers(
         scene.batch_count, nullptr);
@@ -20619,6 +20863,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
         for (std::size_t previous = 0; previous < batch_index; ++previous)
         {
+            if (profile.active()) ++profile.count[0];
             const ALMetalWorldSimpleBatch& candidate = scene.batches[previous];
             if (candidate.skin_palette == batch.skin_palette &&
                 candidate.skin_palette_float_count ==
@@ -20644,10 +20889,14 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         {
             return nullptr;
         }
+        if (profile.active()) profile.count[1] += descriptor.length;
         palette_buffers[batch_index] = palette.get();
         palette_storage.push_back(std::move(palette));
     }
 
+    stage.next("cpu2_f_debug_buffers");
+    if (profile.active()) profile.metrics("cnt2_fprep", {scene.width, scene.height, scene.batch_count,
+        profile.count[0], profile.count[1], palette_storage.size(), palette_buffers.capacity() * sizeof(palette_buffers.front())});
     std::vector<std::unique_ptr<ALMetalBuffer>> highlight_palette_storage;
     std::vector<const ALMetalBuffer*> highlight_palette_buffers(
         scene.highlight_batch_count, nullptr);
@@ -21024,6 +21273,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     }
 
     // One immutable snapshot supplies BOTH current lighting publication and
+    stage.next("cpu2_f_targets");
     // derived bounds. Reused masks never rebind an older lighting pack.
     const ALMetalWorldReflectionProbeConstants forward_probe_constants=scene.reflection_probes
         ? scene.reflection_probes->constants : ALMetalWorldReflectionProbeConstants{};
@@ -21241,9 +21491,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             return nullptr;
         }
     }
+    stage.next("cpu2_f_command");
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world opaque post-deferred", owned_command, error);
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     const auto fail_command = [&]()
         -> std::unique_ptr<ALMetalRenderTarget>
     {
@@ -21277,6 +21529,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
     }
 
+    stage.next("cpu2_f_candidates");
     ALMetalProbeCandidateBinding forward_candidates;
     struct alignas(16) ForwardCandidateConstants
     {
@@ -21363,6 +21616,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     ALMetalWorldProbeCandidateActivity candidate_activity;
     int last_probe_validation = -1, last_water_validation = -1;
 
+    stage.next("cpu2_f_auxiliary");
     if (scene.far_plane_overlay_column_count != 0)
     {
         ALMetalRenderPassConfig overlay_config;
@@ -21458,6 +21712,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
     }
 
+    stage.next("cpu2_f_pass");
     const auto lighting_raster_tile_size =
         scene.lighting_raster_tile_size == ALMetalRasterTileSize::tile16 &&
         mImpl->device->info().highest_apple_family < 4
@@ -21472,6 +21727,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     pass_config.stencil_store = ALMetalStoreAction::store;
     pass_config.clear_stencil = 0;
     auto pass = output->makeRenderPass(pass_config, error);
+    stage.next("cpu2_f_encoder");
     auto encoder = pass ? ALMetalRenderEncoder::begin(
         *command, *pass,
         "Alchemy world opaque post-deferred encoder", error) : nullptr;
@@ -21736,6 +21992,8 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             encoder->setFragmentSampler(0, mImpl->diffuse_sampler.get(), error) &&
             bind_forward_resources(*encoder);
     };
+    stage.next("cpu2_f_draws");
+    ProbeBatchSample batch_sample;
     bool animated_sampling_adjusted = false;
     for (std::size_t index = 0;
          encoded && index < scene.batch_count; ++index)
@@ -21752,6 +22010,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
         animated_sampling_adjusted = adjust_sampling;
         const bool rigged = batch.skin_palette != nullptr;
+        if (profile.active())
+        {
+            batch_sample.add(batch, rigged, batch.modelview_projection);
+            profile.count[2] += adjust_sampling;
+        }
         if (batch.water_haze)
         {
             const ALMetalWorldWaterHaze& haze = *scene.water_haze;
@@ -23127,6 +23390,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 ALMetalPrimitiveType::triangle, batch.index_count,
                 batch.index_type, *batch.indices,
                 batch.index_offset, 1, error);
+            if (profile.active() && encoded) ++profile.count[3];
             if (encoded && !batch.avatar_alpha &&
                 !batch.post_water_depth_only && alpha_family==Impl::PreWaterAlphaFamily::simple)
             {
@@ -23264,6 +23528,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                     ALMetalPrimitiveType::triangle, batch.index_count,
                     batch.index_type, *batch.indices,
                     batch.index_offset, 1, error);
+            if (profile.active() && encoded) ++profile.count[4];
             continue;
         }
         if (batch.legacy_glow || batch.pbr_glow)
@@ -23390,6 +23655,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 ALMetalPrimitiveType::triangle, batch.index_count,
                 batch.index_type, *batch.indices,
                 batch.index_offset, 1, error);
+            if (profile.active() && encoded) ++profile.count[5];
             continue;
         }
         const ALMetalRenderPipeline* pipeline = nullptr;
@@ -23529,15 +23795,24 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         encoded = encoded && encoder->drawIndexed(
             ALMetalPrimitiveType::triangle, batch.index_count,
             batch.index_type, *batch.indices, batch.index_offset, 1, error);
+        if (profile.active() && encoded) ++profile.count[6];
         if (encoded && batch.impostor_shiny)
         {
             last_probe_validation = pipeline->shaderValidationMode();
         }
     }
 
+    stage.next("cpu2_f_coverage");
+    if (profile.active())
+    {
+        batch_sample.report(profile);
+        profile.metrics("cnt2_fdraw", {profile.count[2], profile.count[3], profile.count[4], profile.count[5],
+            profile.count[6], candidate_decision.probe_count, encoded});
+    }
     encoded = encoded && capture_reconstruction_opaque();
     encoded = encoded && seed_cutout_coverage();
 
+    stage.next("cpu2_f_debug");
     const ALMetalDepthStencilState* highlight_depth = scene.reverse_z
         ? mImpl->reverse_readonly_depth.get()
         : mImpl->forward_readonly_depth.get();
@@ -24964,12 +25239,14 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error);
     }
 
+    stage.next("cpu2_f_finish");
     const bool ended = encoder->end(error);
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
     {
         return nullptr;
     }
+    stage.finish();
     if (generate_pre_water_brdf_lut)
     {
         if (mImpl->command_batch)
@@ -25166,6 +25443,7 @@ ALMetalWorldGBufferRenderer::renderLightMap(
     const ALMetalWorldLightMapScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_light_map");
     if (!mImpl || !mImpl->device || !validateWorldLightMap(scene, error)) return nullptr;
     const auto& constants = scene.constants;
     const bool directional_shadows = constants.config[1] != 0;
@@ -25179,6 +25457,7 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         ? mImpl->branchless_light_map_blur_pipeline.get()
         : mImpl->light_map_blur_pipeline.get();
 
+    ProbeScope stage("cpu2_map_target");
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
     output_descriptor.height = input.height;
@@ -25189,11 +25468,16 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         *mImpl->device, output_descriptor, error);
     if (!raw) return nullptr;
 
+    stage.next("cpu2_map_command");
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world light-map production", owned_command, error);
     if (!command) return nullptr;
 
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
+    stage.next("cpu2_map_draw");
+    if (profile.active()) profile.metrics("cnt2_map", {input.width, input.height, directional_shadows,
+        ssao, sizeof(constants)});
     ALMetalRenderPassConfig pass_config;
     pass_config.colors[0].load = ALMetalLoadAction::clear;
     pass_config.colors[0].store = ALMetalStoreAction::store;
@@ -25255,6 +25539,7 @@ ALMetalWorldGBufferRenderer::renderLightMap(
             ? std::move(raw) : nullptr;
     }
 
+    stage.next("cpu2_map_blur");
     auto scratch = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
     auto output = mImpl->makeRenderTarget(
@@ -25317,6 +25602,7 @@ bool ALMetalWorldGBufferRenderer::compositeHDRISky(
     const ALMetalWorldHDRISkyScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_hdri");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 || !sampleableTexture(
             scene.environment_texture) ||
@@ -25412,6 +25698,7 @@ bool ALMetalWorldGBufferRenderer::compositeHDRISky(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world HDRI sky", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world HDRI sky encoder", error) : nullptr;
     if (!encoder)
@@ -25487,6 +25774,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightSky(
     const ALMetalWorldWindLightSkyScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_windlight");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 ||
         !sampleableTexture(scene.rainbow_texture) ||
@@ -25586,6 +25874,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightSky(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight sky", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world WindLight sky encoder", error)
                            : nullptr;
@@ -25663,6 +25952,7 @@ ALMetalWorldGBufferRenderer::renderWindLightSkyBehind(
     const ALMetalWorldWindLightSkyScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_behind");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 ||
         !sampleableTexture(scene.rainbow_texture) ||
@@ -25752,6 +26042,7 @@ ALMetalWorldGBufferRenderer::renderWindLightSkyBehind(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native WindLight sky-behind", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy WindLight sky-behind encoder", error)
                            : nullptr;
@@ -25825,6 +26116,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightStars(
     const ALMetalWorldStarScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_stars");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 || scene.width == 0 || scene.height == 0 ||
         !std::isfinite(scene.star_alpha) || scene.star_alpha < 0.001f ||
@@ -25915,6 +26207,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightStars(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight stars", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world WindLight star encoder", error)
                            : nullptr;
@@ -25999,6 +26292,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightHeavenlyBodies(
     const ALMetalWorldHeavenlyBodyScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_heavenly");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 || scene.width == 0 || scene.height == 0)
     {
@@ -26079,6 +26373,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightHeavenlyBodies(
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight heavenly bodies", owned_command,
         error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass,
         "Alchemy world WindLight heavenly-body encoder", error) : nullptr;
@@ -26157,6 +26452,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightMeteors(
     const ALMetalWorldMeteorScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_meteors");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 || scene.width == 0 || scene.height == 0 ||
         !std::isfinite(scene.width_pixels) || scene.width_pixels <= 0.f)
@@ -26229,6 +26525,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightMeteors(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight meteors", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world WindLight meteor encoder", error)
                            : nullptr;
@@ -26301,6 +26598,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightAurora(
     const ALMetalWorldAuroraScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_aurora");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 || scene.width == 0 || scene.height == 0 ||
         !finiteValues(scene.camera_local, 4) ||
@@ -26370,6 +26668,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightAurora(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight aurora", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world WindLight aurora encoder", error)
                            : nullptr;
@@ -26440,6 +26739,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightClouds(
     const ALMetalWorldCloudScene& scene,
     std::string* error)
 {
+    ProbeScope profile("cpu2_sky_clouds");
     if (!mImpl || !mImpl->device || !scene.batches ||
         scene.batch_count == 0 ||
         !sampleableTexture(scene.noise_texture) ||
@@ -26548,6 +26848,7 @@ bool ALMetalWorldGBufferRenderer::compositeWindLightClouds(
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = pass ? mImpl->acquireCommandBuffer(
         "Alchemy native world WindLight clouds", owned_command, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy world WindLight cloud encoder", error)
                            : nullptr;
@@ -26636,6 +26937,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderProbeLig
     const ALMetalWorldLightMapScene& light_map, const ALMetalWorldBaseLightingScene& base,
     std::string* error, ALMetalProbeLightingPath* path)
 {
+    ProbeScope profile("cpu2_probe_lighting");
     if (path) *path = ALMetalProbeLightingPath::none;
     if (base.light_map)
     {
@@ -26822,6 +27124,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     const ALMetalWorldModernSkyScene* modern_sky,
     bool* native_prefix)
 {
+    ProbeScope profile("cpu2_base_lighting");
+    ProbeScope stage("cpu2_b_validate");
     if (tile_light_map && !validateWorldLightMap(*tile_light_map, error)) return nullptr;
     const bool probe_environment =
         validPBRReflectionProbes(scene.reflection_probes);
@@ -26934,6 +27238,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
                 tile_light_map != nullptr});
     }
 
+    stage.next("cpu2_b_target");
+    ProbeArenaSample arena_sample(profile, mImpl->frame_data.get());
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
     output_descriptor.height = input.height;
@@ -26989,6 +27295,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
                                               tile_light_map ? error : &optional_error);
         if (tile_light_map && !tile_texture) return nullptr;
     }
+    stage.next("cpu2_b_descriptor");
     ALMetalRenderTargetDescriptor pass_target_descriptor;
     pass_target_descriptor.width = input.width;
     pass_target_descriptor.height = input.height;
@@ -27041,6 +27348,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         scene.reflection_probes
             ? scene.reflection_probes->constants
             : inactive_probe_constants;
+    stage.next("cpu2_b_command");
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world base lighting", owned_command, error);
@@ -27049,6 +27357,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         return nullptr;
     }
 
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
+    stage.next("cpu2_b_pass");
     std::string optional_error;
     auto pass = tile_texture && !tile_light_map ? make_pass(&optional_error) : nullptr;
     if (tile_texture && !tile_light_map && (!pass || !command->retainUntilCompletion(tile_texture)))
@@ -27066,6 +27376,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
+    stage.next("cpu2_b_pipeline");
     const bool use_ssr_tile = tile_texture && !tile_light_map;
     constexpr std::uint32_t bounds_block_size = 8u;
     std::shared_ptr<ALMetalTexture> depth_bounds;
@@ -27104,6 +27415,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     {
         candidate_pipeline = mImpl->automatic_traversal_candidate_base_pipelines[pipeline_index].get();
     }
+    stage.next("cpu2_b_candidates");
     ALMetalProbeCandidateBinding candidate_binding;
     const bool direct_requested=scene.probe_direct_walk && use_ssr_tile &&
         !tile_light_map && scene.diagnostic_view.view_kind==1 && mImpl->frame_data;
@@ -27192,6 +27504,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     if (direct_requested && !direct_classified)
         ++mImpl->frame_data->mImpl->statistics.direct_probe_unavailable;
 
+    stage.next("cpu2_b_compute");
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut = !mImpl->brdf_lut_ready &&
         !mImpl->command_batch_generates_brdf_lut;
@@ -27232,6 +27545,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         }
     }
 
+    stage.next("cpu2_b_encoder");
     if (pass && native_prefix) *native_prefix = true;
     auto encoder = pass ? ALMetalRenderEncoder::begin(
         *command, *pass, local ? "Alchemy main base-sky-point-projector encoder" : "Alchemy world depth-classified base-light encoder",
@@ -27284,6 +27598,15 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         ? mImpl->reverse_readonly_depth.get()
         : mImpl->forward_readonly_depth.get();
     bool encoded = true;
+    stage.next("cpu2_b_tile_map");
+    if (profile.active())
+    {
+        profile.metrics("cnt2_base", {input.width, input.height, bool(tile_light_map), use_ssr_tile,
+            bool(candidate_binding.masks), generate_brdf_lut, bool(depth_bounds)});
+        profile.metrics("cnt2_base_inputs", {sizeof(scene.constants), sizeof(probe_constants),
+            sizeof(hero_constants), sizeof(ssr_constants), bool(scene.reflection_probes),
+            bool(scene.hero_probe), bool(scene.screen_space_reflections)});
+    }
     if (tile_light_map)
     {
         const bool shadows = tile_light_map->constants.config[1] != 0;
@@ -27309,6 +27632,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             encoder->setFragmentSampler(1, mImpl->point_repeat_sampler.get(), error) &&
             encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
     }
+    stage.next("cpu2_b_base_draw");
     encoded = encoded &&
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
@@ -27354,6 +27678,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentSampler(
             2, mImpl->linear_clamp_sampler.get(), error) &&
         encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+    stage.next("cpu2_b_sky");
     if (encoded && use_ssr_tile)
     {
         // Both draws have identical coverage and retain their existing resource
@@ -27380,6 +27705,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     if (encoded && modern_sky)
         encoded = encodeModernSky(*encoder, *modern_sky, error,
             use_ssr_tile ? mImpl->ssr_tile_modern_sky.get() : nullptr);
+    stage.next("cpu2_b_additive");
     if (encoded && local)
     {
         // Base/sky depth classification must not leak into fullscreen
@@ -27390,6 +27716,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             encodeLocalLighting(*encoder, *command, *local, attachments, error) &&
             encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, attachments, error);
     }
+    stage.next("cpu2_b_end");
     const bool ended = encoder->end(error);
     const bool copied_depth =
         !scene.carry_depth || borrow_depth ||
@@ -27416,6 +27743,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             mImpl->probe_workload.reset();
         }
     }
+    stage.next("cpu2_b_finish");
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended && copied_depth, error))
     {
@@ -28216,6 +28544,7 @@ namespace
 
 bool ALMetalWorldGBufferRenderer::clearModernSkyStars(ALMetalRenderTarget& gbuffer, bool emissive, std::string* error)
 {
+    ProbeScope profile("cpu2_sky_clear_stars");
     if (!mImpl || !mImpl->device || gbuffer.descriptor().color_attachment_count != 4)
     {
         setError(error, "Metal star clear requires a G-buffer"); return false;
@@ -28234,6 +28563,7 @@ bool ALMetalWorldGBufferRenderer::clearModernSkyStars(ALMetalRenderTarget& gbuff
     auto pass = target ? target->makeRenderPass(config, error) : nullptr;
     std::unique_ptr<ALMetalCommandBuffer> owned;
     auto command = pass ? mImpl->acquireCommandBuffer("Alchemy star attachment clear", owned, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(*command, *pass, "Alchemy star attachment clear", error) : nullptr;
     return encoder && mImpl->finishCommandBuffer(owned, encoder->end(error), error);
 }
@@ -28241,6 +28571,7 @@ bool ALMetalWorldGBufferRenderer::clearModernSkyStars(ALMetalRenderTarget& gbuff
 bool ALMetalWorldGBufferRenderer::renderModernSkyStars(ALMetalRenderTarget& gbuffer,
     const ALMetalWorldModernSkyStars& scene, std::string* error)
 {
+    ProbeScope profile("cpu2_sky_modern_stars");
     if (!mImpl || !mImpl->device || !scene.vertices || !scene.draws || scene.draw_count == 0 ||
         scene.width == 0 || scene.height == 0 || !finiteValues(scene.modelview_projection, 16) ||
         !finiteValues(scene.moon_direction, 4) || !finiteValues(scene.moon_quad_center, 4) ||
@@ -28282,6 +28613,7 @@ bool ALMetalWorldGBufferRenderer::renderModernSkyStars(ALMetalRenderTarget& gbuf
     auto pass = target ? target->makeRenderPass(config, error) : nullptr;
     std::unique_ptr<ALMetalCommandBuffer> owned;
     auto command = pass ? mImpl->acquireCommandBuffer("Alchemy packed sky stars", owned, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(*command, *pass, "Alchemy packed sky stars", error) : nullptr;
     if (!encoder) return false;
     WorldStarConstants c{};
@@ -28318,6 +28650,7 @@ bool ALMetalWorldGBufferRenderer::encodeModernSky(
     ALMetalRenderEncoder& encoder, const ALMetalWorldModernSkyScene& scene,
     std::string* error, const ALMetalRenderPipeline* tile_pipeline)
 {
+    ProbeScope profile("cpu2_sky_modern_encode");
     const auto* pipeline = tile_pipeline ? tile_pipeline : mImpl->modern_sky_pipeline.get();
     bool ok = encoder.setPipeline(*pipeline, error) &&
         encoder.setDepthStencilState(mImpl->modern_sky_depth.get(), error) &&
@@ -28346,6 +28679,7 @@ bool ALMetalWorldGBufferRenderer::encodeModernSky(
 bool ALMetalWorldGBufferRenderer::compositeModernSky(ALMetalRenderTarget& lit, const ALMetalTexture& depth,
     const ALMetalWorldModernSkyScene& scene, std::string* error)
 {
+    ProbeScope profile("cpu2_sky_modern");
     if (!mImpl || !mImpl->device || !modernSkyValid(scene, true, error)) return false;
     const auto& input = lit.descriptor();
     if (input.width != scene.width || input.height != scene.height || input.sample_count != 1 ||
@@ -28367,6 +28701,7 @@ bool ALMetalWorldGBufferRenderer::compositeModernSky(ALMetalRenderTarget& lit, c
     auto pass = target ? target->makeRenderPass(config, error) : nullptr;
     std::unique_ptr<ALMetalCommandBuffer> owned;
     auto command = pass ? mImpl->acquireCommandBuffer("Alchemy ray sky composite", owned, error) : nullptr;
+    if (profile.active() && command) profile.command(command->diagnosticCommandID());
     auto encoder = command ? ALMetalRenderEncoder::begin(*command, *pass, "Alchemy ray sky composite", error) : nullptr;
     if (!encoder) return false;
     const bool ok = encodeModernSky(*encoder, scene, error);

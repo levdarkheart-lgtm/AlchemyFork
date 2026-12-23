@@ -182,3 +182,138 @@ TEST_CASE("Outer frame lifecycle continuity carries only the closed predecessor 
     input.main_pressure_continuity = true;
     { MainScope resumed(input); CHECK_FALSE(budget.snapshot().previous_main_gpu_wait_valid); }
 }
+
+#include "../alframepacingaba.h"
+
+TEST_CASE("MetalFramePacingABA respects wall time, drain and both normal windows",
+          "[pacing-aba]")
+{
+    using namespace ALFramePacingABA;
+    Controller c;
+    CHECK_FALSE(c.freezing());
+    c.enter(warmup, 0);
+    const auto at = [&](Ns seconds, bool stable=true, bool settled=true)
+        { c.advance(seconds*second,stable,true,settled,false); };
+    at(59); at(60,false);
+    CHECK(c.phase == warmup);
+    at(66);
+    CHECK(c.phase == a1);
+    at(155);
+    CHECK_FALSE(c.freezing());
+    at(156);
+    CHECK(c.phase == drain);
+    CHECK(c.freezing());
+    at(157,true,false);
+    CHECK(c.phase == drain);
+    at(160); at(169);
+    CHECK(c.phase == settleB);
+    at(170);
+    CHECK(c.phase == b);
+    CHECK(c.freezing());
+    at(260);
+    CHECK_FALSE(c.freezing());
+    CHECK(c.phase == resume);
+    at(270,false);
+    CHECK(c.phase == resume);
+    at(272); at(361);
+    CHECK(c.phase == a2);
+    auto repeat = c;
+    at(362); at(366);
+    CHECK(c.phase == done);
+    c = repeat;
+    c.replicate = true;
+    at(362); at(363); at(373);
+    CHECK(c.phase == b2);
+    at(463); at(473);
+    CHECK(c.phase == a3);
+    at(563); at(567);
+    CHECK(c.phase == done);
+}
+
+TEST_CASE("MetalFramePacingABA releases suppression on invalidation and never forces completion",
+          "[pacing-aba]")
+{
+    using namespace ALFramePacingABA;
+    Controller c;
+    c.enter(warmup,0);
+    c.advance(240*second,false,true,true,false);
+    CHECK(c.degraded);
+    CHECK(c.phase == a1);
+    c.enter(drain,0);
+    c.advance(30*second,true,true,false,false);
+    CHECK(c.phase == aborted);
+    for (Phase phase : {settleB,b,settleB2,b2})
+    {
+        for (int reason=0;reason<3;++reason)
+        {
+            c.enter(phase,0);
+            c.advance(second,true,reason!=0,reason!=1,reason==2);
+            CHECK(c.phase == aborted);
+            CHECK_FALSE(c.freezing());
+        }
+    }
+}
+
+TEST_CASE("MetalFramePacingABA samples a pending repeat at the A2 boundary without a timer race",
+          "[pacing-aba]")
+{
+    using namespace ALFramePacingABA;
+    for (bool requested : {false, true})
+    {
+        Controller c;
+        c.enter(a2, 10*second);
+        const Ns boundary = c.start + Controller::measuredDuration;
+        CHECK_FALSE(c.checkReplication(boundary - 1));
+        CHECK(c.checkReplication(boundary));
+        const Ns now = boundary + 25000000;
+        REQUIRE(c.checkReplication(now));
+        c.replicate = requested;
+        c.advance(now, true, true, true, false);
+        CHECK(c.phase == (requested ? drain2 : tail));
+        CHECK_FALSE(c.checkReplication(now + Controller::measuredDuration));
+    }
+}
+
+TEST_CASE("Forensic tiers isolate overhead, retain freeze drain and release stalled trace tools", "[pacing-aba][forensics]")
+{
+    using namespace ALFramePacingABA;
+    Controller c;
+    CHECK(c.tier() == 0);
+    c.forensic = true;
+    c.enter(warmup, second);
+    auto step = [&](Ns seconds, Phase result, unsigned tier, bool external = false)
+    {
+        c.advance(c.start + seconds * second, true, true, true, false, external);
+        CHECK(c.phase == result);
+        CHECK(c.tier() == tier);
+    };
+    step(60,baseline,0);
+    c.enter(settleNormal, 108*second);
+    step(3,a1,1);
+    step(119,a1,1);
+    step(120,detail1,2);
+    step(90,drain,1);
+    CHECK(c.freezing());
+    c.advance(c.start + second, true, true, false, false);
+    CHECK(c.phase == drain);
+    step(2,settleB,1);
+    step(10,b,1);
+    CHECK(c.freezing());
+    step(45,resume,1);
+    CHECK_FALSE(c.freezing());
+    step(14,resume,1);
+    step(15,detail2,2);
+    step(90,a2,1);
+    CHECK_FALSE(c.checkReplication(c.start + 120*second));
+    step(120,metal,3);
+    step(1,metal,3);
+    step(45,profiler,4,true);
+    step(240,recovery,1);
+    step(10,tail,1);
+    step(4,done,0);
+    c.enter(metal, second);
+    step(750,profiler,4);
+    c.advance(c.start + second, true, true, true, true);
+    CHECK(c.phase == aborted);
+    CHECK(c.tier() == 0);
+}

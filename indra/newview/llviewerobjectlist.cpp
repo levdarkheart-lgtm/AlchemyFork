@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alpacingspan.h"
 
 #include "llviewerobjectlist.h"
 
@@ -1067,34 +1068,44 @@ void LLViewerObjectList::update(LLAgent &agent)
         // frame behind -- or not, for the next vehicle over, and it could change when an unrelated
         // object was removed from the list. No non-avatar idleUpdate reads avatar state, so nothing
         // needs the reverse order.
-        for (std::vector<LLViewerObject*>::iterator idle_iter = idle_list.begin();
-            idle_iter != idle_end; idle_iter++)
         {
-            objectp = *idle_iter;
-            llassert(objectp->isActive());
-            if (!objectp->isAvatar())
+            ALFramePacingABA::Span pacing_update("cpu_object_update");
+            for (std::vector<LLViewerObject*>::iterator idle_iter = idle_list.begin();
+                idle_iter != idle_end; idle_iter++)
             {
-                objectp->idleUpdate(agent, frame_time);
+                objectp = *idle_iter;
+                llassert(objectp->isActive());
+                if (!objectp->isAvatar())
+                {
+                    objectp->idleUpdate(agent, frame_time);
+                }
             }
         }
-
-        for (std::vector<LLViewerObject*>::iterator idle_iter = idle_list.begin();
-            idle_iter != idle_end; idle_iter++)
         {
-            objectp = *idle_iter;
-            if (objectp->isAvatar())
+            ALFramePacingABA::Span pacing_update("cpu_avatar_update");
+            for (std::vector<LLViewerObject*>::iterator idle_iter = idle_list.begin();
+                idle_iter != idle_end; idle_iter++)
             {
-                objectp->idleUpdate(agent, frame_time);
+                objectp = *idle_iter;
+                if (objectp->isAvatar())
+                {
+                    objectp->idleUpdate(agent, frame_time);
+                }
             }
         }
-
         //update flexible objects
-        LLVolumeImplFlexible::updateClass();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_flexible");
+            LLVolumeImplFlexible::updateClass();
+        }
 
         //update animated textures
         if (gAnimateTextures)
         {
-            LLViewerTextureAnim::updateClass();
+            {
+                ALFramePacingABA::Span pacing_span("cpu_texture_animation");
+                LLViewerTextureAnim::updateClass();
+            }
         }
     }
 

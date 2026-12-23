@@ -1,0 +1,353 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Included once by llappviewer.cpp after viewer and frame-clock declarations.
+#include "alframepacingaba.h"
+#include "alpacingspan.h"
+#include "alprobereadiness.h"
+#include "../almetal/almetalpacingbaseline.h"
+#include "../almetal/almetalsurface.h"
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <os/signpost.h>
+#include <bit>
+#include <ctime>
+
+namespace ALFramePacingABA
+{
+namespace Baseline = ALMetalPacingBaseline;
+namespace
+{
+struct Settings final : LLControlGroup::ApplyFunctor
+{
+    std::FILE* file = nullptr;
+    std::vector<boost::signals2::scoped_connection> links;
+    std::atomic<Ns> changes{};
+    void apply(const std::string& name, LLControlVariable* var) override
+    {
+        if (var->type() > TYPE_BOOLEAN) return;
+        const std::string_view n(name);
+        if (!n.starts_with("Render") && !n.starts_with("AlchemyRender") &&
+            !n.starts_with("Avatar") && !n.starts_with("Terrain") &&
+            !n.starts_with("Texture") && !n.starts_with("Metal") &&
+            !n.starts_with("FSAA") && !n.starts_with("WindLight") &&
+            !n.starts_with("FullScreen") && !n.starts_with("Shadow") &&
+            !n.starts_with("DebugSession") && !n.starts_with("MaxParticle") &&
+            n != "VSync" && n != "YieldTime" && n != "AutoTuneFPS" &&
+            n != "WindowedMode" && n != "UseOcclusion" && n != "UseFSAA" &&
+            n != "StatsFrametimeEventThreshold" && n != "ShowStatusBarFPS" &&
+            n != "MainWorkTime" && n != "TargetFPS" && n != "FramePerSecondLimit" && n != "MaxFPS") return;
+        std::fprintf(file, "%s\t%.17g\n", name.c_str(), double(var->getValue().asReal()));
+        const auto index = links.size();
+        links.emplace_back(var->getCommitSignal()->connect(
+            [this,index](LLControlVariable*, const LLSD& val, const LLSD&)
+            {
+                ++changes;
+                if (D::pacingEnabled()) D::recordMetrics(D::currentFrameTag(), "aba_setting",
+                    {index, std::bit_cast<Ns>(double(val.asReal()))});
+            }));
+    }
+};
+struct Session
+{
+    Controller c;
+    Settings settings;
+    ALProbeReadiness::Gate gate;
+    ALProbeReadiness::Status readiness;
+    std::string dir, trigger, replicate, metalDone, profilerDone;
+    Ns tracePoll = 0;
+    Ns poll = 0, controlStart = 0, controlEnd = 0, nextSystem = 0, changes = 0;
+    Ns display = 0, surfaceGeneration = 0;
+    Ns interval = 0, priorCpu = 0, optionalCpu = 0, lastSummary = 0;
+    Ns overhead = 0;
+    const LLViewerRegion* region = nullptr;
+    std::array<F32, 10> camera{};
+    bool armed = false, finished = false, quiescent = false, invalid = false;
+    bool safe = false, invalidate = false, observed = false;
+    bool first = true;
+    unsigned control = 1;
+    os_log_t signposts = nullptr;
+    Session()
+    {
+        const char* directory = ::getenv("ALCHEMY_METAL_FRAME_PACING_ABA");
+        if (const char* forensic = ::getenv("ALCHEMY_METAL_PROBE_FORENSICS"))
+        {
+            if (directory) return;
+            directory = forensic;
+            c.forensic = true;
+        }
+        if (!directory || *directory != '/') return;
+        struct stat st{};
+        if (::lstat(directory, &st) || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid() ||
+            (st.st_mode & 0777) != 0700 || ::getenv("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY")) return;
+        dir = directory;
+        trigger = dir + "/start";
+        replicate = dir + "/replicate";
+        metalDone = dir + "/metal_done";
+        profilerDone = dir + "/profile_done";
+        signposts = os_log_create("org.alchemy.viewer", "MetalFramePacingABA");
+        LL_INFOS("Metal") << (c.forensic ? "MetalProbeForensics" : "MetalFramePacingABA")
+            << " waiting for owner. No collection yet." << LL_ENDL;
+    }
+    std::FILE* openNew(const std::string& name)
+    {
+        int fd = ::open((dir + "/" + name).c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+        if (fd < 0) return nullptr;
+        auto* f = ::fdopen(fd, "w");
+        if (!f) ::close(fd);
+        return f;
+    }
+    void notice(Ns now)
+    {
+        if (c.forensic) D::setForensicsTier(c.tier());
+        LL_INFOS("Metal") << "MetalFramePacingABA phase=" << unsigned(c.phase) << " mach_ns=" << now
+            << " ready=" << readiness.consecutive_ready_frames << " degraded=" << c.degraded
+            << " outstanding=" << D::ordinaryOutstanding() << LL_ENDL;
+        os_signpost_event_emit(signposts, OS_SIGNPOST_ID_EXCLUSIVE, "ABA phase", "phase=%u", unsigned(c.phase));
+        D::recordMetrics({}, "aba_transition", {unsigned(c.phase), now, c.degraded, c.replicate});
+    }
+    void finish()
+    {
+        Baseline::active.store(0);
+        settings.links.clear();
+        ALProbeReadiness::requestObservation(false);
+        finished = true;
+    }
+    bool beginCapture(bool prepare = false)
+    {
+        D::Config cfg;
+        cfg.pacing = true;
+        cfg.path = dir + (prepare ? "/warmup.jsonl" : "/diagnostic.jsonl");
+        const auto& version = LLVersionInfo::instance();
+        cfg.source_sha = version.getSourceRevision();
+        cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
+        cfg.max_duration_seconds = c.forensic ? 2000 : 1200;
+        cfg.max_bytes = 8ULL << 30;
+        std::string error;
+        if (!D::start(cfg, &error))
+        {
+            LL_WARNS("Metal") << "MetalFramePacingABA start failed " << error << LL_ENDL;
+            return false;
+        }
+        ALProbeReadiness::requestObservation(true);
+        c.enter(prepare || !c.forensic ? warmup : settleNormal, D::machTimeNs());
+        notice(c.start);
+        return true;
+    }
+    void reference(Ns now)
+    {
+        if (!controlStart)
+        {
+            if (!gFocusMgr.getAppHasFocus() || !gViewerWindow || !gAgent.getRegion() || gTeleportDisplay ||
+                !gViewerWindow->getWindow() || gViewerWindow->getWindow()->getMinimized() ||
+                LLStartUp::getStartupState() < STATE_STARTED) return;
+            if (control == 1)
+            {
+                settings.file = openNew("runtime.tsv");
+                if (!settings.file) { finish(); return; }
+                gSavedSettings.applyToAll(&settings);
+                std::fclose(settings.file);
+                settings.file = nullptr;
+            }
+            controlStart = now;
+            Baseline::active.store(control);
+            LL_INFOS("Metal") << "MetalFramePacingABA minimal control " << control << LL_ENDL;
+        }
+        if (!controlEnd && now-controlStart >= (c.forensic ? 45 : 30)*second)
+        {
+            Baseline::active.store(0);
+            controlEnd = now;
+        }
+        if (!controlEnd || now-controlEnd < 2*second) return;
+        auto& w = Baseline::windows[control-1];
+        const unsigned n = w.next.load();
+        if (auto* f = openNew("control" + std::to_string(control) + ".csv"))
+        {
+            std::fprintf(f, "start_ns,end_ns,reserved,slot,presented_seconds\n");
+            for (unsigned i=0; i<n && i<w.times.size(); ++i)
+                std::fprintf(f,"%llu,%llu,%u,%u,%.17g\n", (unsigned long long)controlStart,
+                    (unsigned long long)controlEnd, n, i, w.times[i].load());
+            std::fclose(f);
+        }
+        else LL_WARNS("Metal") << "MetalFramePacingABA control write failed" << LL_ENDL;
+        if (control == 1 && beginCapture()) return;
+        finish();
+        LL_INFOS("Metal") << "MetalFramePacingABA collection ended" << LL_ENDL;
+    }
+    void begin()
+    {
+        if (dir.empty() || finished) return;
+        const Ns now = D::machTimeNs();
+        if (!armed)
+        {
+            if (now < poll) return;
+            poll = now + second/2;
+            if (::access(trigger.c_str(), F_OK) != 0) return;
+            armed = true;
+            poll = now + 3*second;
+        }
+        if (now < poll) return;
+        if (c.phase == idle && c.forensic)
+        {
+            if (!gFocusMgr.getAppHasFocus() || !gViewerWindow || !gAgent.getRegion() || gTeleportDisplay ||
+                !gViewerWindow->getWindow() || gViewerWindow->getWindow()->getMinimized() ||
+                LLStartUp::getStartupState() < STATE_STARTED) return;
+            if (!beginCapture(true)) finish();
+            return;
+        }
+        if (c.phase == idle || c.phase == baseline || control == 2) { reference(now); return; }
+        if (!D::pacingEnabled())
+        {
+            c.enter(aborted, now);
+            notice(now);
+            D::stop();
+            finish();
+            return;
+        }
+        if (c.checkReplication(now))
+            c.replicate = ::access(replicate.c_str(), F_OK) == 0;
+        const auto before = c.phase;
+        bool trace_finished = false;
+        if ((before == metal || before == profiler) && now >= tracePoll)
+        {
+            tracePoll = now + second;
+            trace_finished = ::access((before == metal ? metalDone : profilerDone).c_str(), F_OK) == 0;
+        }
+        c.advance(now, readiness.admitted(), safe, quiescent && D::ordinaryOutstanding()==0,
+                  invalidate, trace_finished);
+        if (before != c.phase) notice(now);
+        if (c.phase == baseline)
+        {
+            ALProbeReadiness::requestObservation(false);
+            D::stop();
+            poll = now + 2*second;
+            return;
+        }
+        if (c.phase == aborted || c.phase == done)
+        {
+            ALProbeReadiness::requestObservation(false);
+            D::stop();
+            control = 2;
+            controlStart = controlEnd = 0;
+            poll = now + 2*second;
+            if (c.phase == aborted) finish();
+            return;
+        }
+        observed = quiescent = invalid = false;
+        overhead = D::machTimeNs() - now;
+    }
+    void end(const D::FrameRecord& f)
+    {
+        if (c.phase == idle || c.phase == done || c.phase == aborted || c.phase == baseline || !D::pacingEnabled()) return;
+        const Ns now = D::machTimeNs();
+        const D::FrameTag tag{gFrameCount, D::ViewKind::main, -1};
+        const auto* regionNow = gAgent.getRegion();
+        const auto& res = gPipeline.getMetalMainResolutionStatus();
+        const auto& out = gPipeline.getMetalDisplayOutputStatus();
+        const auto* surface = gGL.getMetalPresentationSurface();
+        const auto info = surface ? surface->info() : ALMetalSurfaceInfo{};
+        const auto r = ALProbeReadiness::observe(gFrameCount);
+        readiness = gate.observe(gFrameCount, r ? &*r : nullptr);
+        auto& eye = LLViewerCamera::instance();
+        const auto a = eye.getOrigin(), v = eye.getAtAxis(), u = eye.getUpAxis();
+        const std::array<F32,10> current{a.mV[0],a.mV[1],a.mV[2], v.mV[0],v.mV[1],v.mV[2],
+            u.mV[0],u.mV[1],u.mV[2],eye.getView()};
+        if (first)
+        {
+            first = false;
+            display = out.display_id;
+            surfaceGeneration = info.generation;
+            region = regionNow;
+            camera = current;
+            changes = settings.changes.load();
+        }
+        bool drift = false;
+        Ns hash = 14695981039346656037ull;
+        for (size_t i=0;i<current.size();++i)
+        {
+            hash = (hash ^ std::bit_cast<std::uint32_t>(current[i])) * 1099511628211ull;
+            drift |= std::abs(camera[i]-current[i]) > (i < 3 ? 0.02f : 0.001f);
+        }
+        const bool changed = changes != settings.changes.load();
+        const bool lostWorld = !regionNow || region != regionNow || !f.native_exact ||
+            (f.end_flags & (4|8|16|32)) || f.end_teleport_state != LLAgent::TELEPORT_NONE;
+        const bool displayChange = out.display_id != display || info.generation != surfaceGeneration;
+        const bool modeChange = !res.known || res.requested != 4 || res.effective != 2 ||
+            gPipeline.isMetalFrameInterpolationEnabled();
+        safe = r && readiness.valid && r->enabled && r->layout_ready && r->default_ready && !r->reset &&
+               !r->paused && !invalid && observed && !lostWorld && !modeChange;
+        invalidate = (c.freezing() && !safe) || (c.phase != warmup &&
+            (modeChange || region != regionNow || displayChange || (r && r->reset)));
+        const auto stats = D::statistics();
+        const Ns dropped = stats.dropped_budget + stats.dropped_contention + stats.dropped_full;
+        const Ns flags = Ns(quiescent) | Ns(invalid || !observed)<<1 | Ns(readiness.admitted())<<2 |
+            Ns(readiness.membership_changed)<<3 | Ns(c.freezing())<<4 | Ns(bool(f.end_flags & 2))<<5 |
+            Ns(bool(f.end_flags & 512))<<6 | Ns(drift)<<7 | Ns(changed || modeChange)<<8 |
+            Ns(lostWorld)<<9 | Ns(r && r->reset)<<10 | Ns(dropped || stats.io_errors)<<11 |
+            Ns(c.degraded)<<12 | Ns(displayChange)<<13;
+        D::recordMetrics(tag,"aba_phase",{unsigned(c.phase),c.start, f.start_mach_ns-c.start,
+            gFrameCount,f.iteration_id,flags,D::ordinaryOutstanding(),readiness.consecutive_ready_frames});
+        D::recordMetrics(tag,"aba_camera",{hash, regionNow != region, info.width,info.height,
+            res.scene_width,res.scene_height,Ns(std::max(0,gObjectList.getAvatarCount())),
+            Ns(std::max(0,LLVOAvatar::sNumVisibleAvatars))});
+        D::recordMetrics(tag,"aba_mode",{Ns(res.requested),Ns(res.effective),res.known,
+            gPipeline.isMetalFrameInterpolationEnabled(),out.edr,info.display_sync_enabled,
+            info.maximum_drawable_count,info.generation});
+        if (r) D::recordMetrics(tag,"aba_ready",{r->assigned,r->incomplete,r->unpublished_pairs,
+            r->fading,r->main_visible,r->default_ready,r->layout_ready,r->reset});
+        const auto bgt = ALNativeFrameBudget::instance().snapshot();
+        D::recordMetrics(tag,"aba_load",{bgt.optional_views_this_frame,bgt.optional_views_in_flight,
+            bgt.uploads_this_frame,bgt.upload_bytes_this_frame,bgt.scene_publications_this_frame,
+            bgt.maintenance_this_frame,bgt.streaming.queued_requests,bgt.streaming.pressure_requests});
+        D::recordMetrics(tag,"aba_work",{bgt.frame,optionalCpu,priorCpu,bgt.required_main_cpu_ns,
+            bgt.scene_bytes_this_frame,bgt.maintenance_bytes_this_frame,gMainloopWork.size(),bgt.uploads_in_flight});
+        if (now >= nextSystem)
+        {
+            nextSystem = now + second;
+            const auto memory = LLMemory::getMemoryBudgetSnapshot();
+            if (auto* fetch = LLAppViewer::getTextureFetch())
+                D::recordMetrics(tag,"aba_stream",{Ns(fetch->getNumRequests()),Ns(fetch->getNumHTTPRequests()),
+                    Ns(gTextureList.getNumImages()),std::bit_cast<std::uint32_t>(LLViewerTexture::sDesiredDiscardBias),
+                    gMessageSystem ? Ns(gMessageSystem->mTotalBytesIn) : 0,
+                    gViewerWindow && gViewerWindow->getWindow() && gViewerWindow->getWindow()->getFullscreen(),
+                    Ns(gObjectList.getNumObjects()),Ns(out.output_epoch)});
+            D::recordMetrics(tag,"aba_system",{memory.os_available_kb.value(),memory.process_headroom_kb.value(),
+                bgt.native_driver_allocated_bytes,bgt.native_budget_bytes,LLMemory::getAllocatedMemKB().value(),
+                Ns(out.headroom*1000),Ns(out.potential_headroom*1000),info.extended_dynamic_range});
+            if (now >= lastSummary + 15*second)
+            {
+                lastSummary = now;
+                LL_INFOS("Metal") << "MetalFramePacingABA progress phase=" << unsigned(c.phase)
+                    << " elapsed=" << (now-c.start)/second << " ready=" << readiness.consecutive_ready_frames
+                    << " flags=" << flags << " drops=" << dropped << " bytes=" << stats.bytes_written
+                    << " main=" << res.scene_width << "x" << res.scene_height << " output="
+                    << info.width << "x" << info.height << " effective=" << res.effective << LL_ENDL;
+            }
+        }
+        D::recordMetrics(tag,"aba_monitor",{overhead,D::machTimeNs()-now,dropped,stats.io_errors,
+            stats.queued,stats.written,stats.bytes_written,stats.attempted});
+    }
+};
+Session& session() { static Session s; return s; }
+}
+bool freezeRequested() noexcept
+{
+    return D::pacingEnabled() && session().c.freezing();
+}
+void probeState(bool quiet, bool bad) noexcept
+{
+    auto& s = session();
+    s.observed = true;
+    s.quiescent = quiet;
+    s.invalid |= bad;
+}
+void queue(unsigned boundary)
+{
+    if (!D::pacingEnabled() || !gViewerWindow || !gViewerWindow->getWindow()) return;
+    if (auto* scheduler = gViewerWindow->getWindow()->getMetalFrameScheduler())
+    {
+        auto stats = scheduler->stats();
+        D::recordMetrics(D::currentFrameTag(),"aba_queue",{boundary,scheduler->lastSubmittedSerial(),
+            stats.in_flight,stats.maximum_in_flight,gPipeline.maxFramesAhead(),stats.completed,stats.failed});
+    }
+}
+}

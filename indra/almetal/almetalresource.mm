@@ -9,6 +9,7 @@
  */
 
 #include "almetalresource.h"
+#include "almetaldiagnostictelemetry.h"
 
 #import <Foundation/Foundation.h>
 #import <IOSurface/IOSurface.h>
@@ -25,6 +26,28 @@
 namespace
 {
     namespace RP = ALMetalResourcePlanning;
+    namespace D = ALMetalDiagnosticTelemetry;
+
+    void observeAllocation(const ALMetalDevice& device, const RP::View& view,
+                           const RP::Description& description, id<MTLResource> resource,
+                           std::uint64_t begin, std::uint64_t end)
+    {
+        const auto frame = D::currentFrameTag();
+        const auto kind = static_cast<unsigned>(description.kind);
+        D::recordMetrics(frame, "fx_allocation", {view.identity(), view.generation(), kind,
+            begin, end, resource.allocatedSize, description.declared_bytes, D::forensicsThread()});
+        D::recordMetrics(frame, "fx_storage", {view.identity(), kind, resource.storageMode,
+            resource.hazardTrackingMode, resource.resourceOptions, resource.heap != nil,
+            view.generation(), device.diagnosticQueueID()});
+        if (description.kind == RP::Kind::texture)
+        {
+            id<MTLTexture> texture = (id<MTLTexture>)resource;
+            D::recordMetrics(frame, "fx_texture", {view.identity(), texture.width, texture.height,
+                texture.arrayLength, texture.mipmapLevelCount, texture.sampleCount,
+                texture.pixelFormat, texture.usage});
+        }
+    }
+
     struct NativeBackingOwner
     {
         explicit NativeBackingOwner(id<MTLResource> value) : resource(value) {}
@@ -55,6 +78,8 @@ namespace
         { mValid = mCommand.beginResourcePass(kind, mPass, error); }
         ~TransferResourcePass() { if (mValid && !mEnded) mCommand.endResourcePass(mPass); }
         explicit operator bool() const noexcept { return mValid; }
+        void beginEncoder() noexcept { mCommand.observeEncoderBegin(); }
+        void endEncoder() noexcept { mCommand.observeEncoderEnd(); }
         bool use(const RP::View& view, RP::Access access)
         { return mValid && mCommand.useResource(view, access, mError); }
         bool end()
@@ -614,11 +639,14 @@ std::unique_ptr<ALMetalBuffer> ALMetalBuffer::create(
         }
 
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device.nativeHandle();
+        const auto tier = D::forensicsTier();
+        const auto begin = tier && (tier == 2 || descriptor.length >= 65536) ? D::machTimeNs() : 0;
         id<MTLBuffer> buffer = [native_device
             newBufferWithLength:descriptor.length
                        options:resourceOptions(descriptor.storage,
                                                descriptor.hazard_tracking,
                                                descriptor.cpu_cache)];
+        const auto end = begin ? D::machTimeNs() : 0;
         if (!buffer)
         {
             setError(error, "Metal device could not allocate the buffer");
@@ -634,6 +662,7 @@ std::unique_ptr<ALMetalBuffer> ALMetalBuffer::create(
         RP::Description allocation;
         allocation.kind = RP::Kind::buffer; allocation.declared_bytes = descriptor.length;
         if (!allocationView(impl->registry, buffer, allocation, impl->resource_view, error)) return nullptr;
+        if (begin) observeAllocation(device, impl->resource_view, allocation, buffer, begin, end);
         auto result = std::unique_ptr<ALMetalBuffer>(
             new ALMetalBuffer(std::move(impl), descriptor));
         buffers_created.fetch_add(1, std::memory_order_relaxed);
@@ -771,6 +800,7 @@ bool ALMetalBuffer::upload(ALMetalCommandBuffer& command_buffer,
         if (!resources || !resources.use(staging_view, RP::Access::read) ||
             !resources.use(mImpl->resource_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -783,6 +813,7 @@ bool ALMetalBuffer::upload(ALMetalCommandBuffer& command_buffer,
               destinationOffset:offset
                            size:length];
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -819,6 +850,7 @@ bool ALMetalBuffer::fillWords(ALMetalCommandBuffer& command_buffer,
         if (!resources || !resources.use(mImpl->resource_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command =
             (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -844,13 +876,14 @@ bool ALMetalBuffer::fillWords(ALMetalCommandBuffer& command_buffer,
             if (!staging)
             {
                 [encoder endEncoding];
+                resources.endEncoder();
                 setError(error, "Metal could not allocate buffer-fill staging storage");
                 return false;
             }
             RP::View staging_view;
             if (!stagingView(mImpl->registry, staging, length, staging_view, error) ||
                 !resources.use(staging_view, RP::Access::read))
-            { [encoder endEncoding]; return false; }
+            { [encoder endEncoding]; resources.endEncoder(); return false; }
             [encoder copyFromBuffer:staging
                        sourceOffset:0
                            toBuffer:mImpl->buffer
@@ -858,6 +891,7 @@ bool ALMetalBuffer::fillWords(ALMetalCommandBuffer& command_buffer,
                                size:length];
         }
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -900,6 +934,7 @@ bool ALMetalBuffer::copyFrom(ALMetalCommandBuffer& command_buffer,
             !resources.use(mImpl->resource_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command =
             (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -912,6 +947,7 @@ bool ALMetalBuffer::copyFrom(ALMetalCommandBuffer& command_buffer,
               destinationOffset:destination_offset
                            size:length];
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -979,6 +1015,7 @@ bool ALMetalBuffer::readback(const ALMetalDevice& device,
         if (!resources || !resources.use(mImpl->resource_view, RP::Access::read) ||
             !resources.use(staging_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer->nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -991,6 +1028,7 @@ bool ALMetalBuffer::readback(const ALMetalDevice& device,
               destinationOffset:0
                            size:length];
         [encoder endEncoding];
+        resources.endEncoder();
         if (!resources.end()) return false;
         if (!command_buffer->commitAndWait(error))
         {
@@ -1006,6 +1044,7 @@ struct ALMetalVisibilityResultBatch::Impl
     id<MTLDevice> device = nil;
     std::unique_ptr<ALMetalBuffer> buffer;
     id<MTLCommandBuffer> command = nil;
+    std::uint64_t session_id = 0, command_id = 0;
     std::shared_ptr<const ALMetalCommandCompletion> completion;
     std::size_t result_count = 0;
 };
@@ -1114,7 +1153,11 @@ bool ALMetalVisibilityResultBatch::wait(
                  "Metal visibility command has not been committed");
         return false;
     }
+    const auto begin = mImpl->session_id ? D::machTimeNs() : 0;
     [mImpl->command waitUntilCompleted];
+    if (begin) D::pacingCallback(mImpl->session_id, "fx_wait",
+        {mImpl->command_id, begin, D::machTimeNs(), D::forensicsThread(), 3,
+         static_cast<std::uint64_t>(mImpl->command.status), D::currentFrameTag().frame_id});
     if (mImpl->command.status != MTLCommandBufferStatusCompleted)
     {
         NSString* description = mImpl->command.error.localizedDescription;
@@ -1146,6 +1189,8 @@ bool ALMetalVisibilityResultBatch::attachCommand(
     mImpl->command =
         (__bridge id<MTLCommandBuffer>)command.nativeHandleForEncoding();
     mImpl->completion = command.completionToken();
+    mImpl->session_id = command.diagnosticTier() ? D::pacingSession() : 0;
+    mImpl->command_id = mImpl->session_id ? command.diagnosticCommandID() : 0;
     return true;
 }
 
@@ -1294,7 +1339,9 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
         // Swizzle and compatible linear/sRGB views need no PixelFormatView
         // usage. Avoid unnecessarily disabling lossless texture compression.
 
+        const auto begin = D::forensicsEnabled() ? D::machTimeNs() : 0;
         id<MTLTexture> texture = [native_device newTextureWithDescriptor:native_descriptor];
+        const auto end = begin ? D::machTimeNs() : 0;
         if (!texture)
         {
             setError(error, "Metal device could not allocate the texture");
@@ -1334,6 +1381,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
         allocation.kind = RP::Kind::texture; allocation.declared_bytes = textureAllocationBytes(descriptor);
         allocation.memoryless = descriptor.storage == ALMetalStorageMode::memoryless;
         if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error)) return nullptr;
+        if (begin) observeAllocation(device, impl->resource_view, allocation, texture, begin, end);
         auto result = std::unique_ptr<ALMetalTexture>(
             new ALMetalTexture(std::move(impl), descriptor));
         recordTextureCreated(descriptor);
@@ -1669,6 +1717,7 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
         if (!resources || !resources.use(staging_view, RP::Access::read) ||
             !resources.use(mImpl->resource_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -1685,6 +1734,7 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
                destinationLevel:mip_level
               destinationOrigin:MTLOriginMake(region.x, region.y, 0)];
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -1759,6 +1809,7 @@ bool ALMetalTexture::copyFrom(ALMetalCommandBuffer& command_buffer,
         if (!resources || !resources.use(source.resourceView(), RP::Access::read) ||
             !resources.use(mImpl->resource_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -1775,6 +1826,7 @@ bool ALMetalTexture::copyFrom(ALMetalCommandBuffer& command_buffer,
                 destinationLevel:copy.destination_mip_level
                destinationOrigin:MTLOriginMake(copy.destination_x, copy.destination_y, 0)];
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -1810,6 +1862,7 @@ bool ALMetalTexture::generateMipmaps(ALMetalCommandBuffer& command_buffer,
         TransferResourcePass resources(command_buffer, RP::Pass::blit, error);
         if (!resources || !resources.use(mImpl->resource_view, RP::Access::read_write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -1818,6 +1871,7 @@ bool ALMetalTexture::generateMipmaps(ALMetalCommandBuffer& command_buffer,
         }
         [encoder generateMipmapsForTexture:mImpl->texture];
         [encoder endEncoding];
+        resources.endEncoder();
         return true;
     }
 }
@@ -1926,6 +1980,7 @@ bool ALMetalTexture::readback(const ALMetalDevice& device,
         if (!resources || !resources.use(mImpl->resource_view, RP::Access::read) ||
             !resources.use(staging_view, RP::Access::write)) return false;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer->nativeHandleForEncoding();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [command blitCommandEncoder];
         if (!encoder)
         {
@@ -1945,6 +2000,7 @@ bool ALMetalTexture::readback(const ALMetalDevice& device,
                              ? MTLBlitOptionDepthFromDepthStencil
                              : MTLBlitOptionNone];
         [encoder endEncoding];
+        resources.endEncoder();
         if (!resources.end()) return false;
         if (!command_buffer->commitAndWait(error))
         {
@@ -2210,6 +2266,7 @@ bool ALMetalTextureReadbackRing::request(const ALMetalTexture& source,
         id<MTLCommandBuffer> native_command =
             (__bridge id<MTLCommandBuffer>)command->nativeHandleForEncoding();
         id<MTLBuffer> staging = (__bridge id<MTLBuffer>)slot.staging->nativeHandle();
+        resources.beginEncoder();
         id<MTLBlitCommandEncoder> encoder = [native_command blitCommandEncoder];
         if (!encoder)
         {
@@ -2229,6 +2286,7 @@ bool ALMetalTextureReadbackRing::request(const ALMetalTexture& source,
                              ? MTLBlitOptionDepthFromDepthStencil
                              : MTLBlitOptionNone];
         [encoder endEncoding];
+        resources.endEncoder();
         if (!resources.end()) return false;
     }
     if (!command->commit(error))
@@ -2332,6 +2390,9 @@ struct ALMetalRenderPass::Impl
 {
     MTLRenderPassDescriptor* descriptor = nil;
     std::vector<RP::View> resources;
+    // Matches the existing ordered registrations. A raw single attachment
+    // uses slot zero. No additional resource ownership or native retention.
+    std::array<std::uint8_t, AL_METAL_MAX_COLOR_ATTACHMENTS * 2 + 2> roles{};
     bool opaque = false;
 };
 
@@ -2451,13 +2512,59 @@ void* ALMetalRenderPass::nativeHandle() const noexcept
     return mImpl ? (__bridge void*)mImpl->descriptor : nullptr;
 }
 
-bool ALMetalRenderPass::registerResourceUses(ALMetalCommandBuffer& command, std::string* error) const
+namespace
+{
+void observeAttachment(const ALMetalCommandBuffer& command, std::uint64_t pass,
+                       const RP::View& view, unsigned role, MTLRenderPassDescriptor* descriptor)
+{
+    const auto id_value = command.diagnosticCommandID();
+    if (!id_value) return;
+    const auto frame = D::currentFrameTag();
+    if (role == 9)
+    {
+        D::recordMetrics(frame, "fx_attachment", {id_value, view.identity(), view.generation(), pass, role});
+        return;
+    }
+    const bool resolve = role >= 16 && role < 24;
+    MTLRenderPassAttachmentDescriptor* attachment = role == 8 ?
+        (MTLRenderPassAttachmentDescriptor*)descriptor.depthAttachment :
+        (MTLRenderPassAttachmentDescriptor*)descriptor.colorAttachments[role % 8];
+    const auto actions = attachment.loadAction | (static_cast<std::uint64_t>(attachment.storeAction) << 8);
+    D::recordMetrics(frame, "fx_attachment", {id_value, view.identity(), view.generation(), pass, role,
+        resolve ? attachment.resolveLevel : attachment.level,
+        resolve ? attachment.resolveSlice : attachment.slice, actions});
+
+    // First sampled texture view per backing and encoding thread. Hash
+    // collisions only cause repeated metadata. Never retain a native handle.
+    struct Seen { std::uint64_t session, queue, backing; };
+    static thread_local std::array<Seen, 256> seen{};
+    auto& previous = seen[view.identity() % seen.size()];
+    const auto session = D::pacingSession();
+    const auto queue = command.diagnosticQueueID();
+    if (session == previous.session && queue == previous.queue && view.identity() == previous.backing)
+        return;
+    id<MTLTexture> texture = resolve ? attachment.resolveTexture : attachment.texture;
+    if (!texture) return;
+    previous = {session, queue, view.identity()};
+    D::recordMetrics(frame, "fx_attachment_meta", {id_value, view.identity(), texture.width, texture.height,
+        texture.arrayLength, texture.mipmapLevelCount, texture.sampleCount, texture.pixelFormat});
+    D::recordMetrics(frame, "fx_attachment_storage", {id_value, view.identity(), texture.storageMode,
+        texture.hazardTrackingMode, texture.resourceOptions, texture.heap != nil,
+        texture.usage, texture.allocatedSize});
+}
+}
+
+bool ALMetalRenderPass::registerResourceUses(ALMetalCommandBuffer& command, std::uint64_t pass,
+                                              std::string* error) const
 {
     if (!mImpl) return false;
     if (mImpl->opaque)
         if (const auto plan = command.resourceUsePlan()) plan->markOpaque();
     for (const auto& view : mImpl->resources)
         if (!command.useResource(view, RP::Access::read_write, error)) return false;
+    if (command.diagnosticTier() == 2)
+        for (std::size_t i = 0; i < mImpl->resources.size() && i < mImpl->roles.size(); ++i)
+            observeAttachment(command, pass, mImpl->resources[i], mImpl->roles[i], mImpl->descriptor);
     return true;
 }
 
@@ -3334,15 +3441,28 @@ std::unique_ptr<ALMetalRenderPass> ALMetalRenderTarget::makeRenderPass(
         {
             if (!config.colors[index].bind) continue;
             if (mDescriptor.sample_count > 1 && mImpl->multisample_colors[index]->resourceView())
+            {
+                impl->roles[impl->resources.size()] = static_cast<std::uint8_t>(24 + index);
                 impl->resources.push_back(mImpl->multisample_colors[index]->resourceView());
+            }
             if (const auto* texture = colorTexture(index); texture && texture->resourceView())
+            {
+                impl->roles[impl->resources.size()] = static_cast<std::uint8_t>(
+                    (mDescriptor.sample_count > 1 ? 16 : 0) + index);
                 impl->resources.push_back(texture->resourceView());
+            }
         }
         if (config.bind_depth_stencil)
             if (const auto* texture = depthStencilTexture(); texture && texture->resourceView())
+            {
+                impl->roles[impl->resources.size()] = 8;
                 impl->resources.push_back(texture->resourceView());
+            }
         if (config.visibility_results && config.visibility_results->mImpl->buffer->resourceView())
+        {
+            impl->roles[impl->resources.size()] = 9;
             impl->resources.push_back(config.visibility_results->mImpl->buffer->resourceView());
+        }
 
         return std::unique_ptr<ALMetalRenderPass>(new ALMetalRenderPass(std::move(impl)));
     }

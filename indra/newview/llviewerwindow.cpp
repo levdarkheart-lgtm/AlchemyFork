@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
 #include "llviewerwindow.h"
 
 
@@ -6401,6 +6402,7 @@ bool LLViewerWindow::cubeSnapshot(const LLVector3& origin, S32 face,
                                   F32 near_clip, bool dynamic_render,
                                   bool useCustomClipPlane, LLPlane clipPlane)
 {
+    ALProbeForensics::Scope forensic("cpu2_cube_snapshot");
     // NOTE: implementation derived from LLFloater360Capture::capture360Images() and simpleSnapshot
     LL_PROFILE_ZONE_SCOPED_CATEGORY_APP;
     LL_PROFILE_GPU_ZONE("cubeSnapshot");
@@ -6538,6 +6540,7 @@ bool LLViewerWindow::cubeSnapshot(const LLVector3& origin, S32 face,
 
         // actually render the scene
         gCubeSnapshot = true;
+        ALProbeForensics::Scope display_scope("cpu2_cube_display");
         display_cube_face();
         gCubeSnapshot = false;
     }

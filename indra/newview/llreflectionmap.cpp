@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
 
 #include "llreflectionmap.h"
 #include "pipeline.h"
@@ -47,6 +48,7 @@ LLReflectionMap::~LLReflectionMap()
 
 void LLReflectionMap::update(U32 resolution, U32 face, bool force_dynamic, F32 near_clip, bool useClipPlane, LLPlane clipPlane)
 {
+    ALProbeForensics::Scope forensic("cpu2_reflection_update");
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DISPLAY;
     if (mCubeIndex < 0)
     {

@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
 
 #include "llreflectionmapmanager.h"
 #include "alprobereadiness.h"
@@ -58,6 +59,10 @@
 #include "../almetal/almetalstagetiming.h"
 #include "../almetal/almetalworld.h"
 #include "alnativeframeplan.h"
+#include "alframepacingaba.h"
+#include "../almetal/almetaldiagnostictelemetry.h"
+#include <bit>
+#include <ctime>
 #include <new>
 #include <optional>
 #endif
@@ -160,6 +165,84 @@ static void touch_default_probe(LLReflectionMap* probe)
 }
 
 #if LL_DARWIN
+namespace
+{
+namespace ProbeTrace = ALMetalDiagnosticTelemetry;
+
+// Main-thread diagnostic observations, deliberately disjoint from scratch,
+// slot epochs and renderer ownership. No collection-time heap allocation.
+template<class F> struct ProbeObservation
+{
+    F finish;
+    ~ProbeObservation() { finish(); }
+};
+
+U64 pacingProbeId(LLReflectionMap* probe)
+{
+    static U64 next_id = 0;
+    if (!probe) return 0;
+    if (!probe->mPacingAnonymousId) probe->mPacingAnonymousId = ++next_id;
+    return probe->mPacingAnonymousId;
+}
+
+U64 pacingProbeCPU()
+{
+    timespec stamp{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) || stamp.tv_sec < 0) return 0;
+    return U64(stamp.tv_sec) * 1000000000 + U64(stamp.tv_nsec);
+}
+
+U64 pacingProbeNs(double seconds)
+{
+    return seconds > 0. && seconds < 1.e10 ? U64(seconds * 1.e9) : 0;
+}
+
+struct ProbeStage
+{
+    enum Kind : U64 { downsample = 1, projection, filter, publication, neighbors };
+
+    explicit ProbeStage(U64 transaction)
+        : tx(transaction), begin(ProbeTrace::pacingEnabled() ? ProbeTrace::machTimeNs() : 0) {}
+
+    void finish(Kind kind, bool success)
+    {
+        if (!begin) return;
+        const auto end = ProbeTrace::machTimeNs();
+        ProbeTrace::recordMetrics(ProbeTrace::currentFrameTag(), "aba_probe_stage",
+            {tx, kind, begin, end, success});
+        begin = end;
+    }
+
+    U64 tx, begin;
+};
+
+struct ProbeDecision
+{
+    enum Outcome : U64
+    {
+        none, frozen, bootstrap, held, acquired, denied, draining, fairness, repeated, allocation
+    };
+    Outcome outcome = none;
+    U64 reason = 255, pending_age = 0, budget_frame = 0;
+    U64 default_age = 0, period = 0, overdue = 0, selected = 0;
+    U64 allocated = 0, relevant = 0, selected_flags = 0, selected_age = 0;
+    U64 selected_slot = 0, selected_distance = 0;
+    bool valid = false;
+
+    void select(LLReflectionMap* probe, bool is_default)
+    {
+        if (!probe) return;
+        selected = pacingProbeId(probe);
+        selected_flags = U64(is_default) | (U64(probe->mPriority != 0) << 1) |
+            (U64(probe->getIsDynamic()) << 2) | (U64(probe->mComplete) << 3) |
+            (U64(probe->mOccluded) << 4) | (U64(probe->mOutOfView) << 5);
+        selected_age = pacingProbeNs(gFrameTimeSeconds.value() - probe->mLastUpdateTime);
+        selected_slot = U64(probe->mCubeIndex);
+        selected_distance = std::bit_cast<U32>(probe->mDistance);
+    }
+};
+}
+
 struct LLReflectionMapManager::MetalDefaultProbeMirror
 {
     std::array<U32, LL_SH_PACKED_TEXELS * 4> mStagedSH{};
@@ -211,6 +294,10 @@ struct LLReflectionMapManager::MetalProbeArrayMirror
     std::unique_ptr<ALMetalCommandBuffer> mNativeSHPending;
     U32 mCubeCount = 0;
     U64 mNativeNextSequence = 0;
+    U64 mPacingNextTransaction = 0;
+    U64 mPacingTransaction = 0;
+    U32 mPacingStartFrame = 0;
+    bool mPacingReconstructed = false;
     U32 mNativeCaptureCube = 0;
     U64 mNativeCaptureGeneration = 0;
     U64 mNativeCaptureSequence = 0;
@@ -238,6 +325,12 @@ struct LLReflectionMapManager::MetalProbeArrayMirror
 
     void release(bool keep_published_default = false)
     {
+        if (ProbeTrace::pacingEnabled())
+        {
+            mPacingReconstructed = true;
+            ProbeTrace::recordMetrics({gFrameCount, ProbeTrace::ViewKind::ordinary_probe, -1},
+                "aba_probe_reconstructed", {mPacingTransaction, keep_published_default, mCubeCount});
+        }
         if (keep_published_default)
         {
             // Retain only the completed default's logical publication. Every
@@ -707,10 +800,12 @@ bool LLReflectionMapManager::captureNativeMetalProbeFace(
     ALMetalProbeFacePublication face_publication(mirror.mNativeValidFaces);
     const U32 max_probe_lod =
         static_cast<U32>(std::lround(mMaxProbeLOD));
-    if (!renderer.updateReflectionProbeFace(
-            source, face, mProbeResolution, max_probe_lod, mHDR,
-            mirror.mNativeSourceCube, mirror.mNativeValidFaces,
-            error))
+    ProbeStage stages(mirror.mPacingTransaction);
+    const bool downsampled = renderer.updateReflectionProbeFace(
+        source, face, mProbeResolution, max_probe_lod, mHDR,
+        mirror.mNativeSourceCube, mirror.mNativeValidFaces, error);
+    stages.finish(ProbeStage::downsample, downsampled);
+    if (!downsampled)
     {
         return false;
     }
@@ -777,11 +872,12 @@ bool LLReflectionMapManager::captureNativeMetalProbeFace(
         }
         S32 sh_mip = 0;
         const U32 sh_resolution = shProjectionRes(sh_mip);
-        if (!renderer.projectReflectionProbeSH(
-                *mirror.mNativeSourceCube, mirror.mNativeValidFaces,
-                static_cast<U32>(sh_mip), sh_resolution,
-                *destination, 0, mirror.mNativePackedSH,
-                mirror.mNativeSHPending, error))
+        const bool projected = renderer.projectReflectionProbeSH(
+            *mirror.mNativeSourceCube, mirror.mNativeValidFaces,
+            static_cast<U32>(sh_mip), sh_resolution,
+            *destination, 0, mirror.mNativePackedSH, mirror.mNativeSHPending, error);
+        stages.finish(ProbeStage::projection, projected);
+        if (!projected)
         {
             return false;
         }
@@ -849,9 +945,11 @@ bool LLReflectionMapManager::captureNativeMetalProbeFace(
         return false;
     }
 
-    if (!renderer.filterReflectionProbeRadiance(
-            *mirror.mNativeSourceCube, mirror.mNativeValidFaces,
-            max_probe_lod, mirror.mNativeFilteredCube, error))
+    const bool filtered = renderer.filterReflectionProbeRadiance(
+        *mirror.mNativeSourceCube, mirror.mNativeValidFaces,
+        max_probe_lod, mirror.mNativeFilteredCube, error);
+    stages.finish(ProbeStage::filter, filtered);
+    if (!filtered)
     {
         return false;
     }
@@ -1003,6 +1101,7 @@ bool LLReflectionMapManager::captureNativeMetalProbeFace(
             *command, *mirror.mNativeStagedSH, sh_copy, error);
     }
     copied = copied && command->commit(error);
+    stages.finish(ProbeStage::publication, copied);
     if (!copied)
     {
         return false;
@@ -1158,6 +1257,13 @@ bool LLReflectionMapManager::fillMetalReflectionProbes(
     // including the default probe. No new shader data or publication is needed.
     constants.config[2] = automatic_spheres ? 1.f : 0.f;
     probes.constants = constants;
+    if (ProbeTrace::pacingEnabled() && LLPipeline::isMainWorldPass() && !gSnapshot &&
+        !gSnapshotOffMainView && gPipeline.mRT == &gPipeline.mMainRT)
+    {
+        ProbeTrace::recordMetrics({gFrameCount, ProbeTrace::ViewKind::main, -1}, "aba_probe_pack",
+            {U64(count), probes.radiance_texture != nullptr, probes.irradiance_texture != nullptr,
+             automatic_spheres, U64(mRenderReflectionProbeLevel), gPipeline.resourcePlan().usesScreenSpaceReflections()});
+    }
     return true;
 }
 #endif
@@ -1248,7 +1354,59 @@ static bool check_priority(LLReflectionMap* a, LLReflectionMap* b)
 // helper class to seed octree with probes
 void LLReflectionMapManager::update()
 {
+    ALProbeForensics::Scope forensic("cpu2_manager");
 #if LL_DARWIN
+    ALProbeForensics::mark(2);
+    const bool pacing = ProbeTrace::pacingEnabled();
+    const auto started = pacing ? ProbeTrace::machTimeNs() : 0;
+    const auto cpu_start = pacing ? pacingProbeCPU() : 0;
+    auto& mirror = *mMetalProbeArray;
+    const bool requested = pacing && ALFramePacingABA::freezeRequested();
+    const bool supported = mRenderReflectionProbeDetail == S32(DetailLevel::STATIC_AND_DYNAMIC) &&
+                           mRenderReflectionProbeLevel == 3;
+    bool suppress_new = requested && supported;
+    ProbeDecision decision;
+    const auto state = [&]() -> U64
+    {
+        const bool sh = bool(mirror.mNativeSHPending);
+        const bool pending = bool(mMetalDefaultProbe->mNativePendingRadiance);
+        const bool quiescent = !mUpdatingProbe && !mRadiancePass && !mRealtimeRadiancePass &&
+                               !mNativeUpdateCredit && !sh && !pending;
+        return U64(suppress_new) | (U64(mUpdatingProbe != nullptr) << 1) |
+            (U64(bool(mNativeUpdateCredit)) << 2) | (U64(sh) << 3) | (U64(pending) << 4) |
+            (U64(mReset || mirror.mPacingReconstructed) << 5) | (U64(mPaused) << 6) |
+            (U64(quiescent) << 8) | (U64(mRenderReflectionProbeDetail >= S32(DetailLevel::REALTIME)) << 9);
+    };
+    if (pacing && mUpdatingProbe && !mirror.mPacingTransaction)
+    {
+        // Activation can occur partway through a transaction.
+        mirror.mPacingTransaction = ++mirror.mPacingNextTransaction;
+        mirror.mPacingStartFrame = 0;
+    }
+    const auto entry_tx = mirror.mPacingTransaction;
+    const U64 before = pacing ? state() : 0;
+    ProbeObservation report{[&] {
+        if (!pacing) return;
+        const bool invalid = !decision.valid || !supported || mirror.mPacingReconstructed || mReset ||
+            (requested && (!suppress_new || mDefaultProbe.isNull() || !mDefaultProbe->mComplete));
+        const auto after = state() | (U64(invalid) << 7);
+        const auto cpu_end = pacingProbeCPU();
+        const auto ended = ProbeTrace::machTimeNs();
+        const ProbeTrace::FrameTag tag{gFrameCount, ProbeTrace::ViewKind::ordinary_probe, -1};
+        ProbeTrace::recordMetrics(tag, "aba_probe", {started, ended, before, after,
+            mProbes.size(), decision.allocated, decision.relevant, entry_tx});
+        ProbeTrace::recordMetrics(tag, "aba_probe_select", {decision.outcome, decision.reason,
+            decision.pending_age, decision.budget_frame, decision.default_age, decision.period,
+            decision.overdue, decision.selected});
+        if (decision.selected)
+            ProbeTrace::recordMetrics(tag, "aba_probe_candidate", {decision.selected, decision.selected_slot,
+                decision.selected_flags, decision.selected_age, decision.selected_distance});
+        ProbeTrace::recordMetrics(tag, "aba_probe_cpu", {cpu_start, cpu_end, mirror.mPacingTransaction,
+            mUpdatingFace, mRadiancePass, sUpdateCount, requested, decision.valid});
+        ALFramePacingABA::probeState((after & (1u << 8)) != 0, invalid);
+        mirror.mPacingReconstructed = false;
+    }};
+
     // Poll the native SH projection before any eligibility return so a
     // completed coherent generation cannot be stranded when probe updates
     // pause temporarily.
@@ -1363,6 +1521,11 @@ void LLReflectionMapManager::update()
 
     bool did_update = false;
 #if LL_DARWIN
+    // Never block bootstrap, lifecycle reconciliation or an active owner.
+    // Realtime uses another scratch continuation protocol and is outside this
+    // experiment. Its unmodified work is observed and invalidates the run.
+    if (suppress_new && (mirror.mPacingReconstructed || !mDefaultProbe->mComplete || mReset))
+        suppress_new = false;
     bool native_optional_requested = false;
     bool native_admission_attempted = false;
     using NativeKind = ALProbeUpdateAdmission::Kind;
@@ -1370,8 +1533,10 @@ void LLReflectionMapManager::update()
     {
         auto& budget = ALNativeFrameBudget::instance();
         const auto plan = budget.snapshot();
+        if (pacing) decision.budget_frame = plan.frame;
         if (plan.draining)
         {
+            if (pacing) decision.outcome = ProbeDecision::draining;
             mNativeUpdateCredit.reset();
             ++mNativeUpdateStats.deferred_attempts;
             return false;
@@ -1380,23 +1545,40 @@ void LLReflectionMapManager::update()
         {
             // Missing default lighting is bootstrap, not optional refresh.
             // No null OptionalScope: its CPU work remains required main work.
+            if (pacing) decision.outcome = ProbeDecision::bootstrap;
             ++mNativeUpdateStats.required_steps;
             return true;
         }
         native_optional_requested = true;
-        if (mNativeUpdateCredit) return true;
+        if (mNativeUpdateCredit)
+        {
+            if (pacing) decision.outcome = ProbeDecision::held;
+            return true;
+        }
         const auto frame = plan.frame;
         mNativeAdmission.request(kind, frame);
         if (kind == NativeKind::scheduled && mUpdatingProbe)
             mNativeAdmission.cancel(NativeKind::realtime); // settle an existing logical owner first
+        if (pacing)
+        {
+            decision.pending_age = frame - mNativeAdmission.oldest(kind);
+            decision.outcome = ProbeDecision::fairness;
+        }
         if (!mNativeAdmission.mayStart(kind)) return false;
+        if (pacing) decision.outcome = ProbeDecision::repeated;
         if (native_admission_attempted) return false;
         native_admission_attempted = true;
         if (!mNativeAdmittedFrameValid || mNativeLastAdmittedFrame != frame)
         {
             try
             {
+                if (pacing) decision.outcome = ProbeDecision::allocation;
                 auto admission = budget.tryAcquire(ALNativeFrameBudget::Work::ordinary_probe, 0, mNativeAdmission.oldest(kind));
+                if (pacing)
+                {
+                    decision.reason = U64(admission.reason);
+                    decision.outcome = admission ? ProbeDecision::acquired : ProbeDecision::denied;
+                }
                 if (admission)
                 {
                     mNativeUpdateCredit = std::move(admission.credit);
@@ -1508,6 +1690,7 @@ void LLReflectionMapManager::update()
         // deferred; a different face-zero owner must not replace its scratch.
         did_update = true;
 #if LL_DARWIN
+        if (pacing) decision.select(mUpdatingProbe, mUpdatingProbe == mDefaultProbe);
         const bool required = mUpdatingProbe == mDefaultProbe && !mDefaultProbe->mComplete;
         if (admit_native_group(required, NativeKind::scheduled))
         {
@@ -1615,6 +1798,13 @@ void LLReflectionMapManager::update()
             continue;
         }
 
+#if LL_DARWIN
+        if (pacing)
+        {
+            decision.allocated += probe->mCubeIndex >= 0;
+            decision.relevant += probe == mDefaultProbe || probe->isRelevant();
+        }
+#endif
         if (probe != mDefaultProbe &&
             (!probe->isRelevant() || mPaused))
         { // skip irrelevant probes (or all non-default probes if paused)
@@ -1696,9 +1886,21 @@ void LLReflectionMapManager::update()
 
 #if LL_DARWIN
     const auto request_frame = ALNativeFrameBudget::instance().snapshot().frame;
+    if (pacing)
+    {
+        decision.budget_frame = request_frame;
+        decision.default_age = pacingProbeNs(gFrameTimeSeconds.value() - mDefaultProbe->mLastUpdateTime);
+        decision.period = pacingProbeNs(sUpdatePeriod());
+        decision.overdue = (gFrameTimeSeconds - mDefaultProbe->mLastUpdateTime) >= sUpdatePeriod();
+        if (!did_update) decision.select(oldestProbe, oldestProbe == mDefaultProbe);
+        if (suppress_new && !did_update) decision.outcome = ProbeDecision::frozen;
+    }
+    // Stop creating new optional demand as well as preventing new face zero
+    // owners. An existing continuation above keeps its lease and normal retry
+    // semantics until settlement. No synthetic age accumulates during B.
     const bool scheduled_wanted = (mUpdatingProbe &&
         !(mUpdatingProbe == mDefaultProbe && !mDefaultProbe->mComplete)) ||
-        (!did_update && oldestProbe && !(oldestProbe == mDefaultProbe && !mDefaultProbe->mComplete));
+        (!suppress_new && !did_update && oldestProbe && !(oldestProbe == mDefaultProbe && !mDefaultProbe->mComplete));
     if (scheduled_wanted) mNativeAdmission.request(NativeKind::scheduled, request_frame);
     else mNativeAdmission.cancel(NativeKind::scheduled);
     if (realtime && closestDynamic && !mNativeUpdateCredit)
@@ -1780,10 +1982,15 @@ void LLReflectionMapManager::update()
 
 #if LL_DARWIN
         const bool required = probe == mDefaultProbe && !mDefaultProbe->mComplete;
-        if (admit_native_group(required, NativeKind::scheduled))
+        if ((!suppress_new || required) && admit_native_group(required, NativeKind::scheduled))
         {
             std::optional<ALNativeFramePlan::OptionalScope> group_scope;
             if (!required && mNativeUpdateCredit) group_scope.emplace(mNativeUpdateCredit);
+            if (pacing)
+            {
+                mirror.mPacingTransaction = ++mirror.mPacingNextTransaction;
+                mirror.mPacingStartFrame = gFrameCount;
+            }
             sUpdateCount++;
             mUpdatingProbe = probe;
             doProbeUpdate();
@@ -1803,6 +2010,7 @@ void LLReflectionMapManager::update()
     }
 #if LL_DARWIN
     if (!native_optional_requested) mNativeAdmission.reset();
+    if (pacing) decision.valid = true;
 #endif
 }
 
@@ -2123,6 +2331,14 @@ void LLReflectionMapManager::deleteProbe(U32 i)
 
 void LLReflectionMapManager::abandonProbeUpdate()
 {
+#if LL_DARWIN
+    if (mUpdatingProbe && ProbeTrace::pacingEnabled())
+    {
+        ProbeTrace::recordMetrics({gFrameCount, ProbeTrace::ViewKind::ordinary_probe, -1},
+            "aba_probe_abandon", {mMetalProbeArray->mPacingTransaction, mUpdatingFace, mRadiancePass});
+        mMetalProbeArray->mPacingTransaction = 0;
+    }
+#endif
     mUpdatingProbe = nullptr;
     mUpdatingFace = 0;
 
@@ -2139,6 +2355,7 @@ void LLReflectionMapManager::abandonProbeUpdate()
 
 void LLReflectionMapManager::doProbeUpdate()
 {
+    ALProbeForensics::Scope forensic("cpu2_transaction");
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DISPLAY;
     llassert(mUpdatingProbe != nullptr);
 
@@ -2163,6 +2380,9 @@ void LLReflectionMapManager::doProbeUpdate()
         if (isRadiancePass())
         {
             mUpdatingProbe->mComplete = true;
+#if LL_DARWIN
+            if (ProbeTrace::pacingEnabled()) mMetalProbeArray->mPacingTransaction = 0;
+#endif
             mUpdatingProbe = nullptr;
             mRadiancePass = false;
         }
@@ -2195,9 +2415,46 @@ bool LLReflectionMapManager::updateProbeFace(
     gPipeline.mRT = &gPipeline.mAuxillaryRT;
 
 #if LL_DARWIN
+    const bool pacing = ProbeTrace::pacingEnabled();
+    const ProbeTrace::FrameTag face_tag{gFrameCount, ProbeTrace::ViewKind::ordinary_probe, S32(face)};
+    std::optional<ALMetalDiagnosticFrameScope> face_scope;
+    if (pacing) face_scope.emplace(face_tag);
+    const auto started = pacing ? ProbeTrace::machTimeNs() : 0;
+    const auto cpu_start = pacing ? pacingProbeCPU() : 0;
+    U64 world_begin = 0, world_end = 0;
+    const auto& mirror = *mMetalProbeArray;
+    const auto tx = realtime_capture ? 0 : mirror.mPacingTransaction;
+    const bool radiance = isRadiancePass();
+    ALProbeForensics::Scope forensic("cpu2_face");
+    if (ProbeTrace::forensicsTier() >= 3)
+        ALProbeForensics::mark(3, tx, pacingProbeId(probe), face, radiance);
+    bool native_face_published = false;
     const bool native_face_capture =
         gPipeline.beginMetalReflectionProbeFaceCapture(
-            probe, face, isRadiancePass(), realtime_capture);
+            probe, face, radiance, realtime_capture);
+    const U64 sequence = native_face_capture ? mirror.mNativeCaptureSequence : 0;
+    ProbeObservation report{[&] {
+        if (!pacing) return;
+        const U64 cpu_end = pacingProbeCPU();
+        const auto ended = ProbeTrace::machTimeNs();
+        const bool last = face == 5 && radiance && native_face_published;
+        const U64 flags = U64(probe == mDefaultProbe) | (U64(probe->mPriority != 0) << 1) |
+            (U64(probe->getIsDynamic()) << 2) | (U64(probe->mComplete) << 3) |
+            (U64(probe->mOccluded) << 4) | (U64(probe->mOutOfView) << 5) |
+            (U64(native_face_capture) << 6) | (U64(native_face_published) << 7) |
+            (U64(tx && mirror.mPacingStartFrame == gFrameCount) << 8) | (U64(last) << 9) |
+            (U64(realtime_capture) << 10);
+        ProbeTrace::recordMetrics(face_tag, "aba_probe_face", {tx, pacingProbeId(probe),
+            U64(probe->mCubeIndex), face, radiance, flags, started, ended});
+        const auto& plan = gPipeline.resourcePlan();
+        constexpr auto pack = ALRenderResourcePlan::Pack::Probe;
+        const auto& shadow = plan.desc(ALRenderResourcePlan::sunShadow(pack, 0));
+        ProbeTrace::recordMetrics(face_tag, "aba_probe_detail", {tx,
+            std::bit_cast<U32>(probe->mDistance), mProbeResolution * mSuperSample,
+            shadow ? shadow->width : 0u, plan.sunCascades(pack), world_begin, world_end, sequence});
+        ProbeTrace::recordMetrics(face_tag, "aba_probe_face_cpu", {tx, cpu_start, cpu_end,
+            mirror.mNativeValidFaces, bool(mirror.mNativeSHPending), bool(mMetalDefaultProbe->mNativePendingRadiance)});
+    }};
     if (!native_face_capture)
     {
         // Native publication is the only probe authority. Warming or missing
@@ -2206,7 +2463,7 @@ bool LLReflectionMapManager::updateProbeFace(
         gPipeline.mRT = &gPipeline.mMainRT;
         return false;
     }
-    bool native_face_published = false;
+    if (pacing) world_begin = ProbeTrace::machTimeNs();
 #endif
 
     mLightScale = 1.f;
@@ -2237,6 +2494,7 @@ bool LLReflectionMapManager::updateProbeFace(
     }
 
 #if LL_DARWIN
+    if (pacing) world_end = ProbeTrace::machTimeNs();
     if (native_face_capture)
     {
         native_face_published =
@@ -2316,6 +2574,10 @@ void LLReflectionMapManager::updateNeighbors(LLReflectionMap* probe)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DISPLAY;
 
+#if LL_DARWIN
+    ProbeStage stages(mMetalProbeArray->mPacingTransaction);
+    ProbeObservation report{[&] { stages.finish(ProbeStage::neighbors, true); }};
+#endif
     // Recorded whether or not there is a list to build. The default probe never has neighbours,
     // and without this it would report itself stale on every frame forever.
     probe->mNeighborOrigin = probe->mOrigin;
@@ -2749,6 +3011,9 @@ void LLReflectionMapManager::initReflectionMaps()
 #endif
 
         // reset probe state
+#if LL_DARWIN
+        if (ProbeTrace::pacingEnabled()) mMetalProbeArray->mPacingTransaction = 0;
+#endif
         mUpdatingFace = 0;
         mUpdatingProbe = nullptr;
         mRadiancePass = false;

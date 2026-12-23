@@ -9,6 +9,9 @@
  */
 
 #include "almetalsurface.h"
+#include "almetaldiagnostictelemetry.h"
+#include "almetalpacingbaseline.h"
+#include <bit>
 #include "almetalpairedpresentationpolicy.h"
 #include "almetalsurfacecallback.h"
 #include "almetalsurfacehandoff.h"
@@ -65,8 +68,10 @@
 
 @end
 
+namespace D = ALMetalDiagnosticTelemetry;
 namespace
 {
+    std::atomic<std::uint64_t> next_pacing_layer{1};
     void setError(std::string* destination, const std::string& message)
     {
         if (destination)
@@ -783,6 +788,12 @@ struct ALMetalSurface::Impl
     // Heap block is created once with the Surface, never inside a frame. Metal
     // retains this same block when ordinary output requests observation.
     MTLDrawablePresentedHandler fps_presented = nil;
+    // Once per layer/session. Metal's drawableID starts at zero and is
+    // monotonic only within this layer. Neither block owns a drawable.
+    const std::uint64_t pacing_layer = next_pacing_layer.fetch_add(1, std::memory_order_relaxed);
+    std::uint64_t pacing_session = 0, baseline_epoch = 0;
+    MTLDrawablePresentedHandler pacing_presented = nil;
+    MTLDrawablePresentedHandler baseline_presented = nil;
     std::shared_ptr<PairedPresentationState> paired;
     std::unique_ptr<ALMetalDeferredPresenter> deferred;
     std::uint64_t deferred_generation = 0, deferred_unavailable_generation = 0;
@@ -1024,8 +1035,16 @@ ALMetalPresentedFPS::Snapshot ALMetalSurface::presentationStats(bool enabled,
     // interval work is introduced in a presentation callback or service tick.
     const double now = CACurrentMediaTime();
     mImpl->fps->setEnabled(enabled, now);
-    return enabled ? mImpl->fps->snapshot(now, include_intervals, history)
-                   : ALMetalPresentedFPS::Snapshot{};
+    const auto stats = enabled ? mImpl->fps->snapshot(now, include_intervals, history)
+                               : ALMetalPresentedFPS::Snapshot{};
+    if (D::pacingEnabled())
+        D::recordMetrics(D::currentFrameTag(), "aba_stat_clock", {
+            static_cast<std::uint64_t>(now * 1.e9), enabled, include_intervals,
+            std::bit_cast<std::uint64_t>(stats.fps),
+            std::bit_cast<std::uint64_t>(stats.mean_interval_seconds),
+            std::bit_cast<std::uint64_t>(stats.median_interval_seconds),
+            std::bit_cast<std::uint64_t>(stats.mean_jitter_seconds), stats.interval_samples});
+    return stats;
 }
 
 bool ALMetalSurface::resizeFromWindow(std::string* error)
@@ -1305,7 +1324,15 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
                     std::chrono::ceil<std::chrono::milliseconds>(remaining));
             }
         }
+        const auto acquisition_start = D::pacingEnabled() ? D::machTimeNs() : 0;
         id<CAMetalDrawable> drawable = [mImpl->layer nextDrawable];
+        if (acquisition_start)
+        {
+            const auto acquisition_end = D::machTimeNs();
+            D::recordMetrics(D::currentFrameTag(), "pacing_drawable",
+                {mImpl->pacing_layer, drawable.drawableID, acquisition_start, acquisition_end,
+                 drawable != nil, mInfo.generation, mInfo.maximum_drawable_count, mInfo.display_sync_enabled});
+        }
         if (!drawable)
         {
             setError(error, "CAMetalLayer returned no drawable (window may be occluded or drawable-starved)");
@@ -1444,6 +1471,35 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
     {
         [drawable.mImpl->drawable addPresentedHandler:mImpl->fps_presented];
     }
+    // A one-session reusable observation block keeps async delivery
+    // independent of the UI statistics switch and of the current frame.
+    const auto session = D::pacingSession();
+    if (session)
+    {
+        if (session != mImpl->pacing_session)
+        {
+            mImpl->pacing_session = session;
+            const auto layer = mImpl->pacing_layer;
+            mImpl->pacing_presented = ^(id<MTLDrawable> value) {
+                const auto received = D::machTimeNs();
+                D::pacingCallback(session, "pacing_presented", {layer, value.drawableID,
+                    std::bit_cast<std::uint64_t>(value.presentedTime), received});
+            };
+        }
+        [drawable.mImpl->drawable addPresentedHandler:mImpl->pacing_presented];
+    }
+    else if (const auto epoch = ALMetalPacingBaseline::active.load(std::memory_order_relaxed))
+    {
+        if (epoch != mImpl->baseline_epoch)
+        {
+            mImpl->baseline_epoch = epoch;
+            mImpl->baseline_presented = ^(id<MTLDrawable> value) {
+                ALMetalPacingBaseline::observe(epoch, value.presentedTime);
+            };
+        }
+        [drawable.mImpl->drawable addPresentedHandler:mImpl->baseline_presented];
+    }
+    const auto present_begin = session ? D::machTimeNs() : 0;
     // This duration applies to the PREVIOUS drawable. There is no
     // CAMetalDisplayLink in this existing presentation owner.
     if (absolute_host_time > 0.)
@@ -1452,6 +1508,14 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
         [native_command presentDrawable:drawable.mImpl->drawable
                  afterMinimumDuration:previous_minimum_duration];
     else [native_command presentDrawable:drawable.mImpl->drawable];
+    if (session)
+    {
+        const auto present_end = D::machTimeNs();
+        D::recordMetrics(D::currentFrameTag(), "pacing_present",
+            {mImpl->pacing_layer, drawable.mImpl->drawable.drawableID, command_buffer.diagnosticCommandID(),
+             present_begin, present_end, mInfo.generation, mImpl->fps->enabled(),
+             absolute_host_time > 0. ? 2u : previous_minimum_duration > 0. ? 1u : 0u});
+    }
     if (!command_buffer.endResourcePass(resource_pass, error)) return false;
     drawable.mImpl->presented = true;
     return true;

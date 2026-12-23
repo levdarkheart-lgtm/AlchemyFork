@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "alprobeforensics.h"
 #include "llvieweroctree.h"
 #include "llviewerregion.h"
 #include "pipeline.h"
@@ -1392,8 +1393,11 @@ void LLViewerOctreeCull::traverse(const OctreeNode* n)
 {
     LLViewerOctreeGroup* group = (LLViewerOctreeGroup*) n->getListener(0);
 
+    auto* visits = ALProbeForensics::Visits::octree;
+    if (visits) ++(*visits)[1];
     if (earlyFail(group))
     {
+        if (visits) ++(*visits)[2];
         return;
     }
 
@@ -1405,6 +1409,7 @@ void LLViewerOctreeCull::traverse(const OctreeNode* n)
     else
     {
         mRes = frustumCheck(group);
+        if (visits && !mRes) ++(*visits)[3];
 
         if (mRes)
         { //at least partially in, run on down
@@ -1546,8 +1551,11 @@ void LLViewerOctreeCull::visit(const OctreeNode* branch)
 
     preprocess(group);
 
+    auto* visits = ALProbeForensics::Visits::octree;
+    if (visits) ++(*visits)[4];
     if (checkObjects(branch, group))
     {
+        if (visits) ++(*visits)[5];
         processGroup(group);
     }
 }

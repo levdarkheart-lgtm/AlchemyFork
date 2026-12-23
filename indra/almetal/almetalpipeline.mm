@@ -9,6 +9,7 @@
  */
 
 #include "almetalpipeline.h"
+#include "almetaldiagnostictelemetry.h"
 #include "almetalpipelinecache.h"
 #include <CommonCrypto/CommonDigest.h>
 #include "almetalstagetiming.h"
@@ -30,6 +31,12 @@
 namespace
 {
     namespace RP = ALMetalResourcePlanning;
+    namespace D = ALMetalDiagnosticTelemetry;
+    void observePipeline(unsigned kind, std::uint64_t begin, bool success, bool cached = false)
+    {
+        if (begin) D::recordMetrics(D::currentFrameTag(), "fx_pipeline",
+            {kind, begin, D::machTimeNs(), D::forensicsThread(), success, cached});
+    }
     struct ResourcePassGuard
     {
         ALMetalCommandBuffer* command = nullptr;
@@ -462,7 +469,9 @@ std::unique_ptr<ALMetalShaderLibrary> ALMetalShaderLibrary::loadFile(
         NSError* native_error = nil;
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device.nativeHandle();
         NSURL* url = [NSURL fileURLWithPath:toNSString(path)];
+        const auto begin = D::forensicsEnabled() ? D::machTimeNs() : 0;
         id<MTLLibrary> library = [native_device newLibraryWithURL:url error:&native_error];
+        observePipeline(1, begin, library != nil);
         if (!library)
         {
             setError(error, describeError(native_error));
@@ -495,9 +504,11 @@ std::unique_ptr<ALMetalShaderLibrary> ALMetalShaderLibrary::compileSource(
         options.preserveInvariance = YES;
         NSError* native_error = nil;
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device.nativeHandle();
+        const auto begin = D::forensicsEnabled() ? D::machTimeNs() : 0;
         id<MTLLibrary> library = [native_device newLibraryWithSource:toNSString(source)
                                                              options:options
                                                                error:&native_error];
+        observePipeline(2, begin, library != nil);
         if (!library)
         {
             setError(error, describeError(native_error));
@@ -727,15 +738,18 @@ std::unique_ptr<ALMetalRenderPipeline> ALMetalRenderPipeline::create(
 
         NSError* native_error = nil;
         id<MTLRenderPipelineState> state;
+        const auto begin = D::forensicsEnabled() ? D::machTimeNs() : 0;
         if (device.pipelineCache().enabled())
         {
             state = (__bridge_transfer id<MTLRenderPipelineState>)device.pipelineCache()
                 .createRenderPipeline((__bridge void*)native_descriptor, error);
+            observePipeline(3, begin, state != nil, true);
             if (!state) return nullptr;
         }
         else
         {
             state = [native_device newRenderPipelineStateWithDescriptor:native_descriptor error:&native_error];
+            observePipeline(3, begin, state != nil);
         }
         if (!state)
         {
@@ -802,6 +816,7 @@ std::unique_ptr<ALMetalComputePipeline> ALMetalComputePipeline::create(
         NSError* native_error = nil;
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device.nativeHandle();
         id<MTLComputePipelineState> state;
+        const auto begin = D::forensicsEnabled() ? D::machTimeNs() : 0;
         if (device.pipelineCache().enabled())
         {
             MTLComputePipelineDescriptor* native_descriptor = [[MTLComputePipelineDescriptor alloc] init];
@@ -810,11 +825,13 @@ std::unique_ptr<ALMetalComputePipeline> ALMetalComputePipeline::create(
             // Keep that selection contract for selective shader validation.
             state = (__bridge_transfer id<MTLComputePipelineState>)device.pipelineCache()
                 .createComputePipeline((__bridge void*)native_descriptor, error);
+            observePipeline(4, begin, state != nil, true);
             if (!state) return nullptr;
         }
         else
         {
             state = [native_device newComputePipelineStateWithFunction:function error:&native_error];
+            observePipeline(4, begin, state != nil);
         }
         if (!state)
         {
@@ -1071,6 +1088,7 @@ ALMetalRenderEncoder::~ALMetalRenderEncoder()
     if (mImpl && mImpl->encoder && !mImpl->ended)
     {
         [mImpl->encoder endEncoding];
+        if (mImpl->resources) mImpl->resources->encoderObservation.end();
         mImpl->publishCounts();
         mImpl->ended = true;
         if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
@@ -1093,7 +1111,7 @@ std::unique_ptr<ALMetalRenderEncoder> ALMetalRenderEncoder::begin(
         }
         ResourcePassGuard resource_guard{&command_buffer};
         if (!command_buffer.beginResourcePass(RP::Pass::render, resource_guard.pass, error)) return nullptr;
-        if (!render_pass.registerResourceUses(command_buffer, error)) return nullptr;
+        if (!render_pass.registerResourceUses(command_buffer, resource_guard.pass, error)) return nullptr;
         id<MTLCommandBuffer> command = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForEncoding();
         MTLRenderPassDescriptor* original =
             (__bridge MTLRenderPassDescriptor*)render_pass.nativeHandle();
@@ -1122,6 +1140,7 @@ std::unique_ptr<ALMetalRenderEncoder> ALMetalRenderEncoder::begin(
             }
         }
         id<MTLRenderCommandEncoder> encoder = nil;
+        command_buffer.observeEncoderBegin();
         @try
         {
             encoder = [command renderCommandEncoderWithDescriptor:descriptor];
@@ -1793,6 +1812,7 @@ bool ALMetalRenderEncoder::end(std::string* error)
         return false;
     }
     [mImpl->encoder endEncoding];
+    if (mImpl->resources) mImpl->resources->encoderObservation.end();
     mImpl->publishCounts();
     mImpl->ended = true;
     if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
@@ -1892,6 +1912,7 @@ ALMetalComputeEncoder::~ALMetalComputeEncoder()
     if (mImpl && mImpl->encoder && !mImpl->ended)
     {
         [mImpl->encoder endEncoding];
+        if (mImpl->resources) mImpl->resources->encoderObservation.end();
         mImpl->ended = true;
         if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
             mImpl->resources->invalidate();
@@ -1924,6 +1945,7 @@ std::unique_ptr<ALMetalComputeEncoder> ALMetalComputeEncoder::begin(
             catch (...) { timed_pass.reset(); }
         }
         id<MTLComputeCommandEncoder> encoder = nil;
+        command_buffer.observeEncoderBegin();
         if (timed_pass)
         {
             @try
@@ -2066,6 +2088,7 @@ bool ALMetalComputeEncoder::end(std::string* error)
         return false;
     }
     [mImpl->encoder endEncoding];
+    if (mImpl->resources) mImpl->resources->encoderObservation.end();
     mImpl->ended = true;
     if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
     { mImpl->resources->invalidate(); return false; }

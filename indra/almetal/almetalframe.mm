@@ -9,6 +9,8 @@
  */
 
 #include "almetalframe.h"
+#include "almetaldiagnostictelemetry.h"
+#include <bit>
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -20,8 +22,10 @@
 #include <set>
 #include <utility>
 
+namespace D = ALMetalDiagnosticTelemetry;
 namespace
 {
+    std::atomic<std::uint64_t> next_scheduler_id{1};
     void setError(std::string* destination, const std::string& message)
     {
         if (destination)
@@ -60,6 +64,7 @@ namespace
         dispatch_semaphore_t available = nullptr;
         dispatch_group_t active = nullptr;
         std::uint32_t maximum_in_flight = 0;
+        const std::uint64_t scheduler_id = next_scheduler_id.fetch_add(1, std::memory_order_relaxed);
         std::atomic<std::uint64_t> next_serial{1};
         std::atomic<std::uint64_t> begun{0};
         std::atomic<std::uint64_t> submitted{0};
@@ -91,8 +96,9 @@ namespace
     }
 
     void completeSubmission(const std::shared_ptr<FrameState>& state,
-                            std::uint64_t serial)
+                            std::uint64_t serial, std::uint64_t pacing_session)
     {
+        std::uint64_t through = 0;
         {
             std::lock_guard<std::mutex> lock(state->completion_mutex);
             if (serial == state->completed_through + 1)
@@ -116,8 +122,12 @@ namespace
                 // callback delivery is observed out of order.
                 state->completed_out_of_order.insert(serial);
             }
+            through = state->completed_through;
         }
         state->completion_changed.notify_all();
+        if (pacing_session)
+            D::pacingCallback(pacing_session, "pacing_retire", {serial, through,
+                state->in_flight.load(std::memory_order_relaxed), state->scheduler_id});
     }
 }
 
@@ -235,13 +245,25 @@ std::unique_ptr<ALMetalFrame> ALMetalFrameScheduler::beginFrame(
         setError(error, "Metal frame scheduler is unavailable");
         return nullptr;
     }
-    if (dispatch_semaphore_wait(mImpl->state->available, deadline(timeout_milliseconds)) != 0)
+    const auto pacing = D::pacingEnabled();
+    const auto before = pacing ? mImpl->state->in_flight.load(std::memory_order_relaxed) : 0;
+    const auto start = pacing ? D::machTimeNs() : 0;
+    const auto result = dispatch_semaphore_wait(mImpl->state->available, deadline(timeout_milliseconds));
+    const auto end = pacing ? D::machTimeNs() : 0;
+    const auto report_slot = [&](std::uint64_t serial) {
+        D::recordMetrics(D::currentFrameTag(), "pacing_slot",
+            {start, end, before, mImpl->state->in_flight.load(std::memory_order_relaxed),
+             mImpl->state->maximum_in_flight, lastSubmittedSerial(), result == 0, serial});
+    };
+    if (result != 0)
     {
+        if (pacing) report_slot(0);
         setError(error, "Timed out waiting for a Metal frame slot");
         return nullptr;
     }
 
     const std::uint64_t serial = mImpl->state->next_serial.fetch_add(1);
+    if (pacing) report_slot(serial);
     std::string command_label = label.empty()
         ? "Alchemy frame " + std::to_string(serial)
         : label;
@@ -256,6 +278,7 @@ std::unique_ptr<ALMetalFrame> ALMetalFrameScheduler::beginFrame(
     frame_impl->state = mImpl->state;
     frame_impl->command_buffer = std::move(command);
     frame_impl->serial = serial;
+    std::uint32_t available = 0;
     {
         std::lock_guard<std::mutex> lock(mImpl->state->slot_mutex);
         for (std::uint32_t slot = 0; slot < mImpl->state->maximum_in_flight; ++slot)
@@ -264,10 +287,15 @@ std::unique_ptr<ALMetalFrame> ALMetalFrameScheduler::beginFrame(
             {
                 frame_impl->slot = slot;
                 mImpl->state->available_slots &= ~(1u << slot);
+                available = mImpl->state->available_slots;
                 break;
             }
         }
     }
+    if (pacing)
+        D::recordMetrics(D::currentFrameTag(), "pacing_slot_owner",
+            {frame_impl->command_buffer->diagnosticCommandID(), serial, frame_impl->slot,
+             static_cast<std::uint64_t>(std::popcount(available)), mImpl->state->scheduler_id});
     mImpl->state->begun.fetch_add(1);
     return std::unique_ptr<ALMetalFrame>(new ALMetalFrame(std::move(frame_impl)));
 }
@@ -299,12 +327,18 @@ bool ALMetalFrameScheduler::submit(ALMetalFrame& frame, std::string* error)
     // Keep serial assignment and commit ordered together. beginFrame() may be
     // called ahead of another frame, or an encoder may abandon its slot; only
     // successful submission order is a safe GPU-lifetime timeline.
+    const auto pacing_session = D::pacingSession();
+    const auto observed = pacing_session && frame.mImpl->command_buffer->diagnosticTier()
+        ? frame.mImpl->command_buffer->diagnosticCommandID() : 0;
+    const auto lock_start = pacing_session ? D::machTimeNs() : 0;
     std::unique_lock<std::mutex> submission_lock(state->submission_mutex);
+    const auto lock_end = pacing_session ? D::machTimeNs() : 0;
     const std::uint64_t submission_serial =
         state->next_submission_serial++;
     dispatch_group_enter(state->active);
-    state->in_flight.fetch_add(1);
+    const auto before = state->in_flight.fetch_add(1);
     [native_command addCompletedHandler:^(id<MTLCommandBuffer> completed_command) {
+        const auto begin = observed ? D::machTimeNs() : 0;
         if (completed_command.status == MTLCommandBufferStatusCompleted)
         {
             state->completed.fetch_add(1);
@@ -315,19 +349,26 @@ bool ALMetalFrameScheduler::submit(ALMetalFrame& frame, std::string* error)
             std::lock_guard<std::mutex> lock(state->error_mutex);
             state->last_error = describeError(completed_command.error);
         }
-        completeSubmission(state, submission_serial);
+        completeSubmission(state, submission_serial, pacing_session);
         state->in_flight.fetch_sub(1);
         releaseSlot(state, slot);
         dispatch_group_leave(state->active);
+        if (observed) D::pacingCallback(pacing_session, "fx_retire",
+            {observed, begin, D::machTimeNs(), D::forensicsThread(), 3, state->scheduler_id, submission_serial});
     }];
 
-    if (!frame.mImpl->command_buffer->commit(error))
+    const bool submitted = frame.mImpl->command_buffer->commit(error);
+    if (pacing_session)
+        D::recordMetrics(D::currentFrameTag(), "pacing_submit",
+            {frame.mImpl->command_buffer->diagnosticCommandID(), submission_serial,
+             frame.serial(), slot, lock_start, lock_end, before, submitted});
+    if (!submitted)
     {
         state->in_flight.fetch_sub(1);
         dispatch_group_leave(state->active);
         releaseSlot(state, slot);
         frame.mImpl->owns_slot = false;
-        completeSubmission(state, submission_serial);
+        completeSubmission(state, submission_serial, pacing_session);
         return false;
     }
 
@@ -336,6 +377,12 @@ bool ALMetalFrameScheduler::submit(ALMetalFrame& frame, std::string* error)
     state->submitted.fetch_add(1);
     state->last_submitted_serial.store(
         submission_serial, std::memory_order_release);
+    if (observed)
+    {
+        submission_lock.unlock();
+        D::pacingCallback(pacing_session, "fx_scheduler_lock",
+            {observed, state->scheduler_id, submission_serial, D::machTimeNs()});
+    }
     return true;
 }
 
@@ -385,25 +432,38 @@ bool ALMetalFrameScheduler::waitForSubmission(
         return false;
     }
 
+    const auto pacing = D::pacingEnabled();
+    const auto before = pacing ? mImpl->state->in_flight.load(std::memory_order_relaxed) : 0;
+    const auto start = pacing ? D::machTimeNs() : 0;
+    const auto report_wait = [&](bool called, bool success) {
+        if (pacing)
+            D::recordMetrics(D::currentFrameTag(), "pacing_fence_wait",
+                {start, D::machTimeNs(), before, mImpl->state->in_flight.load(std::memory_order_relaxed),
+                 serial, called, success, submitted});
+    };
     std::unique_lock<std::mutex> lock(mImpl->state->completion_mutex);
     const auto complete = [&]() {
         return serial <= mImpl->state->completed_through;
     };
     if (complete())
     {
+        report_wait(false, true);
         return true;
     }
     if (timeout_nanoseconds == UINT64_MAX)
     {
         mImpl->state->completion_changed.wait(lock, complete);
+        report_wait(true, true);
         return true;
     }
     if (!mImpl->state->completion_changed.wait_for(
             lock, std::chrono::nanoseconds(timeout_nanoseconds), complete))
     {
+        report_wait(true, false);
         setError(error, "Timed out waiting for Metal submission completion");
         return false;
     }
+    report_wait(true, true);
     return true;
 }
 

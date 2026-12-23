@@ -1366,6 +1366,8 @@ void LLAppViewer::initMaxHeapSize()
 
 
 #if LL_DARWIN
+#include "alprobeforensics.h"
+#include "alframepacingaba.inl"
 namespace
 {
 namespace QD = ALMetalDiagnosticTelemetry;
@@ -1402,6 +1404,7 @@ public:
     explicit QuietDiagnosticIteration(LLAppViewer& app) noexcept : mApp(app)
     {
         alQuietDiagnosticsInitialize();
+        ALFramePacingABA::session().begin();
         // A bounded sink can disable between app iterations while its Metal
         // capture is still open. Cleanup must not depend on another enabled
         // telemetry iteration or display entry.
@@ -1413,6 +1416,11 @@ public:
         static std::uint64_t iteration = 0;
         mFrame.iteration_id = ++iteration;
         mFrame.begin_display_frame = gFrameCount;
+        if (QD::pacingEnabled())
+        {
+            mPacingFrame.emplace(QD::FrameTag{std::uint64_t(gFrameCount)+1, QD::ViewKind::main, -1});
+            ALProbeForensics::mark(1, 0, 0, 0, 0, unsigned(ALFramePacingABA::session().c.phase));
+        }
         mFrame.begin_startup_state = LLStartUp::getStartupState();
         mFrame.begin_teleport_state = gAgent.getTeleportState();
         mFrame.begin_flags = quiet_diagnostic_flags(app);
@@ -1437,6 +1445,13 @@ public:
             mFrame.end_startup_state >= STATE_STARTED && gPipeline.metalWorldPresentationCurrent();
         mFrame.quality = gSavedSettings.getU32("RenderQualityPerformance");
         QD::recordFrame(mFrame);
+        if (QD::pacingEnabled())
+        {
+            if (mFrame.end_mach_ns - mFrame.start_mach_ns > 60000000)
+                ALProbeForensics::mark(7);
+            ALFramePacingABA::queue(6);
+            ALFramePacingABA::session().end(mFrame);
+        }
         alQuietDiagnosticsHeartbeat(gFrameCount, gTeleportDisplay ||
             gAgent.getTeleportState() != LLAgent::TELEPORT_NONE || gDisconnected ||
             mApp.logoutRequestSent() || LLApp::isExiting(),
@@ -1451,6 +1466,7 @@ public:
 private:
     LLAppViewer& mApp;
     QD::FrameRecord mFrame;
+    std::optional<ALMetalDiagnosticFrameScope> mPacingFrame;
     int mUncaught = 0;
     bool mEnabled = false;
 };
@@ -1573,6 +1589,14 @@ bool LLAppViewer::doFrame()
             interval = F64(now - last_graphics_admission_us) * 1.e-6;
         last_graphics_admission_us = now;
         coalesced_since_admission = false;
+        if (QD::pacingEnabled())
+        {
+            auto& pacing = ALFramePacingABA::session();
+            pacing.interval = std::isfinite(interval) && interval > 0. && interval < 1.e9
+                ? static_cast<std::uint64_t>(interval * 1.e9) : 0;
+            pacing.priorCpu = ALNativeFrameBudget::instance().snapshot().required_main_cpu_ns;
+            ALFramePacingABA::queue(0);
+        }
         native_frame_plan.emplace(interval,
             static_cast<U64>(minimum_headroom_mib) * 1024 * 1024, ordinary_native_world());
     }
@@ -1622,7 +1646,10 @@ bool LLAppViewer::doFrame()
             if (gViewerWindow)
             {
                 LL_PROFILE_ZONE_NAMED_CATEGORY_APP("System Messages");
-                gViewerWindow->getWindow()->processMiscNativeEvents();
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_native_events");
+                    gViewerWindow->getWindow()->processMiscNativeEvents();
+                }
             }
 
             {
@@ -1638,7 +1665,10 @@ bool LLAppViewer::doFrame()
                     LL_WARNS() << " Someone took over my signal/exception handler (post messagehandling)!" << LL_ENDL;
                 }
 
-                gViewerWindow->getWindow()->gatherInput();
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_input_events");
+                    gViewerWindow->getWindow()->gatherInput();
+                }
             }
 
             //memory leaking simulation
@@ -1744,6 +1774,8 @@ bool LLAppViewer::doFrame()
             if (!LLApp::isExiting() && gViewerWindow)
             {
                 const auto run_post_graphics = [&] {
+                    ALFramePacingABA::Span post_span("cpu_post_graphics");
+                    ALFramePacingABA::queue(4);
                     if (routine_diagnostics)
                     {
                         ALNativeFramePlan::observeMainCompletion(
@@ -1766,6 +1798,7 @@ bool LLAppViewer::doFrame()
                             ALQuietDiagnosticSpan quiet_probes("cpu_ordinary_probes");
 #endif
                             gPipeline.mReflectionMapManager.update();
+                            ALFramePacingABA::queue(5);
                         }
                         LLFloaterSnapshot::update(); // take snapshots
                         LLFloaterSimpleSnapshot::update();
@@ -1790,8 +1823,16 @@ bool LLAppViewer::doFrame()
                     {
                         ALQuietDiagnosticSpan quiet_display("cpu_display_and_end_frame");
 #endif
-                    display();
-                    display_end_frame();
+                    ALFramePacingABA::queue(1);
+                    {
+                        ALFramePacingABA::Span pacing_display("cpu_display");
+                        display();
+                    }
+                    {
+                        ALFramePacingABA::Span pacing_end("cpu_display_end_frame");
+                        display_end_frame();
+                    }
+                    ALFramePacingABA::queue(3);
 #if LL_DARWIN
                     }
 #endif
@@ -1799,6 +1840,13 @@ bool LLAppViewer::doFrame()
                     if (ALMetalDiagnosticTelemetry::enabled())
                     {
                         const auto pressure = ALNativeFrameBudget::instance().snapshot();
+                        if (QD::pacingEnabled())
+                        {
+                            QD::recordMetrics({gFrameCount,QD::ViewKind::main,-1},"aba_budget",
+                                {pressure.frame,ALFramePacingABA::session().interval,pressure.required_main_cpu_ns,
+                                pressure.required_main_gpu_pressure_ns,pressure.required_main_pressure_ns,
+                                pressure.main_busy,pressure.memory_pressure,pressure.previous_main_gpu_wait_non_cpu_ns});
+                        }
                         const std::uint64_t flags =
                             (pressure.main_busy ? 1ULL : 0ULL) |
                             (pressure.main_observations_open ? 2ULL : 0ULL) |
@@ -1825,6 +1873,8 @@ bool LLAppViewer::doFrame()
 #endif
                     if (copies_pending) deferred_post_graphics = true;
                     else run_post_graphics();
+                    if (QD::pacingEnabled() && native_frame_plan)
+                        ALFramePacingABA::session().optionalCpu = native_frame_plan->pacingOptionalCpu();
                 }
                 else
                 {
@@ -1857,14 +1907,20 @@ bool LLAppViewer::doFrame()
             {
                 LL_PROFILE_ZONE_NAMED_CATEGORY_APP("Yield");
                 LL_PROFILE_ZONE_NUM(iteration_yield);
-                ms_sleep(iteration_yield);
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_intentional_sleep");
+                    ms_sleep(iteration_yield);
+                }
             }
 
             if (gNonInteractive)
             {
                 S32 non_interactive_ms_sleep_time = 100;
                 LLAppViewer::getTextureCache()->pause();
-                ms_sleep(non_interactive_ms_sleep_time);
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_intentional_sleep");
+                    ms_sleep(non_interactive_ms_sleep_time);
+                }
             }
 
             // A native picker steals key focus but is serviced by this loop, so
@@ -1889,7 +1945,10 @@ bool LLAppViewer::doFrame()
                 if (milliseconds_to_sleep > 0)
                 {
                     LLPerfStats::RecordSceneTime T ( LLPerfStats::StatType_t::RENDER_SLEEP );
-                    ms_sleep(milliseconds_to_sleep);
+                    {
+                        ALFramePacingABA::Span pacing_span("cpu_intentional_sleep");
+                        ms_sleep(milliseconds_to_sleep);
+                    }
                     // also pause worker threads during this wait period
                     LLAppViewer::getTextureCache()->pause();
                 }
@@ -1897,14 +1956,20 @@ bool LLAppViewer::doFrame()
 
             if (mRandomizeFramerate)
             {
-                ms_sleep(ll_rand(200));
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_intentional_sleep");
+                    ms_sleep(ll_rand(200));
+                }
             }
 
             if (mPeriodicSlowFrame
                 && (gFrameCount % 10 == 0))
             {
                 LL_INFOS() << "Periodic slow frame - sleeping 500 ms" << LL_ENDL;
-                ms_sleep(500);
+                {
+                    ALFramePacingABA::Span pacing_span("cpu_intentional_sleep");
+                    ms_sleep(500);
+                }
             }
 
             S32 total_work_pending = 0;
@@ -1914,7 +1979,10 @@ bool LLAppViewer::doFrame()
                 S32 io_pending = 0;
                 F32 max_time = llmin(gFrameIntervalSeconds.value() *10.f, 1.f);
 
-                work_pending += updateTextureThreads(max_time);
+                {
+                    ALFramePacingABA::Span texture_threads("cpu_texture_threads");
+                    work_pending += updateTextureThreads(max_time);
+                }
 
                 {
                     LL_PROFILE_ZONE_NAMED_CATEGORY_APP("LFS Thread");
@@ -1932,6 +2000,7 @@ bool LLAppViewer::doFrame()
 
             {
                 LL_PROFILE_ZONE_NAMED_CATEGORY_APP("df gMeshRepo");
+                ALFramePacingABA::Span mesh_update("cpu_mesh_update");
                 gMeshRepo.update() ;
             }
 
@@ -5816,7 +5885,10 @@ void LLAppViewer::idle()
 
     LLGLTFMaterialList::flushUpdates();
 
-    LLImageGL::updateClass();
+    {
+        ALFramePacingABA::Span pacing_span("cpu_texture_class");
+        LLImageGL::updateClass();
+    }
     LLUIImage::updateClass();
 
     // Service the WorkQueue we use for replies from worker threads.
@@ -5830,7 +5902,10 @@ void LLAppViewer::idle()
         ? llclamp(configured_main_work_ms, 0.f, 1000.f) : 1.f;
     const auto main_work_duration = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::duration<double, std::milli>(main_work_ms));
-    gMainloopWork.runFor(main_work_duration);
+    {
+        ALFramePacingABA::Span pacing_span("cpu_main_thread_tasks");
+        gMainloopWork.runFor(main_work_duration);
+    }
 
     // Cap out-of-control frame times
     // Too low because in menus, swapping, debugger, etc.
@@ -5995,7 +6070,10 @@ void LLAppViewer::idle()
         // floating throughout the various object lists.
         //
         idleNameCache();
-        idleNetwork();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_network");
+            idleNetwork();
+        }
 
 
         // Check for away from keyboard, kick idle agents.
@@ -6041,7 +6119,10 @@ void LLAppViewer::idle()
     // updateUI() needs to be called even in case viewer disconected
     // since related notification still needs handling and allows
     // opening chat.
-    gViewerWindow->updateUI();
+    {
+        ALFramePacingABA::Span pacing_span("cpu_update_ui");
+        gViewerWindow->updateUI();
+    }
 
     if (gDisconnected)
     {
@@ -6087,7 +6168,10 @@ void LLAppViewer::idle()
     {
         if (!(logoutRequestSent() && hasSavedFinalSnapshot()))
         {
-            gObjectList.update(gAgent);
+            {
+                ALFramePacingABA::Span pacing_span("cpu_world_update");
+                gObjectList.update(gAgent);
+            }
         }
     }
 
@@ -6173,7 +6257,10 @@ void LLAppViewer::idle()
 
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_APP("world update");
-        gPipeline.updateMove();
+        {
+            ALFramePacingABA::Span pacing_span("cpu_spatial_updates");
+            gPipeline.updateMove();
+        }
     }
 
     LLWorld::getInstance()->updateParticles();

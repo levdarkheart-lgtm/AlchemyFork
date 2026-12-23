@@ -53,6 +53,7 @@ struct Config
     std::uint64_t max_bytes = 64u * 1024u * 1024u;
     std::uint32_t ring_records = 8192;
     std::uint32_t writer_interval_ms = 20;
+    bool pacing = false;
 };
 
 struct Statistics
@@ -73,6 +74,19 @@ struct Statistics
 bool start(const Config& config, std::string* error = nullptr) noexcept;
 void stop() noexcept;
 bool enabled() noexcept;
+bool pacingEnabled() noexcept;
+// Selected only by the owner of a live pacing recording. The value is reset
+// at start and pinned to individual commands at creation, not at callback.
+void setForensicsTier(unsigned tier) noexcept;
+unsigned forensicsTier() noexcept;
+inline bool forensicsEnabled() noexcept { return forensicsTier() != 0; }
+std::uint64_t forensicsThread() noexcept;
+// Includes uncommitted commands. Valid only in the same live pacing session.
+// Closing ordinary capture admission and polling its publication are separate.
+std::uint64_t ordinaryOutstanding() noexcept;
+std::uint64_t pacingSession() noexcept;
+void pacingCallback(std::uint64_t session, const char* static_name,
+                    const std::array<std::uint64_t, 8>& values) noexcept;
 Statistics statistics() noexcept;
 
 // Nanoseconds from system mach_absolute_time, also the documented GPUStartTime
@@ -101,12 +115,14 @@ struct CommandToken
 };
 CommandToken commandCreateBegin(const char* label) noexcept;
 bool commandTokenActive(CommandToken token) noexcept;
+void commandMetric(CommandToken token, const char* static_name,
+                   const std::array<std::uint64_t, 8>& values) noexcept;
 void commandCreateEnd(CommandToken token, bool created) noexcept;
 void commandCommitBegin(CommandToken token) noexcept;
 void commandCommitEnd(CommandToken token) noexcept;
 void commandCompleted(CommandToken token, std::uint32_t native_status,
                       double gpu_start_seconds, double gpu_end_seconds,
-                      std::int64_t native_error_code = 0) noexcept;
+                      std::int64_t native_error_code = 0, std::uint64_t received_ns = 0) noexcept;
 void commandAbandoned(CommandToken token) noexcept;
 // Observe only an already-requested wrapper wait. A zero token denotes a
 // command created outside this session; caller scope is still recorded.

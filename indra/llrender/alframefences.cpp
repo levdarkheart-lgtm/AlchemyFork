@@ -19,6 +19,7 @@
 #include "alframefences.h"
 
 #include "almetalframe.h"
+#include "almetaldiagnostictelemetry.h"
 #include "lltimer.h"
 
 #include <string>
@@ -119,7 +120,12 @@ bool ALFrameFences::wait(U32 frame, U64 timeout_ns, bool* stalled)
     ++mCalls;
     ++mFrameCalls;
     std::string error;
-    if (!mScheduler->waitForSubmission(submission, timeout_ns, &error))
+    namespace D = ALMetalDiagnosticTelemetry;
+    const auto wait_begin = D::pacingEnabled() ? D::machTimeNs() : 0;
+    const bool success = mScheduler->waitForSubmission(submission, timeout_ns, &error);
+    if (wait_begin) D::recordMetrics(D::currentFrameTag(),"aba_reuse",
+        {wait_begin,D::machTimeNs(),submission,frame,mFrame,success});
+    if (!success)
     {
         return false;
     }
@@ -224,6 +230,10 @@ void ALFrameFences::endFrame(U32 frames_ahead)
     llassert(mSubmissions[slot] == 0);
     mSubmissions[slot] = mScheduler->lastSubmittedSerial();
 
+    namespace D = ALMetalDiagnosticTelemetry;
+    const auto pace_begin = D::pacingEnabled() ? D::machTimeNs() : 0;
+    const auto required = pace_begin && frames_ahead && mFrame > frames_ahead ?
+        mSubmissions[(mFrame-frames_ahead)%FRAMES] : 0;
     F64 paced = 0.0;
     bool behind = false;
     if (frames_ahead > 0 && mFrame > frames_ahead &&
@@ -231,6 +241,8 @@ void ALFrameFences::endFrame(U32 frames_ahead)
     {
         paced = pace(mFrame - frames_ahead, behind);
     }
+    if (pace_begin) D::recordMetrics(D::currentFrameTag(),"aba_fence",
+        {pace_begin,D::machTimeNs(),mSubmissions[slot],required,frames_ahead,mFrame,behind});
     if (frames_ahead > 0)
     {
         mSlack.endPaced(paced, behind);

@@ -124,6 +124,12 @@ public:
     // radius of this probe's affected area
     F32 mRadius = 16.f;
 
+#if LL_DARWIN
+    // Assigned on first observation by the main thread. The pacing recorder
+    // never retains a probe or exports object, account or pointer identities.
+    U64 mPacingAnonymousId = 0;
+#endif
+
     // last time this probe was updated (or when its update timer got reset)
     F64 mLastUpdateTime = 0.0;
 

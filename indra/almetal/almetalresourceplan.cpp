@@ -263,10 +263,25 @@ void Command::markOpaque() noexcept
     if (mStats.opaque || mStats.retired || mStats.submitted) return;
     mStats.opaque = true; ++mState->stats.opaque_uncommitted_commands; advanceReadEpoch();
 }
-bool Command::prepareSubmit() noexcept
+bool Command::prepareSubmit(SubmissionSample* sample, bool detailed) noexcept
 {
     std::lock_guard lock(mState->mutex);
     if (!mStats.valid || mStats.retired || mSubmitting || mStats.submitted || mActivePass) return false;
+    if (sample)
+    {
+        sample->stats = mStats;
+        sample->count = 0;
+        const auto limit = detailed ? 64u : 4u;
+        const auto scanned = std::min<std::size_t>(mUses.size(), 256);
+        for (std::size_t i = 0; i < scanned && sample->count < limit; ++i)
+        {
+            const auto& use = mUses[i];
+            if (!(detailed && i < 16) && !(use.access & 2u)) continue;
+            sample->uses[sample->count++] = {use.allocation->identity(), use.generation,
+                use.first_pass, use.last_pass, use.access, use.pass_kinds,
+                static_cast<unsigned>(use.allocation->description().kind)};
+        }
+    }
     mSubmitting = true; advanceReadEpoch(); return true;
 }
 bool Command::submitted(std::uint64_t serial) noexcept
