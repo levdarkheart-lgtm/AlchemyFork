@@ -28,6 +28,33 @@
 
 namespace ALScenePublicationNative
 {
+inline void observeImageLease(const ALMetalTexture* texture)
+{
+    if (auto* a = ALProbeIntervention::audit; a && texture && texture->descriptor().image_source)
+    {
+        const auto& v = texture->resourceView();
+        a->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::retained);
+    }
+}
+// Observe the typed members of an already retained, validated owner.
+// The tuple can contain unrelated generations. Never cast its void entries.
+inline void observeBatchLeases(const ALMetalWorldSimpleBatch& batch)
+{
+    for (U32 i = 0; i < batch.texture_count; ++i) observeImageLease(batch.diffuse_textures[i]);
+    observeImageLease(batch.normal_texture);
+    for (U32 i = 0; i < batch.material_slot_count; ++i)
+    {
+        observeImageLease(batch.materialSlots()[i].normal_texture);
+        observeImageLease(batch.materialSlots()[i].specular_texture);
+    }
+    for (U32 i = 0; i < batch.pbr_slot_count; ++i)
+    {
+        observeImageLease(batch.pbrSlots()[i].normal_texture);
+        observeImageLease(batch.pbrSlots()[i].orm_texture);
+        observeImageLease(batch.pbrSlots()[i].emissive_texture);
+    }
+}
+
 using ResourceCharge = ALNativeSourceWorkingSet::Resource::Charge;
 // Miss events count getter/factory calls, not unique objects, builds or
 // failures. The cold factory calls current() again inside extend(), so getter

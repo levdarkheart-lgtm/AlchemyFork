@@ -1483,37 +1483,11 @@ struct LLPipeline::MetalWorldSimpleCapture
         world_resources->retain(buffer.getMetalVertexBufferLease());
         world_resources->retain(buffer.getMetalIndexBufferLease());
     }
-    static void observeImageLease(const ALMetalTexture* texture)
-    {
-        if (auto* a = ALProbeIntervention::audit; a && texture && texture->descriptor().image_source)
-        {
-            const auto& v = texture->resourceView();
-            a->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::retained);
-        }
-    }
-    // Observe the typed members of an already retained, validated owner.
-    // The tuple can contain unrelated generations. Never cast its void entries.
-    static void observeBatchLeases(const ALMetalWorldSimpleBatch& batch)
-    {
-        for (U32 i = 0; i < batch.texture_count; ++i) observeImageLease(batch.diffuse_textures[i]);
-        observeImageLease(batch.normal_texture);
-        for (U32 i = 0; i < batch.material_slot_count; ++i)
-        {
-            observeImageLease(batch.materialSlots()[i].normal_texture);
-            observeImageLease(batch.materialSlots()[i].specular_texture);
-        }
-        for (U32 i = 0; i < batch.pbr_slot_count; ++i)
-        {
-            observeImageLease(batch.pbrSlots()[i].normal_texture);
-            observeImageLease(batch.pbrSlots()[i].orm_texture);
-            observeImageLease(batch.pbrSlots()[i].emissive_texture);
-        }
-    }
     void retainImage(const LLImageGL* image)
     {
         if (!image) return;
         auto lease = image->getMetalTextureLease();
-        observeImageLease(lease.get());
+        ALScenePublicationNative::observeImageLease(lease.get());
         world_resources->retain(std::move(lease));
     }
     void retainFetched(const ALMetalTerrainFetchedBindings& fetched)
