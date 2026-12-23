@@ -136,3 +136,32 @@ build, complete affected UI CTests and app/source/decoder checks follow. Release
 will use the merged immutable main SHA and a fresh alpha number after querying
 existing runs/releases/tags. Do not duplicate a dispatch or claim publication
 completion from a queued run.
+
+## Combined main candidate qualification
+
+Application source3533b97c4fa0c309552b6bb913ec145adf1bf131, version26.4.0.70302,
+retains the qualified two Tab files byte-for-byte from4abc9a1b0a and every other
+indra/tools input from maind7f74850b8. Canonical doctor/configure/full native
+build exit0; all117 llui CTest entries pass in77.21s with no skips. This includes
+actual query/Tab/Shift-Tab/component visibility and one numeric edit commit.
+Strict owned-graphics audit passes3678files/0blocking/0scan errors. Linker reports
+existing duplicate-library warnings, retained in the private build log.
+
+New app passes346ARM64/0invalid, exact full source SHA, sole PNJ receipt,
+SDK27.3/deployment26.0/imports and deep strict ad-hoc signature checks. Executable
+SHA689a20d136b0567151c0a2336f1116623b0b2d0a851634eb7025537a91e6e2cd;
+metallibd983d7df9ff717ac6c8fafaa6063092918aea9ed2b0e009db52f17dfebd35d50
+matches accepted Highlights. Initial abbreviated-SHA verifier argument is rejected
+before app inspection; the corrected full-SHA run passes, both receipts retained.
+The alpha30 verifier syntax creates no release/tag. No fresh owner viewer run,
+interactive acceptance, GPU performance or all-product test pass is claimed.
+Known unrelated broader GPU fixture failures stay in Issue172. No temporary
+instrumentation/helper or shared focus-policy change is included. Later receipt
+edits are documentation only. Owner explicitly directs push/merge/release despite
+no separately reported live Tab result; PPD873 retains that verification boundary.
+
+Latest published release is Alpha29, and recent manual release runs are all
+complete; alpha30 tag is absent. Next release is Alpha30/Alchemy Native Preview,
+publish=true, dispatched once after the exact approved main merge. GitHub plugin
+supports PR operations but lacks manual dispatch; the configured gh CLI actor is
+independently verified as levdarkheart-lgtm for that authorized workflow action.
