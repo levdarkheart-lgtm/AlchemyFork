@@ -101,8 +101,8 @@ TEST_CASE("almetal: ordinary probe material controls leave every excluded view b
         Fixture f;
         const std::uint8_t pixel[4]{225,70,20,255};
         const auto* image = f.texture(ALMetalPixelFormat::rgba8_unorm_srgb,1,pixel,4,true);
-        struct Cleanup { ~Cleanup() { PI::storage.reset(); } } cleanup;
-        PI::storage = std::make_unique<PI::Audit>();
+        struct Cleanup { ~Cleanup() { PI::storage().reset(); } } cleanup;
+        PI::storage() = std::make_unique<PI::Audit>();
         for (const unsigned family : {0u,1u,2u,3u,4u})
         {
             CAPTURE(family,available);

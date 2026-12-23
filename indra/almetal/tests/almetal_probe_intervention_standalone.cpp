@@ -27,7 +27,7 @@ int main()
         assert(p.simplify()==(eligible && m==4 && !rad));
     }
     assert(requested==Mode::baseline && current.pass==Pass::other && !recording.load());
-    storage = std::make_unique<Audit>();
+    storage() = std::make_unique<Audit>();
     requested = Mode::both;
     try
     {
@@ -43,7 +43,7 @@ int main()
             assert(!current.substitute() && !audit);
         }
         assert(current.substitute() && audit==initial);
-        std::thread other([] { assert(!audit && current.pass==Pass::other && !storage); });
+        std::thread other([] { assert(!audit && current.pass==Pass::other && !storage()); });
         other.join();
         for (auto k : {selected,bound,planned})
         {
@@ -74,6 +74,6 @@ int main()
         assert(audit->detail_rows==1 && !audit->detail && !audit->errors);
         std::fclose(audit->output);
     }
-    storage.reset();
+    storage().reset();
     std::puts("PASS modes, exclusions, pass, scope, abort, TLS, alias, generation, invalid, bounded output");
 }

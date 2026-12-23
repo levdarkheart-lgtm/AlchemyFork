@@ -111,7 +111,11 @@ struct Audit
         ++overflow;
     }
 };
-inline thread_local std::unique_ptr<Audit> storage;
+inline std::unique_ptr<Audit>& storage() noexcept
+{
+    static thread_local std::unique_ptr<Audit> value;
+    return value;
+}
 inline thread_local Audit* audit = nullptr;
 inline std::atomic<bool> recording{false};
 struct Observe
@@ -119,7 +123,7 @@ struct Observe
     Audit* previous = audit;
     explicit Observe(N tx) noexcept
     {
-        audit = tx && current.pass != Pass::other ? storage.get() : nullptr;
+        audit = tx && current.pass != Pass::other ? storage().get() : nullptr;
         if (audit) audit->reset(tx);
     }
     ~Observe() { audit = previous; }

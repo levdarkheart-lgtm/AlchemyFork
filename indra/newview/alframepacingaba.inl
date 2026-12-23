@@ -129,8 +129,8 @@ struct Session
         dir = directory;
         if (intervention())
         {
-            ALProbeIntervention::storage.reset(new (std::nothrow) ALProbeIntervention::Audit);
-            if (!ALProbeIntervention::storage) { dir.clear(); return; }
+            ALProbeIntervention::storage().reset(new (std::nothrow) ALProbeIntervention::Audit);
+            if (!ALProbeIntervention::storage()) { dir.clear(); return; }
             LL_INFOS("Metal") << "Probe resource trial armed, fixes 1 and 2 off" << LL_ENDL;
         }
         else if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
@@ -157,7 +157,7 @@ struct Session
     {
         if (intervention())
         {
-            auto& audit = *ALProbeIntervention::storage;
+            auto& audit = *ALProbeIntervention::storage();
             if (c.phase == resourceLead) audit.output = openNew("material.bin");
             audit.lead = c.phase >= resourceLead && c.phase < resourceNative &&
                          (unsigned(c.phase)-resourceLead)%2 == 0;
@@ -202,12 +202,12 @@ struct Session
             {
                 ALProbeIntervention::requested = ResourceMode::baseline;
                 ALProbeIntervention::recording.store(false);
-                if (auto* a = ALProbeIntervention::storage.get(); a && a->output)
+                if (auto* a = ALProbeIntervention::storage().get(); a && a->output)
                 {
                     if (std::fclose(a->output) || a->errors)
                         LL_WARNS("Metal") << "Probe resource detail incomplete" << LL_ENDL;
                 }
-                ALProbeIntervention::storage.reset();
+                ALProbeIntervention::storage().reset();
             }
             cameraYaw = 0.f;
             configureAccounting(false, false);
