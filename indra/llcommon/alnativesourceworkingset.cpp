@@ -67,7 +67,17 @@ struct ALNativeSourceWorkingSet::Impl
     static_assert(std::is_nothrow_copy_constructible_v<Entries::iterator>);
     static_assert(std::is_nothrow_move_constructible_v<Entries::iterator>);
     boost::unordered_flat_map<Identity, Entries::iterator, IdentityHash, IdentityEqual> lookup;
-    std::map<Weak, Accounting, std::owner_less<Weak>> resources;
+    using Ledger = std::map<Weak, Accounting, std::owner_less<Weak>>;
+    Ledger resources;
+    // A validated hit or the insertion position for a miss. Only the current
+    // retain stack owns these. No iterator becomes part of a resident entry.
+    struct Resolution
+    {
+        Ledger::iterator position;
+        Accounting* existing;
+        bool needsCharge() const noexcept { return !existing || !existing->full_references; }
+    };
+    static constexpr std::size_t inline_limit = 32;
     std::size_t max_entries;
     std::uint64_t max_bytes;
     std::uint32_t max_age;
@@ -297,6 +307,11 @@ bool ALNativeSourceWorkingSet::retain(
             if (status) return result(status > 0);
         }
         Impl::Entry candidate{state, requested, serial, frame, {}};
+        // Resolve small source tuples once. Larger group unions keep the
+        // original validation path and require no extra allocation.
+        std::array<Impl::Resolution, Impl::inline_limit> resolved;
+        bool prepared = resources.size() <= Impl::inline_limit;
+        std::uint64_t additional = 0;
         std::uint64_t source_bytes = 0;
         std::uint64_t referenced_source_bytes = 0, unreferenced_bytes = 0;
         constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
@@ -327,6 +342,8 @@ bool ALNativeSourceWorkingSet::retain(
                 if (duplicate->charge != Charge::full && resource.charge == Charge::full)
                 {
                     if (!charge_source(resource.bytes)) return result(reject());
+                    if (prepared && resolved[static_cast<std::size_t>(duplicate - candidate.resources.begin())].needsCharge())
+                        additional += resource.bytes;
                     duplicate->charge = Charge::full;
                 }
                 continue;
@@ -336,23 +353,35 @@ bool ALNativeSourceWorkingSet::retain(
             referenced_source_bytes += resource.bytes;
             if (resource.charge == Charge::full && !charge_source(resource.bytes))
                 return result(reject());
-            const auto existing = mImpl->resources.find(weak);
+            const auto position = mImpl->resources.lower_bound(weak);
+            // lower_bound excluded all smaller owners. The reverse order
+            // test distinguishes an equivalent owner from an insertion hint.
+            auto* existing = position != mImpl->resources.end() && !weak.owner_before(position->first)
+                ? &position->second : nullptr;
             // Native wrapper allocations have immutable capacity. An
             // inconsistent estimate must not silently under-account residency.
-            if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
+            if (existing && existing->bytes != resource.bytes)
             { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
-            if (existing == mImpl->resources.end())
+            if (!existing)
             {
                 if (resource.bytes > maximum - mImpl->referenced_bytes - unreferenced_bytes)
                 { ++mImpl->statistics.invalid_resources; return result(reject()); }
                 unreferenced_bytes += resource.bytes;
+            }
+            if (prepared)
+            {
+                auto& slot = resolved[candidate.resources.size()];
+                slot = {position, existing};
+                // Each increment is a subset of the checked source_bytes.
+                if (resource.charge == Charge::full && slot.needsCharge())
+                    additional += resource.bytes;
             }
             if (candidate.resources.empty()) candidate.resources.reserve(resources.size());
             candidate.resources.push_back({weak, resource.bytes, resource.charge});
         }
         if (!mImpl->max_entries)
         { ++mImpl->statistics.entry_disabled_rejections; return result(reject()); }
-        auto additional = mImpl->additionalBytes(candidate.resources);
+        if (!prepared) additional = mImpl->additionalBytes(candidate.resources);
         while (const auto mask = mImpl->capacityMask(additional))
         {
             ++mImpl->statistics.capacity_events[mask];
@@ -365,6 +394,10 @@ bool ALNativeSourceWorkingSet::retain(
             }
             ++mImpl->statistics.capacity_evictions;
             ++own_capacity_evictions;
+            // remove can erase nodes, change charge counts and synchronously
+            // invoke arbitrary producer callbacks (including clear/retain).
+            // No saved position or accounting pointer may be used afterward.
+            prepared = false;
             mImpl->remove(mImpl->entries.begin(), Impl::Event::capacity);
             const auto status = resume();
             if (status) return result(status > 0);
@@ -376,22 +409,31 @@ bool ALNativeSourceWorkingSet::retain(
         if (status) return result(status > 0);
         // Victim notifications may also have admitted shared allocations.
         // Validate their capacity before changing any reference accounting.
-        unreferenced_bytes = 0;
-        for (const auto& resource : candidate.resources)
+        if (!prepared)
         {
-            const auto existing = mImpl->resources.find(resource.allocation);
-            if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
-            { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
-            if (existing == mImpl->resources.end())
+            unreferenced_bytes = 0;
+            for (const auto& resource : candidate.resources)
             {
-                if (resource.bytes > maximum - mImpl->referenced_bytes - unreferenced_bytes)
-                { ++mImpl->statistics.invalid_resources; return result(reject()); }
-                unreferenced_bytes += resource.bytes;
+                const auto existing = mImpl->resources.find(resource.allocation);
+                if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
+                { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
+                if (existing == mImpl->resources.end())
+                {
+                    if (resource.bytes > maximum - mImpl->referenced_bytes - unreferenced_bytes)
+                    { ++mImpl->statistics.invalid_resources; return result(reject()); }
+                    unreferenced_bytes += resource.bytes;
+                }
             }
         }
-        for (const auto& resource : candidate.resources)
+        // Only non-mutating checks separate preparation from this commit
+        // on the fast path. Map insertion preserves other nodes and hints.
+        // A hint displaced by a previous insertion remains a valid hint.
+        for (std::size_t i = 0; i < candidate.resources.size(); ++i)
         {
-            auto& accounting = mImpl->resources[resource.allocation];
+            const auto& resource = candidate.resources[i];
+            auto& accounting = !prepared ? mImpl->resources[resource.allocation] :
+                resolved[i].existing ? *resolved[i].existing :
+                mImpl->resources.try_emplace(resolved[i].position, resource.allocation)->second;
             if (accounting.references++ == 0)
             { accounting.bytes = resource.bytes; mImpl->referenced_bytes += resource.bytes; }
             if (resource.charge == Charge::full && accounting.full_references++ == 0)

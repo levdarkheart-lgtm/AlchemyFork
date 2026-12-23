@@ -939,3 +939,62 @@ TEST_CASE("Native source eviction callbacks may grow identity lookup without cha
     CHECK(incoming_packet->geometry == new_geometry);
     CHECK(readers.back()->geometry == old_geometry);
 }
+
+TEST_CASE("Aliased late promotion counts once across the prepared tuple boundary",
+          "[native-source-working-set][authoritative-image-accounting]")
+{
+    for (std::size_t count : {32u, 33u})
+    {
+        CAPTURE(count);
+        ALNativeSourceWorkingSet cache(4, 8, 2);
+        auto a = std::make_shared<State>(), b = std::make_shared<State>();
+        auto owner = std::make_shared<std::array<int, 2>>();
+        std::shared_ptr<const void> alias(owner, &owner->back());
+        publish(a, owner);
+        publish(b, alias);
+        std::vector<Resource> tuple{{owner, 8, Charge::authoritative_image}};
+        REQUIRE(cache.retain(a, 1, a->publication(), tuple, 1));
+        for (std::size_t i = 1; i < count - 2; ++i)
+            tuple.push_back({std::make_shared<int>(), 1, Charge::authoritative_image});
+        tuple.push_back({alias, 8});
+        tuple.push_back({owner, 8});
+        REQUIRE(cache.retain(b, 2, b->publication(), tuple, 1));
+        CHECK(cache.stats().unique_resources == count - 2);
+        CHECK(cache.stats().referenced_estimated_bytes == 8 + count - 3);
+        CHECK(cache.estimatedRetainedBytes() == 8);
+        REQUIRE(cache.erase(b->identity(), 2));
+        CHECK(cache.stats().referenced_estimated_bytes == 8);
+        CHECK(cache.estimatedRetainedBytes() == 0);
+    }
+}
+
+TEST_CASE("Capacity callbacks may clear the ledger and reseed an owner at another size",
+          "[native-source-working-set][residency-budget]")
+{
+    ALNativeSourceWorkingSet cache(2, 8, 2);
+    auto a = std::make_shared<State>(), b = std::make_shared<State>();
+    auto nested = std::make_shared<State>(), request = std::make_shared<State>();
+    auto owner = std::make_shared<int>(), other = std::make_shared<int>();
+    publish(a, other);
+    publish(b, owner);
+    publish(request, owner);
+    std::array<Resource, 1> first{{{other, 2}}}, second{{{owner, 5}}};
+    REQUIRE(cache.retain(a, 1, a->publication(), first, 1));
+    REQUIRE(cache.retain(b, 2, b->publication(), second, 1));
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&] {
+        cache.clear();
+        publish(nested, owner);
+        std::array<Resource, 1> changed{{{owner, 6, Charge::authoritative_image}}};
+        REQUIRE(cache.retain(nested, 4, nested->publication(), changed, 2));
+    };
+    a->observe(observer);
+    CHECK_FALSE(cache.retain(request, 3, request->publication(), second, 2));
+    REQUIRE(observer->called);
+    REQUIRE_FALSE(observer->error);
+    CHECK(cache.stats().resource_size_conflicts == 1);
+    CHECK(cache.entryCount() == 1);
+    CHECK(cache.stats().referenced_estimated_bytes == 6);
+    CHECK(cache.estimatedRetainedBytes() == 0);
+    CHECK(cache.touch(nested->identity(), 4, 2));
+}
