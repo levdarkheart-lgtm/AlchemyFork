@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
 #include "alframepacingaba.h"
+#include "../almetal/almetalprobeintervention.h"
 #include "../almetal/almetaltexturetrial.h"
 #include "../almetal/almetaltexturestudy.h"
 #include "../almetal/almetalresidencycensus.h"
@@ -72,6 +73,7 @@ struct Session
     os_log_t signposts = nullptr;
 #include "altexturetrialphases.inl"
 #include "alworkingsetphases.inl"
+#include "alprobeinterventionphases.inl"
     Session()
     {
         const char* directory = ::getenv("ALCHEMY_METAL_FRAME_PACING_ABA");
@@ -112,12 +114,26 @@ struct Session
             directory = path;
             workingSet = c.forensic = true;
         }
+        if (const char* mode = ::getenv("ALCHEMY_METAL_PROBE_RESOURCE_EXPERIMENT"))
+        {
+            if (directory) return;
+            resources = ALProbeIntervention::parse(mode);
+            if (!intervention() || resources == ResourceMode::candidate) return;
+            directory = ::getenv("ALCHEMY_METAL_PROBE_RESOURCE_DIRECTORY");
+            workingSet = c.forensic = true;
+        }
         if (!directory || *directory != '/') return;
         struct stat st{};
         if (::lstat(directory, &st) || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid() ||
             (st.st_mode & 0777) != 0700 || ::getenv("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY")) return;
         dir = directory;
-        if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
+        if (intervention())
+        {
+            ALProbeIntervention::storage.reset(new (std::nothrow) ALProbeIntervention::Audit);
+            if (!ALProbeIntervention::storage) { dir.clear(); return; }
+            LL_INFOS("Metal") << "Probe resource trial armed, fixes 1 and 2 off" << LL_ENDL;
+        }
+        else if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
         if (c.residency) ALResidencyCensus::enabled.store(true);
         if (!experiment.empty()) LL_INFOS("Metal") << "TextureResidency trial armed mode="
             << std::string(experiment) << " effective=off" << LL_ENDL;
@@ -139,7 +155,16 @@ struct Session
     }
     void notice(Ns now)
     {
-        if (workingSet) noticeAccounting(now);
+        if (intervention())
+        {
+            auto& audit = *ALProbeIntervention::storage;
+            if (c.phase == resourceLead) audit.output = openNew("material.bin");
+            audit.lead = c.phase >= resourceLead && c.phase < resourceNative &&
+                         (unsigned(c.phase)-resourceLead)%2 == 0;
+            audit.detail_tx = 0;
+            noticeResources();
+        }
+        else if (workingSet) noticeAccounting(now);
         if (c.residency && c.phase == detail1 &&
             !ALResidencyCensus::openStream(openNew("census.bin")))
         {
@@ -173,6 +198,17 @@ struct Session
         }
         if (workingSet)
         {
+            if (intervention())
+            {
+                ALProbeIntervention::requested = ResourceMode::baseline;
+                ALProbeIntervention::recording.store(false);
+                if (auto* a = ALProbeIntervention::storage.get(); a && a->output)
+                {
+                    if (std::fclose(a->output) || a->errors)
+                        LL_WARNS("Metal") << "Probe resource detail incomplete" << LL_ENDL;
+                }
+                ALProbeIntervention::storage.reset();
+            }
             cameraYaw = 0.f;
             configureAccounting(false, false);
             ALTextureTrial::measuring.store(false);
@@ -190,8 +226,8 @@ struct Session
         const auto& version = LLVersionInfo::instance();
         cfg.source_sha = version.getSourceRevision();
         cfg.build_id = version.getVersion() + "-" + version.getBuildConfig();
-        cfg.max_duration_seconds = workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
-        cfg.max_bytes = (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
+        cfg.max_duration_seconds = intervention() ? 3500 : workingSet || !experiment.empty() ? 2600 : c.forensic ? 2000 : 1200;
+        cfg.max_bytes = intervention() ? (32ULL << 30) : (workingSet || !experiment.empty() ? 14ULL : 8ULL) << 30;
         std::string error;
         if (!D::start(cfg, &error))
         {
@@ -199,7 +235,7 @@ struct Session
             return false;
         }
         ALProbeReadiness::requestObservation(true);
-        c.enter(prepare || !c.forensic ? warmup : workingSet ? wsLeadA1 : experiment.empty() ? settleNormal : fixOff, D::machTimeNs());
+        c.enter(prepare || !c.forensic ? warmup : intervention() ? resourceLead : workingSet ? wsLeadA1 : experiment.empty() ? settleNormal : fixOff, D::machTimeNs());
         notice(c.start);
         return true;
     }
@@ -284,7 +320,8 @@ struct Session
             tracePoll = now + second;
             trace_finished = ::access((before == metal ? metalDone : profilerDone).c_str(), F_OK) == 0;
         }
-        if (workingSet) advanceAccounting(now);
+        if (intervention()) advanceResources(now);
+        else if (workingSet) advanceAccounting(now);
         else if (!experiment.empty()) advanceTexture(now);
         else c.advance(now, readiness.admitted(), safe, quiescent && D::ordinaryOutstanding()==0,
                   invalidate, trace_finished);
@@ -369,6 +406,9 @@ struct Session
             const auto s = ALTextureTrial::status();
             D::recordMetrics(tag,"fx2_status",{trial,fastAccounting(),ALTextureTrial::tracking.load(),
                 unsigned(s.stage),s.retained,s.requests,s.attached,std::bit_cast<std::uint32_t>(cameraYaw)});
+            if (intervention())
+                D::recordMetrics(tag, "fx3_phase", {unsigned(resources), unsigned(ALProbeIntervention::requested),
+                    unsigned(c.phase), trial, unsigned(quiescent), unsigned(safe), unsigned(fastAccounting()), unsigned(s.stage)});
             recordAccounting();
             invalidate |= changed || gTeleportDisplay || f.end_teleport_state != LLAgent::TELEPORT_NONE ||
                 s.stage != ALTextureTrial::Stage::off || ALTextureTrial::tracking.load() || s.attached;

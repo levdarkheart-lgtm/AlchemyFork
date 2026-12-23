@@ -63,6 +63,9 @@ struct SubmissionSample
     CommandStats stats;
     std::uint64_t count = 0;
     Use uses[64];
+    std::uint64_t frame = 0, images = 0, bytes = 0, cold = 0, shared = 0, buffers = 0,
+        other = 0, new_bytes = 0, new_other = 0, new_buffers = 0, new_images = 0;
+    bool main = false;
 };
 struct State;
 struct TextureStudy;
@@ -111,6 +114,8 @@ private:
     bool mRegistered = false;
     bool mReported = false;
     CensusInfo mCensus;
+    // Private diagnostic stamps. Access under the same plan lock as mUses.
+    std::uint64_t mObservedGeneration = 0, mObservedFrame = 0, mObservedMain = 0, mObservedTx = 0;
     friend struct TextureStudy;
     const void* mImageDevice = nullptr;
     std::uint32_t mStudyEpoch = 0, mStudySlot = 0;
@@ -136,6 +141,12 @@ public:
     // Factory-captured native backing, for validating a declared import or
     // format view. It grants no encoding permission and owns no extra lease.
     const void* nativeIdentity() const noexcept;
+    std::uint64_t backingBytes() const noexcept
+    {
+        if (!mAllocation) return 0;
+        const auto& d = mAllocation->description();
+        return d.metal_reported_bytes.value_or(d.declared_bytes);
+    }
     void markImageSource(const void* device) noexcept;
     void observeCreation(const CensusInfo&) noexcept;
     std::uint64_t generation() const noexcept { return mGeneration; }

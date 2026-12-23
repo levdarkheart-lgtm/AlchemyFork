@@ -95,9 +95,10 @@ struct Fixture
         INFO(error);REQUIRE(value);REQUIRE(value->write(0,bytes,length,&error));
         resources->buffers.push_back(value);return value.get();
     }
-    const ALMetalTexture* texture(ALMetalPixelFormat format,unsigned width,const void* bytes,std::size_t row)
+    const ALMetalTexture* texture(ALMetalPixelFormat format,unsigned width,const void* bytes,std::size_t row,bool image=false)
     {
         ALMetalTextureDescriptor descriptor;descriptor.width=descriptor.height=width;descriptor.format=format;
+        descriptor.image_source=image;
         descriptor.storage=ALMetalStorageMode::private_gpu;descriptor.usage=ALMetalTextureUsage::shader_read;
         std::shared_ptr<ALMetalTexture> value=ALMetalTexture::create(*device,descriptor,&error);INFO(error);REQUIRE(value);
         auto command=device->makeCommandBuffer("Prepared world fixture upload",&error);REQUIRE(command);

@@ -9,6 +9,7 @@
  */
 
 #include "almetalpipeline.h"
+#include "almetalprobeintervention.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetalpipelinecache.h"
 #include <CommonCrypto/CommonDigest.h>
@@ -1389,6 +1390,11 @@ bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetal
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
+    if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
+    {
+        const auto& v = texture->resourceView();
+        ALProbeIntervention::audit->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::bound);
+    }
     mImpl->fragment_textures[index] = native_handle;
     return true;
 }
@@ -1422,6 +1428,11 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
+    if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
+    {
+        const auto& v = texture->resourceView();
+        ALProbeIntervention::audit->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::bound);
+    }
     mImpl->fragment_textures[index] = native_handle;
     return true;
 }

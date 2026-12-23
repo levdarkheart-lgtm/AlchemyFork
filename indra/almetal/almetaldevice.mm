@@ -13,6 +13,7 @@
 #include "almetalpipelinecache.h"
 #include "almetaltexturestudy.h"
 #include "almetaltexturetrial.h"
+#include "almetalprobeintervention.h"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -594,6 +595,11 @@ bool ALMetalCommandBuffer::commit(std::string* error)
     using namespace ALMetalResourcePlanning;
     const auto face = mImpl->resource_plan ? mImpl->resource_plan->probeFace : ProbeFace{};
     const bool trial = ALTextureTrial::tracking.load(std::memory_order_relaxed);
+    if (tier && ALProbeIntervention::recording.load(std::memory_order_relaxed))
+    {
+        sample.frame = diagnostic.frame.frame_id;
+        sample.main = diagnostic.frame.view_kind == D::ViewKind::main;
+    }
     TextureUse texture;
     if (trial)
     {
@@ -762,6 +768,15 @@ bool ALMetalCommandBuffer::commit(std::string* error)
             if (texture.epoch)
                 D::commandMetric(diagnostic,"fx1_use",{id_value,texture.images,texture.bytes,texture.old,
                     texture.selected,texture.selectedBytes,texture.selectedOld,texture.recentMain});
+        }
+        if (sample.frame && mImpl->resource_plan)
+        {
+            D::commandMetric(diagnostic, "fx3_plan", {id_value, sample.images, sample.bytes,
+                sample.cold, sample.shared, sample.buffers, sample.other, sample.stats.passes});
+            if (const auto* a = ALProbeIntervention::audit)
+                D::commandMetric(diagnostic, "fx3_union", {id_value, a->transaction,
+                    unsigned(ALProbeIntervention::current.mode), unsigned(ALProbeIntervention::current.pass),
+                    sample.new_images, sample.new_bytes, sample.new_other, sample.new_buffers});
         }
         D::commandMetric(diagnostic, "fx_submit",
             {id_value, outer_start, native_start, native_end, outer_end, cpu_start, cpu_end, host});

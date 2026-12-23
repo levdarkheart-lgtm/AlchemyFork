@@ -5790,8 +5790,8 @@ static ALMetalWorldGBufferOutput almetal_world_pbr_shade(
     const ALMetalWorldPBRSlotConstants material =
         constants.slots[material_index];
     const float4 base_color =
-        base_color_textures[material_index].sample(
-            material_sampler, input.base_color_texcoord, bias(material_sampling.x)) * input.color;
+        (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 0.50196, 1.0) : base_color_textures[material_index].sample(
+            material_sampler, input.base_color_texcoord, bias(material_sampling.x))) * input.color;
     constexpr float quantization_bias = 1.0 / 512.0;
     if (constants.config.y != 0 &&
         base_color.a < material.properties.z - quantization_bias)
@@ -5800,8 +5800,8 @@ static ALMetalWorldGBufferOutput almetal_world_pbr_shade(
     }
 
     const float3 tangent_normal =
-        normal_textures[material_index].sample(
-            material_sampler, input.normal_texcoord, bias(material_sampling.x)).rgb * 2.0 - 1.0;
+        (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 1.0, 1.0) : normal_textures[material_index].sample(
+            material_sampler, input.normal_texcoord, bias(material_sampling.x))).rgb * 2.0 - 1.0;
     float3 normal = normalize(
         tangent_normal.x * input.tangent +
         tangent_normal.y * input.bitangent +
@@ -5813,8 +5813,8 @@ static ALMetalWorldGBufferOutput almetal_world_pbr_shade(
         geometric_normal = -geometric_normal;
     }
 
-    float3 orm = orm_textures[material_index].sample(
-        material_sampler, input.orm_texcoord, bias(material_sampling.x)).rgb;
+    float3 orm = (material_sampling.z > 0.5 ? float4(1.0, 0.65, 0.0, 1.0) : orm_textures[material_index].sample(
+        material_sampler, input.orm_texcoord, bias(material_sampling.x))).rgb;
     orm.g *= material.properties.x;
     orm.b *= material.properties.y;
     const float3 du = dfdx(normal);
@@ -5826,8 +5826,8 @@ static ALMetalWorldGBufferOutput almetal_world_pbr_shade(
         alpha * alpha + roughness_kernel, 0.0, 1.0)));
 
     const float3 emissive = material.emissive_color.rgb *
-        emissive_textures[material_index].sample(
-            material_sampler, input.emissive_texcoord, bias(material_sampling.x)).rgb;
+        (material_sampling.z > 0.5 ? float4(0.0, 0.0, 0.0, 1.0) : emissive_textures[material_index].sample(
+            material_sampler, input.emissive_texcoord, bias(material_sampling.x))).rgb;
     const float roughness_high = floor(clamp(orm.g, 0.0, 1.0) * 255.0) /
                                  255.0;
     const float roughness_low = (orm.g - roughness_high) * 255.0;
@@ -7899,8 +7899,8 @@ fragment ALMetalWorldGBufferOutput almetal_world_simple_fragment(
     constant float4& material_sampling [[buffer(10)]])
 {
     const float4 diffuse = input.texture_index < input.texture_count
-        ? diffuse_textures[min(input.texture_index, 31u)].sample(
-              diffuse_sampler, input.texcoord, bias(material_sampling.x))
+        ? (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 0.50196, 1.0) : diffuse_textures[min(input.texture_index, 31u)].sample(
+              diffuse_sampler, input.texcoord, bias(material_sampling.x)))
         : float4(1.0, 0.0, 1.0, 1.0);
     const float3 color = input.color.rgb * diffuse.rgb;
     const float3 normal = normalize(input.normal);
@@ -7928,8 +7928,8 @@ fragment ALMetalWorldGBufferOutput almetal_world_alpha_mask_fragment(
     constant float4& material_sampling [[buffer(10)]])
 {
     const float4 diffuse = input.texture_index < input.texture_count
-        ? diffuse_textures[min(input.texture_index, 31u)].sample(
-              diffuse_sampler, input.texcoord, bias(material_sampling.x))
+        ? (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 0.50196, 1.0) : diffuse_textures[min(input.texture_index, 31u)].sample(
+              diffuse_sampler, input.texcoord, bias(material_sampling.x)))
         : float4(1.0, 0.0, 1.0, 1.0);
     const bool use_vertex_color = input.material_flags.x != 0;
     const float4 color = use_vertex_color ? input.color * diffuse : diffuse;
@@ -7985,8 +7985,8 @@ static ALMetalWorldGBufferOutput almetal_world_material_shade(
     const uint material_index = min(input.texture_index, slot_count - 1u);
     const ALMetalWorldMaterialSlotConstants material =
         constants.slots[min(material_index, 7u)];
-    const float4 diffuse = diffuse_textures[min(material_index, 7u)].sample(
-        diffuse_sampler, input.texcoord, bias(material_sampling.x));
+    const float4 diffuse = (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 0.50196, 1.0) : diffuse_textures[min(material_index, 7u)].sample(
+        diffuse_sampler, input.texcoord, bias(material_sampling.x)));
 
     constexpr uint alpha_mode_mask = 2u;
     constexpr uint alpha_mode_emissive = 3u;
@@ -8003,8 +8003,8 @@ static ALMetalWorldGBufferOutput almetal_world_material_shade(
     if (constants.config.z != 0)
     {
         const float4 tangent_sample =
-            normal_textures[min(material_index, 7u)].sample(
-                diffuse_sampler, input.texcoord1, bias(material_sampling.x));
+            (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 1.0, 1.0) : normal_textures[min(material_index, 7u)].sample(
+                diffuse_sampler, input.texcoord1, bias(material_sampling.x)));
         glossiness *= tangent_sample.a;
         const float3 tangent_normal = tangent_sample.rgb * 2.0 - 1.0;
         normal = normalize(
@@ -8018,8 +8018,8 @@ static ALMetalWorldGBufferOutput almetal_world_material_shade(
     if (constants.config.w != 0)
     {
         const float4 specular_sample =
-            specular_textures[min(material_index, 7u)].sample(
-                diffuse_sampler, input.texcoord2, bias(material_sampling.x));
+            (material_sampling.z > 0.5 ? float4(0.125, 0.125, 0.125, 0.502) : specular_textures[min(material_index, 7u)].sample(
+                diffuse_sampler, input.texcoord2, bias(material_sampling.x)));
         specular = float4(
             specular_sample.rgb * specular.rgb, specular_sample.a);
     }
@@ -10275,8 +10275,8 @@ fragment ALMetalWorldGBufferOutput almetal_world_bump_fragment(
     constant float4& material_sampling [[buffer(10)]])
 {
     const float4 diffuse = input.texture_index < input.texture_count
-        ? diffuse_textures[min(input.texture_index, 31u)].sample(
-              diffuse_sampler, input.texcoord, bias(material_sampling.x))
+        ? (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 0.50196, 1.0) : diffuse_textures[min(input.texture_index, 31u)].sample(
+              diffuse_sampler, input.texcoord, bias(material_sampling.x)))
         : float4(1.0, 0.0, 1.0, 1.0);
     const float quantization_bias = input.material_flags.y != 0
         ? 1.0 / 512.0 : 0.0;
@@ -10287,7 +10287,7 @@ fragment ALMetalWorldGBufferOutput almetal_world_bump_fragment(
     }
     const float4 color = input.color * diffuse;
     const float3 tangent_normal =
-        normal_texture.sample(diffuse_sampler, input.texcoord, bias(material_sampling.x)).rgb * 2.0 - 1.0;
+        (material_sampling.z > 0.5 ? float4(0.50196, 0.50196, 1.0, 1.0) : normal_texture.sample(diffuse_sampler, input.texcoord, bias(material_sampling.x))).rgb * 2.0 - 1.0;
     const float3 normal = normalize(
         tangent_normal.x * input.tangent +
         tangent_normal.y * input.bitangent +

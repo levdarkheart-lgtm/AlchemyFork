@@ -116,6 +116,7 @@ try
     if (!source.owner->native_tuple)
     { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
     capture.world_resources->retain(source.owner->native_tuple);
+    if (ALProbeIntervention::audit) capture.observeBatchLeases(*source.prototype);
     ALMetalWorldViewMatrices view;
     std::memcpy(view.modelview_projection, modelview_projection.getF32ptr(), sizeof(view.modelview_projection));
     std::memcpy(view.modelview, modelview.getF32ptr(), sizeof(view.modelview));

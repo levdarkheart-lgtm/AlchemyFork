@@ -17,7 +17,8 @@ enum Phase : unsigned
     wsLeadA1, wsA1, wsLeadB1, wsB1, wsLeadA2, wsA2,
     wsLeadB2, wsB2, wsLeadA3, wsA3, wsLeadB3, wsB3,
     wsMoveLeadA, wsMoveA, wsMoveLeadB, wsMoveB,
-    wsDetailA, wsDetailB, wsProfileA, wsProfileB
+    wsDetailA, wsDetailB, wsProfileA, wsProfileB,
+    resourceLead, resourceNative = resourceLead + 22, resourceRestore = resourceNative + 5
 };
 struct Controller
 {
@@ -29,6 +30,7 @@ struct Controller
     {
         if (!forensic || phase == idle || phase == baseline || phase == done || phase == aborted) return 0;
         if (phase == detail1 || phase == detail2 || phase == wsDetailA || phase == wsDetailB) return 2;
+        if (phase >= resourceNative && phase < resourceRestore) return 3;
         if (phase == metal || phase == fixTraceA || phase == fixTraceB) return 3;
         if (phase == profiler) return 4;
         return 1;

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetalresourceplan.h"
+#include "almetalprobeintervention.h"
 #include "almetalresidencycensus.h"
 #include "almetaltexturestudy.h"
 #include <algorithm>
@@ -349,6 +350,45 @@ bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64
     }
     if (sample)
     {
+        if (sample->frame)
+        {
+            namespace PI = ALProbeIntervention;
+            auto* const audit = PI::audit;
+            for (const auto& use : mUses)
+            {
+                auto& a = *use.allocation;
+                const auto& d = a.description();
+                const auto bytes = d.metal_reported_bytes.value_or(d.declared_bytes);
+                if (a.mObservedGeneration != use.generation)
+                {
+                    a.mObservedGeneration = use.generation;
+                    a.mObservedFrame = a.mObservedMain = a.mObservedTx = 0;
+                }
+                const bool fresh = audit && audit->transaction != a.mObservedTx;
+                if (fresh) a.mObservedTx = audit->transaction;
+                if (a.mImageDevice)
+                {
+                    if (audit) audit->add(a.identity(), use.generation, bytes, PI::planned);
+                    ++sample->images;
+                    sample->bytes += bytes;
+                    if (!a.mObservedFrame || sample->frame > a.mObservedFrame + 120) sample->cold += bytes;
+                    if (a.mObservedMain && sample->frame <= a.mObservedMain + 120) sample->shared += bytes;
+                    if (fresh) { sample->new_bytes += bytes; ++sample->new_images; }
+                    a.mObservedFrame = std::max(a.mObservedFrame, sample->frame);
+                    if (sample->main) a.mObservedMain = a.mObservedFrame;
+                }
+                else if (d.kind == Kind::texture)
+                {
+                    sample->other += bytes;
+                    if (fresh) sample->new_other += bytes;
+                }
+                else
+                {
+                    sample->buffers += bytes;
+                    if (fresh) sample->new_buffers += bytes;
+                }
+            }
+        }
         sample->stats = mStats;
         sample->count = 0;
         const auto limit = detailed ? 64u : 4u;

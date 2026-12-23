@@ -61,6 +61,7 @@
 #include "alnativeframeplan.h"
 #include "alframepacingaba.h"
 #include "../almetal/almetaltexturetrial.h"
+#include "../almetal/almetalprobeintervention.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
 #include <bit>
 #include <ctime>
@@ -295,6 +296,7 @@ struct LLReflectionMapManager::MetalProbeArrayMirror
     std::unique_ptr<ALMetalCommandBuffer> mNativeSHPending;
     U32 mCubeCount = 0;
     U64 mNativeNextSequence = 0;
+    ALProbeIntervention::Mode resource_mode = ALProbeIntervention::Mode::baseline;
     U64 mPacingNextTransaction = 0;
     U64 mPacingTransaction = 0;
     U32 mPacingStartFrame = 0;
@@ -1993,6 +1995,7 @@ void LLReflectionMapManager::update()
                 mirror.mPacingStartFrame = gFrameCount;
             }
             sUpdateCount++;
+            mirror.resource_mode = ALProbeIntervention::requested;
             mUpdatingProbe = probe;
             doProbeUpdate();
         }
@@ -2468,6 +2471,33 @@ bool LLReflectionMapManager::updateProbeFace(
         gPipeline.mRT = &gPipeline.mMainRT;
         return false;
     }
+    namespace PI = ALProbeIntervention;
+    const PI::Capture policy(PI::admitted(mirror.resource_mode, probe == mUpdatingProbe && face < 6,
+                                          probe == mDefaultProbe, realtime_capture, radiance));
+    const PI::Observe observe(pacing ? tx : 0);
+    const auto generation = mirror.mNativeCaptureGeneration;
+    ProbeObservation exposure{[&] {
+        if (!PI::audit) return;
+        const auto& a = *PI::audit;
+        const auto& n = a.counts;
+        ProbeTrace::recordMetrics(face_tag, "fx3_scope", {tx, unsigned(PI::current.mode),
+            unsigned(PI::current.pass), PI::current.substitute(), PI::current.simplify(),
+            a.overflow, a.fallbacks, native_face_published});
+        ProbeTrace::recordMetrics(face_tag, "fx3_leases", {tx, n[PI::retained].n, n[PI::retained].bytes});
+        ProbeTrace::recordMetrics(face_tag, "fx3_images", {n[PI::selected].n, n[PI::selected].bytes,
+            n[PI::substituted].n, n[PI::substituted].bytes, n[PI::bound].n, n[PI::bound].bytes,
+            n[PI::planned].n, n[PI::planned].bytes});
+        ProbeTrace::recordMetrics(face_tag, "fx3_roles", {n[PI::base].bytes, n[PI::normal].bytes,
+            n[PI::specular].bytes, n[PI::orm].bytes, n[PI::emissive].bytes,
+            n[PI::replacement].n, n[PI::replacement].bytes, sequence});
+        ProbeTrace::recordMetrics(face_tag, "fx3_publish", {tx, generation, sequence,
+            U64(probe->mCubeIndex), radiance && face == 5 && native_face_published,
+            a.detail, a.detail_rows, a.errors});
+        const auto* origin = probe->mOrigin.getF32ptr();
+        ProbeTrace::recordMetrics(face_tag, "fx3_location", {tx, std::bit_cast<U32>(origin[0]),
+            std::bit_cast<U32>(origin[1]), std::bit_cast<U32>(origin[2]), std::bit_cast<U32>(probe->mRadius),
+            std::bit_cast<U32>(probe->getNearClip()), mProbeResolution, mSuperSample});
+    }};
     // The native pipeline has admitted this exact scheduled cube face.
     // Carry its semantic scope only over synchronous capture on this owner.
     std::optional<ALTextureTrial::Capture> texture_capture;

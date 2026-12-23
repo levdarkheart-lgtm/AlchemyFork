@@ -88,3 +88,57 @@ struct RetainedVisibilityFixture : Fixture
 
 #include "almetal_world_published_cpu_visibility_test.inl"
 #include "almetal_world_cpu_bound_intervals_test.inl"
+
+TEST_CASE("almetal: ordinary probe material controls leave every excluded view byte exact",
+          "[almetal][world-published-cpu-visibility][probe-intervention]")
+{
+    using namespace PublishedCpuVisibilityTest;
+    namespace PI = ALProbeIntervention;
+    @autoreleasepool
+    {
+        const auto* mode = std::getenv("ALCHEMY_METAL_PROBE_RESOURCE_EXPERIMENT");
+        const bool available = mode && PI::parse(mode) != PI::Mode::invalid;
+        Fixture f;
+        const std::uint8_t pixel[4]{225,70,20,255};
+        const auto* image = f.texture(ALMetalPixelFormat::rgba8_unorm_srgb,1,pixel,4,true);
+        struct Cleanup { ~Cleanup() { PI::storage.reset(); } } cleanup;
+        PI::storage = std::make_unique<PI::Audit>();
+        for (const unsigned family : {0u,1u,2u,3u,4u})
+        {
+            CAPTURE(family,available);
+            auto b = f.batch(family);
+            b.diffuse_textures[0] = image;
+            b.alpha_mask = family == 0;
+            b.alpha_cutoff = family == 0 ? 0.4f : 0.f;
+            auto scene = f.scene();
+            scene.source_owner = f.resources;
+            scene.batch_count = 1;
+            scene.batches = &b;
+            const auto prior = render(f,scene);
+            REQUIRE(render(f,scene)==prior);
+            for (auto policy : {PI::Mode::baseline,PI::Mode::irradiance,PI::Mode::both,
+                                PI::Mode::radiance,PI::Mode::declaration})
+            for (bool rad : {false,true})
+            {
+                const auto p = PI::admitted(policy,true,false,false,rad);
+                PI::Capture capture(p);
+                PI::Observe observation(1);
+                scene.probe_policy = p;
+                auto result = render(f,scene);
+                CHECK(result.pixels.depth==prior.pixels.depth);
+                CHECK(result.pixels.stencil==prior.pixels.stencil);
+                if (f.device->resourcePlanningMode()!=ALMetalResourcePlanMode::disabled)
+                {
+                    CHECK(PI::audit->counts[PI::selected].n==1);
+                    CHECK(PI::audit->counts[PI::substituted].n==unsigned(available && p.substitute()));
+                    CHECK(PI::audit->counts[PI::bound].n==unsigned(!available || !p.substitute()));
+                }
+                if (p.simplify() || (p.substitute() && available))
+                    CHECK(result.pixels.colors[0]!=prior.pixels.colors[0]);
+                else CHECK(result==prior);
+            }
+            scene.probe_policy = {};
+            CHECK(render(f,scene)==prior);
+        }
+    }
+}

@@ -1483,8 +1483,39 @@ struct LLPipeline::MetalWorldSimpleCapture
         world_resources->retain(buffer.getMetalVertexBufferLease());
         world_resources->retain(buffer.getMetalIndexBufferLease());
     }
+    static void observeImageLease(const ALMetalTexture* texture)
+    {
+        if (auto* a = ALProbeIntervention::audit; a && texture && texture->descriptor().image_source)
+        {
+            const auto& v = texture->resourceView();
+            a->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::retained);
+        }
+    }
+    // Observe the typed members of an already retained, validated owner.
+    // The tuple can contain unrelated generations. Never cast its void entries.
+    static void observeBatchLeases(const ALMetalWorldSimpleBatch& batch)
+    {
+        for (U32 i = 0; i < batch.texture_count; ++i) observeImageLease(batch.diffuse_textures[i]);
+        observeImageLease(batch.normal_texture);
+        for (U32 i = 0; i < batch.material_slot_count; ++i)
+        {
+            observeImageLease(batch.materialSlots()[i].normal_texture);
+            observeImageLease(batch.materialSlots()[i].specular_texture);
+        }
+        for (U32 i = 0; i < batch.pbr_slot_count; ++i)
+        {
+            observeImageLease(batch.pbrSlots()[i].normal_texture);
+            observeImageLease(batch.pbrSlots()[i].orm_texture);
+            observeImageLease(batch.pbrSlots()[i].emissive_texture);
+        }
+    }
     void retainImage(const LLImageGL* image)
-    { if (image) world_resources->retain(image->getMetalTextureLease()); }
+    {
+        if (!image) return;
+        auto lease = image->getMetalTextureLease();
+        observeImageLease(lease.get());
+        world_resources->retain(std::move(lease));
+    }
     void retainFetched(const ALMetalTerrainFetchedBindings& fetched)
     {
         for (const auto* slots : {&fetched.base, &fetched.normal, &fetched.orm, &fetched.emissive})
@@ -8969,6 +9000,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
     {
         stage.next("cpu2_post_descriptor");
         ALMetalWorldOpaquePostDeferredScene scene;
+        if (mMetalReflectionWorldCaptureActive && capture.reflection_probe_face_capture &&
+            !capture.reflection_probe_realtime && !capture.hero_probe_face_capture && !sShadowRender)
+            scene.probe_policy = ALProbeIntervention::current;
         // Owned forward-view projection; virtual lookup uses exact alpha eye
         // positions independently of every batch's rounded MV and MVP.
         std::memcpy(scene.forward_probe_projection,metalWorldProjection(LLViewerCamera::getCurrent().getProjection()).getF32ptr(),
@@ -17993,6 +18027,9 @@ void LLPipeline::endMetalWorldGBufferCapture()
 
     stage.next("cpu2_scene_descriptor");
     ALMetalWorldGBufferScene scene;
+    if (mMetalReflectionWorldCaptureActive && capture.reflection_probe_face_capture &&
+        !capture.reflection_probe_realtime && !capture.hero_probe_face_capture && !sShadowRender && !impostor_bake)
+        scene.probe_policy = ALProbeIntervention::current;
     scene.source_owner = capture.world_resources;
     scene.cpu_source_owner = capture.cpu_sources;
     scene.source_routing = nativeSourceRoutingEnabled() && !impostor_bake && !capture.temporal_effective;

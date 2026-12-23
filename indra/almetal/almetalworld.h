@@ -14,6 +14,7 @@
 #include "almetaltemporalscaler.h"
 #include "almetalaurora.h"
 
+#include "almetalprobeintervention.h"
 #include "almetalworlddiagnostics.h"
 #include "almetalprobeworkload.h"
 #include "almetalprobecandidates.h"
@@ -1387,6 +1388,7 @@ struct ALMetalWorldGBufferScene
     // compositeImpostorPostDeferred. Unsupported/absent inputs stay generic.
     float forward_probe_projection[16]{};
     bool forward_probe_projection_valid = false;
+    ALProbeIntervention::Policy probe_policy{};
 };
 
 struct ALMetalWorldSourceRoutingStats
@@ -1833,6 +1835,7 @@ struct ALMetalWorldOpaquePostDeferredScene
     // Captured after real water/exclusion rasterization and before later alpha;
     // the target itself has no depth attachment and never owns view history.
     ALMetalRenderTarget* temporal_water_inputs = nullptr;
+    ALProbeIntervention::Policy probe_policy{};
 };
 
 // The display-transfer base of colorCorrectF.glsl. This owner

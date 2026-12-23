@@ -51,6 +51,9 @@ void LLPipeline::captureMetalWorldSimplePass()
             }
             if (!capture.appendCohort(group->cohort, group, group->native_tuple, view))
             { capture.markIncomplete(__LINE__); break; }
+            if (ALProbeIntervention::audit)
+                for (std::size_t row = 0; row < group->cohort->size(); ++row)
+                    capture.observeBatchLeases(group->cohort->source(row));
             at += range.raw_skip;legacy_offset += range.raw_skip;
             ALSceneGroupPublicationNative::statistics.captured_draws += range.draw_count;
             ++ALSceneGroupPublicationNative::statistics.captured_groups;
@@ -134,6 +137,9 @@ void LLPipeline::captureMetalWorldPublishedPass(U32 type, U32 family)
             // transforms remain in each immutable source, not this shared view.
             if (!capture.appendCohort(group->cohort, group, group->native_tuple, view))
             { capture.markIncomplete(__LINE__);break; }
+            if (ALProbeIntervention::audit)
+                for (std::size_t row = 0; row < group->cohort->size(); ++row)
+                    capture.observeBatchLeases(group->cohort->source(row));
             at += range.raw_skip;raw_offset += range.raw_skip;
             ALSceneGroupPublicationNative::statistics.captured_draws += range.draw_count;
             ++ALSceneGroupPublicationNative::statistics.captured_groups;
