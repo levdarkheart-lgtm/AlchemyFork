@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetalresourceplan.h"
+#include "almetalresidencycensus.h"
 #include <algorithm>
 #include <limits>
 #include <mutex>
@@ -42,9 +43,35 @@ void addDescription(Stats& s, const Description& d)
 Allocation::Allocation(std::shared_ptr<State> state, Description d,
                        std::shared_ptr<const void> owner, const void* identity)
 : mState(std::move(state)), mDescription(d), mNativeOwner(std::move(owner)), mNativeIdentity(identity) {}
+namespace RC = ALResidencyCensus;
+void Allocation::reportBacking() noexcept
+{
+    if (mReported) return;
+    RC::Packet packet(2);
+    if (!packet) return;
+    const auto& d = mDescription;
+    packet[0] = {2, mIdentity, static_cast<unsigned>(d.kind), d.declared_bytes,
+        d.metal_reported_bytes.value_or(UINT64_MAX), mCensus.time, mCensus.family,
+        std::uint64_t(d.origin) + 2u*d.memoryless};
+    packet[1] = {3, mIdentity, mCensus.dimensions, mCensus.shape, mCensus.texture,
+                 mCensus.options, mCensus.mode, 0};
+    mReported = true;
+}
+void View::observeCreation(const CensusInfo& info) noexcept
+{
+    // Private to the factory until the first wrapper is published.
+    if (!mAllocation) return;
+    mAllocation->mCensus = info;
+    if (RC::active.load(std::memory_order_relaxed)) mAllocation->reportBacking();
+}
 Allocation::~Allocation()
 {
     if (!mRegistered) return;
+    if (RC::active.load(std::memory_order_relaxed))
+    {
+        reportBacking();
+        RC::emit({4, mIdentity, mGeneration, RC::now(), 0,0,0,0});
+    }
     std::lock_guard lock(mState->mutex);
     auto& s = mState->stats;
     if (mDescription.origin == Origin::external_unknown) --s.external_unknown_records;
@@ -128,6 +155,11 @@ bool View::issueGeneration(const std::shared_ptr<Command>& current) noexcept
     std::lock_guard lock(mAllocation->mState->mutex);
     if (!mayIssueGeneration(current)) return false;
     mGeneration = ++mAllocation->mGeneration;
+    if (RC::active.load(std::memory_order_relaxed))
+    {
+        mAllocation->reportBacking();
+        RC::emit({5,identity(),mGeneration,RC::now(),0,0,0,0});
+    }
     return true;
 }
 bool View::canReadAfterQueueBarrier() const noexcept
@@ -140,6 +172,7 @@ bool View::canReadAfterQueueBarrier() const noexcept
 }
 Command::Command(std::shared_ptr<State> state) : mState(std::move(state))
 {
+    mCensusEnabled = RC::active.load(std::memory_order_relaxed);
     std::lock_guard lock(mState->mutex);
     if (!mState->next_command_identity) throw std::overflow_error("Metal command-use identity exhausted");
     mIdentity = mState->next_command_identity++;
@@ -216,6 +249,7 @@ bool Command::useLocked(const View& view, unsigned bits)
         allocation.mLastIndex = index;
     }
     auto& use = mUses[index];
+    if (mCensusEnabled) ++use.registrations;
     if (inserted)
     {
         if (use.allocation->mUncommitted == 0) use.allocation->mUncommittedOwner = mIdentity;
@@ -246,7 +280,10 @@ Command::ReadUseResult Command::useCachedRead(const View& view, ReadUseCache& ca
         cache.command == mIdentity && cache.generation == view.mGeneration &&
         cache.allocation == view.mAllocation.get() &&
         !cache.registry.owner_before(mState) && !mState.owner_before(cache.registry))
+    {
+        if (mCensusEnabled) ++mCachedReads;
         return ReadUseResult::cached;
+    }
     std::lock_guard lock(mState->mutex);
     if (!useLocked(view, static_cast<unsigned>(Access::read)))
     { cache = {}; return ReadUseResult::failed; }
@@ -263,10 +300,32 @@ void Command::markOpaque() noexcept
     if (mStats.opaque || mStats.retired || mStats.submitted) return;
     mStats.opaque = true; ++mState->stats.opaque_uncommitted_commands; advanceReadEpoch();
 }
-bool Command::prepareSubmit(SubmissionSample* sample, bool detailed) noexcept
+bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64_t census_id) noexcept
 {
     std::lock_guard lock(mState->mutex);
     if (!mStats.valid || mStats.retired || mSubmitting || mStats.submitted || mActivePass) return false;
+    if (census_id && mCensusEnabled && RC::active.load(std::memory_order_acquire))
+    {
+        // Snapshot each distinct use at the existing, locked submission boundary.
+        // No filter, no new per-draw lookup, no copy of an ownership token.
+        const auto start = RC::cpu();
+        RC::Packet packet(1+mUses.size());
+        if (packet)
+        {
+            packet[0] = {1, census_id, RC::now(), mUses.size(), mCachedReads,
+                         mStats.read_resources, mStats.write_resources, mStats.opaque};
+            RC::N i = 1;
+            for (const auto& use : mUses)
+            {
+                auto& backing = *use.allocation;
+                if (!backing.mReported) backing.reportBacking();
+                packet[i++] = {6, census_id, backing.identity(), use.generation,
+                    use.access | (RC::N(use.pass_kinds) << 8), use.first_pass, use.last_pass,
+                    use.registrations};
+            }
+        }
+        RC::stream->submitCPU.fetch_add(RC::cpu()-start, std::memory_order_relaxed);
+    }
     if (sample)
     {
         sample->stats = mStats;

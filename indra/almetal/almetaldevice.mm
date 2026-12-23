@@ -589,7 +589,7 @@ bool ALMetalCommandBuffer::commit(std::string* error)
     ALMetalResourcePlanning::SubmissionSample sample;
     const auto serial = mImpl->resource_plan ? mImpl->submission_order->next_serial : 0;
     const auto prepare_start = tier && serial ? D::machTimeNs() : 0;
-    if (mImpl->resource_plan && !mImpl->resource_plan->prepareSubmit(tier ? &sample : nullptr, tier == 2))
+    if (mImpl->resource_plan && !mImpl->resource_plan->prepareSubmit(tier ? &sample : nullptr, tier == 2, tier ? diagnostic.command_id : 0))
     {
         setError(error, "Metal resource use plan is invalid or still has an active pass");
         return false;

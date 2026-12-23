@@ -69,6 +69,13 @@ class View;
 class Command;
 class Plan;
 
+// Creation metadata only. Never copy a native reference into the census.
+struct CensusInfo
+{
+    std::uint64_t time = 0, family = 0, dimensions = 0, shape = 0;
+    std::uint64_t texture = 0, options = 0, mode = 0;
+};
+
 class Allocation final
 {
 public:
@@ -92,6 +99,9 @@ private:
     std::uint32_t mLastIndex = 0;
     std::uint64_t mUncommittedWrites = 0, mSubmittedWrites = 0;
     bool mRegistered = false;
+    bool mReported = false;
+    CensusInfo mCensus;
+    void reportBacking() noexcept;
     friend class View;
     friend class Command;
     friend class Plan;
@@ -113,6 +123,7 @@ public:
     // Factory-captured native backing, for validating a declared import or
     // format view. It grants no encoding permission and owns no extra lease.
     const void* nativeIdentity() const noexcept;
+    void observeCreation(const CensusInfo&) noexcept;
     std::uint64_t generation() const noexcept { return mGeneration; }
     bool canIssueGeneration(const std::shared_ptr<Command>& current = {}) const noexcept;
     // CPU writes cannot use same-queue ordering: every recorded native user
@@ -182,7 +193,7 @@ public:
         }
     };
     EncoderObservation encoderObservation;
-    bool prepareSubmit(SubmissionSample* sample = nullptr, bool detailed = false) noexcept;
+    bool prepareSubmit(SubmissionSample* sample = nullptr, bool detailed = false, std::uint64_t census_id = 0) noexcept;
     bool submitted(std::uint64_t actual_queue_serial) noexcept;
     void retire(Outcome) noexcept;
     CommandStats stats() const noexcept;
@@ -204,7 +215,8 @@ private:
         : allocation(backing), generation(generation_), first_pass(pass), last_pass(pass) {}
         std::shared_ptr<Allocation> allocation;
         std::uint64_t generation = 0;
-        unsigned access = 0, pass_kinds = 0;
+        std::uint16_t access = 0, pass_kinds = 0;
+        std::uint32_t registrations = 0;
         std::uint64_t first_pass = 0, last_pass = 0;
     };
     std::shared_ptr<State> mState;
@@ -212,6 +224,8 @@ private:
     // Built only when another open command also uses one of our allocations.
     std::unordered_map<Key, std::uint32_t, Hash> mIndex;
     bool mIndexed = false;
+    bool mCensusEnabled = false;
+    std::uint64_t mCachedReads = 0;
     CommandStats mStats;
     std::uint64_t mActivePass = 0;
     unsigned mPassKind = 0;

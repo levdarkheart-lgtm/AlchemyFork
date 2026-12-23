@@ -36,6 +36,7 @@
 #include "alworldretentioninputs.h"
 #include "../almetal/almetalworldanimated.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
+#include "../almetal/almetalresidencycensus.h"
 #include "../almetal/almetalwaterclip.h"
 #include <algorithm>
 #include <chrono>
@@ -573,6 +574,34 @@ bool nativeSourceRoutingEnabled() noexcept
 }
 
 ALNativeSourceWorkingSet sNativeSceneSources;
+
+void censusSourceEvent(std::uint64_t kind, std::uint64_t identity, std::uint64_t serial,
+                       std::uint64_t frame, std::uint64_t count) noexcept
+{
+    const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+    using N = ALResidencyCensus::N;
+    ALResidencyCensus::emit({7,ALResidencyCensus::now(),tag.frame_id,
+        N(tag.view_kind)<<32 | gFrameCount,kind<<56 | count,identity,serial,frame});
+}
+void censusSourceSnapshot() noexcept
+{
+    using N = ALResidencyCensus::N;
+    const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+    const auto s = sNativeSceneSources.diagnosticSnapshot();
+    ALResidencyCensus::Packet p(9);
+    if (!p) return;
+    p[0] = {8,ALResidencyCensus::now(),tag.frame_id,N(tag.view_kind)<<32 | gFrameCount,0,0,0,0};
+    p[1] = {9, s.max_entries, s.entries, s.unique_resources, s.max_bytes, s.estimated_bytes, s.referenced_estimated_bytes, s.max_age};
+    p[2] = {9, s.retain_calls, s.retain_successes, s.retain_failures, s.retain_exceptions, s.new_retains, s.age_evictions, s.capacity_evictions};
+    p[3] = {9, s.budget_shrink_evictions, s.capacity_evictions_on_success, s.capacity_evictions_on_false, s.capacity_evictions_on_exception, s.false_retains_with_capacity_evictions, s.oversized_sources, s.oversized_resources};
+    p[4] = {9, s.invalid_resources, s.resource_size_conflicts, s.entry_disabled_rejections, s.touch_calls, s.touch_hits, s.touch_missing_identity, s.touch_serial_mismatch};
+    p[5] = {9, s.touch_publication_mismatch, s.logical_bytes, s.high_water_bytes, s.duplicate_touches, s.additional_bytes_calls, s.additional_bytes_backings_examined, s.explicit_evictions};
+    p[6] = {9, s.stale_removals, s.replacements, s.clear_removals, s.withdrawals, s.invalidated_entries, s.trim_calls, s.remove_calls};
+    p[7] = {9, s.trim_samples, s.trim_cpu_ns, s.retain_samples, s.retain_cpu_ns, s.additional_bytes_samples, s.additional_bytes_cpu_ns, s.remove_samples};
+    p[8] = {9, s.remove_cpu_ns, 0, 0, 0, 0, 0, 0};
+}
+
+
 bool shadowMembershipEnabled() noexcept
 {
     static const bool enabled = []
@@ -3257,6 +3286,13 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         const auto bytes = std::clamp<std::uint64_t>(
             device->info().recommended_working_set_size / 16,
             256ull * 1024 * 1024, 4ull * 1024 * 1024 * 1024);
+        if (ALResidencyCensus::enabled.load(std::memory_order_relaxed))
+        {
+            const bool observing = ALResidencyCensus::active.load(std::memory_order_relaxed);
+            sNativeSceneSources.setDiagnosticObserver(censusSourceEvent);
+            sNativeSceneSources.setDiagnosticEnabled(observing);
+            if (observing) censusSourceSnapshot();
+        }
         sNativeSceneSources.setByteBudget(bytes);
         sNativeSceneSourceConfiguredBudget = bytes;
     }
@@ -3300,6 +3336,18 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             const ALMetalDiagnosticTelemetry::FrameTag tag{gFrameCount,
                 ALMetalDiagnosticTelemetry::ViewKind::main, -1};
             const auto cache = sNativeSceneSources.stats();
+            if (ALResidencyCensus::active.load(std::memory_order_relaxed))
+            {
+                if (const auto* gpu = getViewerMetalDevice())
+                {
+                    const auto a = gpu->uniqueResourceStats();
+                    ALResidencyCensus::emit({13,now,gFrameCount,gpu->currentAllocatedSize(),
+                        a.owned_backings,a.owned_metal_reported_bytes,a.owned_declared_bytes,
+                        LLImageGL::getTextureBytesAllocated()});
+                    ALResidencyCensus::emit({14,now,gFrameCount,a.backing_creations,a.backing_retirements,
+                        a.active_commands,a.submitted_uses,a.uncommitted_uses});
+                }
+            }
             ALMetalDiagnosticTelemetry::recordMetrics(tag, "source_cache",
                 {cache.entries, cache.unique_resources, cache.estimated_bytes, cache.max_bytes,
                     cache.capacity_rejections[2], cache.capacity_rejections[3],
@@ -23320,6 +23368,9 @@ void LLPipeline::postSort(LLCamera &camera)
     bool shadow_spans_available = shadow_group_view && shadowMembershipEnabled() && !shadow_budget.draining;
     std::size_t shadow_span_count = 0;
 
+    const bool census_pixels = ALResidencyCensus::active.load(std::memory_order_relaxed) &&
+        isMetalProbeFaceCaptureActive() && !sShadowRender;
+    unsigned census_seen = 0;
     stage.next("cpu2_build_render_map");
     // build render map
     for (LLCullResult::sg_iterator i = sCull->beginVisibleGroups(); i != sCull->endVisibleGroups(); ++i)
@@ -23338,6 +23389,39 @@ void LLPipeline::postSort(LLCamera &camera)
             continue;
         }
 
+        // Probe candidate sample. Exclude local-space bridges and bounds crossing
+        // the eye. No mesh/texture request, LOD refresh or visibility mutation.
+        if (census_pixels && census_seen < 512 && group->getSpatialPartition() &&
+            !group->getSpatialPartition()->isBridge())
+        {
+            const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+            for (auto k = group->getDataBegin(); k != group->getDataEnd() && census_seen < 512; ++k)
+            {
+                auto* d = static_cast<LLDrawable*>((*k)->getDrawable());
+                auto* v = d ? d->getVOVolume() : nullptr;
+                if (!v) continue;
+                ++census_seen;
+                const auto* ext = d->getSpatialExtents();
+                F32 x0 = 1.f, x1 = -1.f, y0 = 1.f, y1 = -1.f;
+                bool front = true;
+                for (int corner = 0; corner < 8; ++corner)
+                {
+                    const LLVector3 point(ext[corner&1].getF32ptr()[0],ext[(corner>>1)&1].getF32ptr()[1],
+                                          ext[(corner>>2)&1].getF32ptr()[2]);
+                    const auto delta = point-camera.getOrigin();
+                    const auto z = delta*camera.getAtAxis();
+                    if (!(z > 0.001f)) { front = false; break; }
+                    const auto x = (delta*camera.getLeftAxis())/z;
+                    const auto y = (delta*camera.getUpAxis())/z;
+                    x0 = llmin(x0,x); x1 = llmax(x1,x);
+                    y0 = llmin(y0,y); y1 = llmax(y1,y);
+                }
+                if (!front || !(x1>x0 && y1>y0)) continue;
+                using N = ALResidencyCensus::N;
+                ALResidencyCensus::emit({15,tag.frame_id,N(tag.view_kind),gFrameCount,
+                    N(128000.f*(x1-x0)),N(128000.f*(y1-y0)),unsigned(v->getLOD()),census_seen});
+            }
+        }
         if (group->hasState(LLSpatialGroup::NEW_DRAWINFO) && group->hasState(LLSpatialGroup::GEOM_DIRTY) && !gCubeSnapshot)
         {  // no way this group is going to be drawable without a rebuild
             group->rebuildGeom();

@@ -17,7 +17,7 @@ struct Controller
 {
     Phase phase = idle;
     Ns start = 0;
-    bool replicate = false, degraded = false, forensic = false;
+    bool replicate = false, degraded = false, forensic = false, residency = false;
 
     unsigned tier() const noexcept
     {
@@ -54,6 +54,25 @@ struct Controller
         {
             enter(aborted, now);
             return;
+        }
+        if (residency)
+        {
+            // Normal reflection policy throughout. No frozen or profiling arm.
+            if (phase == a1 || phase == a2)
+            {
+                if (t >= 45*second) enter(phase == a1 ? detail1 : tail, now);
+                return;
+            }
+            if (phase == detail1)
+            {
+                if (t >= 65*second) enter(metal, now);
+                return;
+            }
+            if (phase == metal)
+            {
+                if (trace_finished || t >= 330*second) enter(a2, now);
+                return;
+            }
         }
         switch (phase)
         {

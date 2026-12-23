@@ -83,6 +83,30 @@ public:
         std::uint64_t touch_serial_mismatch = 0, touch_publication_mismatch = 0;
     };
 
+    // Publication owner only. Existing Stats counters retain their lifetime
+    // semantics. Extra observations are reset only on a disabled -> enabled
+    // transition. CPU totals are *sampled*, inclusive thread nanoseconds.
+    struct DiagnosticSnapshot : Stats
+    {
+        std::uint64_t logical_bytes = 0, high_water_bytes = 0, duplicate_touches = 0;
+        std::uint64_t additional_bytes_calls = 0, additional_bytes_backings_examined = 0;
+        std::uint64_t explicit_evictions = 0, stale_removals = 0, replacements = 0;
+        std::uint64_t clear_removals = 0, withdrawals = 0, invalidated_entries = 0;
+        std::uint64_t trim_calls = 0, remove_calls = 0;
+        std::uint64_t trim_samples = 0, trim_cpu_ns = 0;
+        std::uint64_t retain_samples = 0, retain_cpu_ns = 0;
+        std::uint64_t additional_bytes_samples = 0, additional_bytes_cpu_ns = 0;
+        std::uint64_t remove_samples = 0, remove_cpu_ns = 0;
+    };
+    // Observer must not re-enter this ledger. Arguments are event kind, source
+    // identity, publication serial, last-touch frame and full-charge owner count.
+    // Rejection has no admitted tuple and uses the request frame and zero count.
+    using DiagnosticObserver = void (*)(std::uint64_t, std::uint64_t, std::uint64_t,
+                                      std::uint64_t, std::uint64_t) noexcept;
+    void setDiagnosticEnabled(bool enabled) noexcept;
+    void setDiagnosticObserver(DiagnosticObserver observer) noexcept;
+    DiagnosticSnapshot diagnosticSnapshot() const noexcept;
+
     explicit ALNativeSourceWorkingSet(std::size_t max_entries = 8192,
         std::uint64_t max_bytes = 256ULL * 1024 * 1024,
         std::uint32_t max_age = 2);

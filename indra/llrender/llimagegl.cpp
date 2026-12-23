@@ -42,6 +42,7 @@
 #if LL_DARWIN
 #include "almetaldevice.h"
 #include "almetalresource.h"
+#include "almetalresidencycensus.h"
 #include "almetaltextureops.h"
 #include <arm_neon.h>
 #endif
@@ -223,6 +224,16 @@ static std::atomic<U64> sContentStamps{ 0 };
 
 void LLImageGL::touchContents()
 {
+#if LL_DARWIN
+    if (ALResidencyCensus::active.load(std::memory_order_relaxed) && on_main_thread() &&
+        !mUploadInFlight && mMetalTexture)
+    {
+        const auto& view = mMetalTexture->resourceView();
+        ALResidencyCensus::emit({12, ALResidencyCensus::now(), mNativePublication.identity(),
+            view.identity(), view.generation(), static_cast<unsigned>(mCurrentDiscardLevel),
+            static_cast<unsigned>(mMipLevels), mContentStamp.load(std::memory_order_relaxed)});
+    }
+#endif
     mContentStamp.store(sContentStamps.fetch_add(1, std::memory_order_relaxed) + 1, std::memory_order_relaxed);
 }
 

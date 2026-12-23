@@ -9,6 +9,8 @@
  */
 
 #include "almetalresource.h"
+#include "almetalresidencycensus.h"
+#include <string_view>
 #include "almetaldiagnostictelemetry.h"
 
 #import <Foundation/Foundation.h>
@@ -54,9 +56,27 @@ namespace
         id<MTLResource> resource;
     };
 
+    unsigned censusFamily(std::string_view label) noexcept
+    {
+        // Only these coarse classes leave the producer. Do not copy labels.
+        constexpr std::string_view keys[] = {
+            "vertex data","index data","material uniforms","material constants",
+            "frame draw data","shadow constants","image texture","shared vertices",
+            "vertices","indices","uniform","terrain","Terrain","water","Water","radiance",
+            "irradiance","reflection","probe","shadow","G-buffer","gbuffer","light",
+            "HDR","SMAA","presentation","UI ","fallback","default","pose","avatar",
+            "particle","Particle","skinning","environment","Sky","depth","visibility"};
+        unsigned code = 0;
+        for (auto key : keys)
+        {
+            ++code;
+            if (label.find(key) != std::string_view::npos) return code;
+        }
+        return 0;
+    }
     bool allocationView(const std::shared_ptr<RP::Plan>& registry,
         id<MTLResource> resource, RP::Description description, RP::View& output,
-        std::string* error)
+        std::string* error, std::string_view label = {})
     {
         if (!registry) return true;
         try
@@ -64,6 +84,25 @@ namespace
             if (description.origin == RP::Origin::viewer_owned && !description.memoryless)
                 description.metal_reported_bytes = static_cast<std::uint64_t>(resource.allocatedSize);
             output = registry->allocate(description, std::make_shared<NativeBackingOwner>(resource), (__bridge const void*)resource);
+            if (output && ALResidencyCensus::enabled.load(std::memory_order_relaxed))
+            {
+                using N = std::uint64_t;
+                RP::CensusInfo info;
+                info.time = ALResidencyCensus::now();
+                info.family = censusFamily(label);
+                info.options = resource.resourceOptions;
+                info.mode = N(resource.storageMode) | N(resource.hazardTrackingMode)<<8 |
+                            N(resource.heap != nil)<<16;
+                if (description.kind == RP::Kind::texture)
+                {
+                    __unsafe_unretained id<MTLTexture> tex = (id<MTLTexture>)resource;
+                    info.dimensions = N(tex.width) | N(tex.height)<<32;
+                    info.shape = N(tex.depth) | N(tex.arrayLength)<<24 |
+                                 N(tex.mipmapLevelCount)<<48 | N(tex.sampleCount)<<56;
+                    info.texture = N(tex.pixelFormat) | N(tex.textureType)<<16 | N(tex.usage)<<32;
+                }
+                output.observeCreation(info);
+            }
             if (output) return true;
         }
         catch (...) {}
@@ -661,7 +700,7 @@ std::unique_ptr<ALMetalBuffer> ALMetalBuffer::create(
             impl->registry = device.resourcePlan();
         RP::Description allocation;
         allocation.kind = RP::Kind::buffer; allocation.declared_bytes = descriptor.length;
-        if (!allocationView(impl->registry, buffer, allocation, impl->resource_view, error)) return nullptr;
+        if (!allocationView(impl->registry, buffer, allocation, impl->resource_view, error, descriptor.label)) return nullptr;
         if (begin) observeAllocation(device, impl->resource_view, allocation, buffer, begin, end);
         auto result = std::unique_ptr<ALMetalBuffer>(
             new ALMetalBuffer(std::move(impl), descriptor));
@@ -1380,7 +1419,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
         RP::Description allocation;
         allocation.kind = RP::Kind::texture; allocation.declared_bytes = textureAllocationBytes(descriptor);
         allocation.memoryless = descriptor.storage == ALMetalStorageMode::memoryless;
-        if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error)) return nullptr;
+        if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error, descriptor.label)) return nullptr;
         if (begin) observeAllocation(device, impl->resource_view, allocation, texture, begin, end);
         auto result = std::unique_ptr<ALMetalTexture>(
             new ALMetalTexture(std::move(impl), descriptor));
@@ -1494,7 +1533,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::createFromIOSurface(
             impl->registry = device.resourcePlan();
         RP::Description allocation;
         allocation.kind = RP::Kind::texture; allocation.origin = RP::Origin::external_unknown;
-        if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error)) return nullptr;
+        if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error, descriptor.label)) return nullptr;
         auto result = std::unique_ptr<ALMetalTexture>(
             new ALMetalTexture(std::move(impl), descriptor));
         recordTextureCreated(descriptor);

@@ -7,6 +7,8 @@
  * no live scene access on workers and no payload-destructor owner mutations.
  */
 #include "alnativesourceworkingset.h"
+#include "../almetal/almetalresidencycensus.h"
+#include "../almetal/almetaldiagnostictelemetry.h"
 #include "alnativeframebudget.h"
 #include "almetalshadowprepare.h"
 #include "almetalworldvisibility.h"
@@ -390,6 +392,46 @@ inline bool publish(const LLDrawInfo& info, const std::shared_ptr<Payload>& valu
     // The caller already owns value. Rejection/eviction drops only State's
     // publisher lease; actual packets may still reuse the weak transient.
     const bool retained = working_set.retain(state, value->serial, expected, value->resources, frame);
+    if (ALResidencyCensus::active.load(std::memory_order_relaxed))
+    {
+        // The caller already owns the immutable tuple. All IDs are scalar.
+        const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+        using N = ALResidencyCensus::N;
+        const N time = ALResidencyCensus::now();
+        ALResidencyCensus::emit({10, time, tag.frame_id, N(tag.view_kind)<<32 | frame,
+            state->identity(), value->serial, value->producer_revision, retained});
+        const auto link = [&](unsigned role, const auto* native)
+        {
+            if (!native) return;
+            const auto& view = native->resourceView();
+            ALResidencyCensus::emit({16,time,state->identity(),value->serial,role,
+                view.identity(),view.generation(),0});
+        };
+        link(1,value->vertices.get());
+        link(2,value->indices.get());
+        for (const auto& variant : value->worlds)
+        {
+            const auto& b = variant.prototype;
+            for (U32 i=0; i<b.texture_count; ++i) link(3,b.diffuse_textures[i]);
+            for (U32 i=0; i<b.material_slot_count; ++i)
+            {
+                link(4,b.materialSlots()[i].normal_texture);
+                link(5,b.materialSlots()[i].specular_texture);
+            }
+            for (U32 i=0; i<b.pbr_slot_count; ++i)
+            {
+                link(4,b.pbrSlots()[i].normal_texture);
+                link(6,b.pbrSlots()[i].orm_texture);
+                link(7,b.pbrSlots()[i].emissive_texture);
+            }
+            if (const auto* m = b.native_material_source.get())
+            {
+                link(8,m->materialLease().get());
+                link(9,m->pbrLease(false).get());
+                link(10,m->pbrLease(true).get());
+            }
+        }
+    }
     // Cache withdrawal alone still permits the caller's transient reader.
     // An actual producer change during residency callbacks rejects this work
     // without clearing a newer reentrant publication or its metadata.

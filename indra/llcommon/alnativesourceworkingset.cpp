@@ -6,6 +6,7 @@
 #include "alnativesourceworkingset.h"
 
 #include <algorithm>
+#include <ctime>
 #include <list>
 #include <limits>
 #include <map>
@@ -74,14 +75,88 @@ struct ALNativeSourceWorkingSet::Impl
     std::uint64_t referenced_bytes = 0;
     Stats statistics;
 
+    enum class Event : std::uint64_t
+    {
+        admitted = 1, age, capacity, budget, erased, stale, replaced, cleared, rejected, collision
+    };
+    bool observing = false;
+    DiagnosticObserver observer = nullptr;
+    DiagnosticSnapshot diagnostic;
+    // The logical sum can exceed uint64 even when the owner union is valid.
+    unsigned __int128 logical = 0;
+
+    // Deterministic sparse probes avoid a clock on every operation. Use
+    // different offsets for nested operations to reduce correlated samples.
+    struct Sample
+    {
+        std::uint64_t start;
+        std::uint64_t& samples;
+        std::uint64_t& elapsed;
+        static std::uint64_t cpu() noexcept
+        {
+            timespec value{};
+            if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) || value.tv_sec < 0 || value.tv_nsec < 0)
+                return 0;
+            return std::uint64_t(value.tv_sec) * 1000000000 + std::uint64_t(value.tv_nsec);
+        }
+        Sample(std::uint64_t sequence, unsigned bits, std::uint64_t& count, std::uint64_t& total) noexcept
+            : start(sequence && ((sequence * 11400714819323198485ull) >> (64 - bits)) == 0 ? cpu() : 0),
+              samples(count), elapsed(total) {}
+        ~Sample()
+        {
+            if (!start) return;
+            const auto end = cpu();
+            if (end < start) return;
+            ++samples;
+            elapsed += end - start;
+        }
+    };
+
+    // No additional native leases, pointer keys, per-entry state or allocations.
+    void observe(const Entry& entry, Event kind) noexcept
+    {
+        std::uint64_t full = 0, sum = 0;
+        for (const auto& r : entry.resources)
+        {
+            full += r.charge == Charge::full;
+            sum += r.bytes; // candidate admission already bounds this sum
+        }
+        if (kind == Event::admitted)
+        {
+            logical += sum;
+            diagnostic.high_water_bytes = std::max(diagnostic.high_water_bytes, bytes);
+        }
+        else
+        {
+            if (kind != Event::collision && kind != Event::cleared) logical -= sum;
+            diagnostic.invalidated_entries += entry.state->dirty();
+            diagnostic.explicit_evictions += kind == Event::erased;
+            diagnostic.stale_removals += kind == Event::stale;
+            diagnostic.replacements += kind == Event::replaced;
+            diagnostic.clear_removals += kind == Event::cleared;
+        }
+        if (observer) observer(static_cast<std::uint64_t>(kind), entry.state->identity(), entry.serial,
+                               entry.frame, full);
+    }
+
+    void rejectEvent(Identity identity, Serial serial, std::uint32_t frame) noexcept
+    {
+        ++diagnostic.withdrawals;
+        if (observer) observer(static_cast<std::uint64_t>(Event::rejected), identity, serial, frame, 0);
+    }
+
+
     unsigned capacityMask(std::uint64_t additional) const noexcept
     {
         return (entries.size() >= max_entries ? 1u : 0u) |
             (additional > max_bytes - std::min(bytes, max_bytes) ? 2u : 0u);
     }
 
-    void remove(Entries::iterator at) noexcept
+    void remove(Entries::iterator at, Event kind) noexcept
     {
+        Sample sample(observing ? ++diagnostic.remove_calls + 31 : 0, 8,
+                      diagnostic.remove_samples, diagnostic.remove_cpu_ns);
+        if (observing) observe(*at, kind);
         auto state = at->state;
         const auto publication = at->publication;
         const auto found_identity = lookup.find(state->identity());
@@ -105,11 +180,18 @@ struct ALNativeSourceWorkingSet::Impl
         entries.erase(at);
         // Eviction is not a producer mutation. Never erase a newer source that
         // the same State published while an older packet remained in flight.
-        if (owns_identity && sameOwner(publication, state->publication())) state->evict();
+        if (owns_identity && sameOwner(publication, state->publication()))
+        {
+            if (observing) ++diagnostic.withdrawals;
+            state->evict();
+        }
     }
 
-    std::uint64_t additionalBytes(const std::vector<Resource>& values) const noexcept
+    std::uint64_t additionalBytes(const std::vector<Resource>& values) noexcept
     {
+        Sample sample(observing ? ++diagnostic.additional_bytes_calls + 61 : 0, 8,
+                      diagnostic.additional_bytes_samples, diagnostic.additional_bytes_cpu_ns);
+        if (observing) diagnostic.additional_bytes_backings_examined += values.size();
         std::uint64_t additional = 0;
         for (const auto& resource : values)
             if (resource.charge == Charge::full)
@@ -138,6 +220,8 @@ bool ALNativeSourceWorkingSet::retain(
     std::span<const Resource> resources, std::uint32_t frame)
 {
     ++mImpl->statistics.retain_calls;
+    Impl::Sample sample(mImpl->observing ? mImpl->statistics.retain_calls : 0, 8,
+                        mImpl->diagnostic.retain_samples, mImpl->diagnostic.retain_cpu_ns);
     std::uint64_t own_capacity_evictions = 0;
     const auto result = [&](bool accepted)
     {
@@ -168,7 +252,11 @@ bool ALNativeSourceWorkingSet::retain(
     if (!current()) return result(false);
     const auto reject = [&]
     {
-        if (current() && !mImpl->lookup.contains(state->identity())) state->evict();
+        if (current() && !mImpl->lookup.contains(state->identity()))
+        {
+            if (mImpl->observing) mImpl->rejectEvent(state->identity(), serial, frame);
+            state->evict();
+        }
         return false;
     };
     // A notification may have already retained this exact request, or a newer
@@ -194,7 +282,7 @@ bool ALNativeSourceWorkingSet::retain(
             // A new serial qualifies a newly sealed payload, not a relabeling
             // of the current one. Invalid admission never withdraws it.
             if (same_publication) return result(false);
-            mImpl->remove(prior->second);
+            mImpl->remove(prior->second, Impl::Event::replaced);
             const auto status = resume();
             if (status) return result(status > 0);
         }
@@ -204,7 +292,7 @@ bool ALNativeSourceWorkingSet::retain(
                std::uint32_t(frame - mImpl->entries.front().frame) > mImpl->max_age)
         {
             ++mImpl->statistics.age_evictions;
-            mImpl->remove(mImpl->entries.begin());
+            mImpl->remove(mImpl->entries.begin(), Impl::Event::age);
             const auto status = resume();
             if (status) return result(status > 0);
         }
@@ -277,7 +365,7 @@ bool ALNativeSourceWorkingSet::retain(
             }
             ++mImpl->statistics.capacity_evictions;
             ++own_capacity_evictions;
-            mImpl->remove(mImpl->entries.begin());
+            mImpl->remove(mImpl->entries.begin(), Impl::Event::capacity);
             const auto status = resume();
             if (status) return result(status > 0);
             if (source_bytes > mImpl->max_bytes)
@@ -313,10 +401,11 @@ bool ALNativeSourceWorkingSet::retain(
         const auto at = std::prev(mImpl->entries.end());
         if (!mImpl->lookup.emplace(state->identity(), at).second)
         {
-            mImpl->remove(at);
+            mImpl->remove(at, Impl::Event::collision);
             return result(resume() > 0);
         }
         ++mImpl->statistics.new_retains;
+        if (mImpl->observing) mImpl->observe(*at, Impl::Event::admitted);
         return result(true);
     }
     catch (...)
@@ -324,7 +413,11 @@ bool ALNativeSourceWorkingSet::retain(
         ++mImpl->statistics.retain_exceptions;
         mImpl->statistics.capacity_evictions_on_exception += own_capacity_evictions;
         clear();
-        if (current() && !mImpl->lookup.contains(state->identity())) state->evict();
+        if (current() && !mImpl->lookup.contains(state->identity()))
+        {
+            if (mImpl->observing) mImpl->rejectEvent(state->identity(), serial, frame);
+            state->evict();
+        }
         throw;
     }
 }
@@ -339,7 +432,8 @@ bool ALNativeSourceWorkingSet::touch(Identity identity, Serial serial, std::uint
     { ++mImpl->statistics.touch_serial_mismatch; return false; }
     auto at = found->second;
     if (!sameOwner(at->publication, at->state->publication()))
-    { ++mImpl->statistics.touch_publication_mismatch; mImpl->remove(at); return false; }
+    { ++mImpl->statistics.touch_publication_mismatch; mImpl->remove(at, Impl::Event::stale); return false; }
+    if (mImpl->observing && at->frame == frame) ++mImpl->diagnostic.duplicate_touches;
     at->frame = frame;
     mImpl->entries.splice(mImpl->entries.end(), mImpl->entries, at);
     ++mImpl->statistics.touch_hits;
@@ -350,17 +444,19 @@ bool ALNativeSourceWorkingSet::erase(Identity identity, Serial serial) noexcept
 {
     const auto found = mImpl->lookup.find(identity);
     if (found == mImpl->lookup.end() || found->second->serial != serial) return false;
-    mImpl->remove(found->second);
+    mImpl->remove(found->second, Impl::Event::erased);
     return true;
 }
 
 void ALNativeSourceWorkingSet::trim(std::uint32_t frame) noexcept
 {
+    Impl::Sample sample(mImpl->observing ? ++mImpl->diagnostic.trim_calls + 13 : 0, 5,
+                        mImpl->diagnostic.trim_samples, mImpl->diagnostic.trim_cpu_ns);
     while (!mImpl->entries.empty() &&
         std::uint32_t(frame - mImpl->entries.front().frame) > mImpl->max_age)
     {
         ++mImpl->statistics.age_evictions;
-        mImpl->remove(mImpl->entries.begin());
+        mImpl->remove(mImpl->entries.begin(), Impl::Event::age);
     }
 }
 
@@ -374,8 +470,19 @@ void ALNativeSourceWorkingSet::clear() noexcept
     mImpl->resources.clear();
     mImpl->bytes = 0;
     mImpl->referenced_bytes = 0;
+    if (mImpl->observing)
+    {
+        // A failing lookup insertion can leave a provisional entry in the
+        // detached list that never contributed to the logical sum.
+        mImpl->logical = 0;
+        for (const auto& entry : previous) mImpl->observe(entry, Impl::Event::cleared);
+    }
     for (const auto& entry : previous)
-        if (sameOwner(entry.publication, entry.state->publication())) entry.state->evict();
+        if (sameOwner(entry.publication, entry.state->publication()))
+        {
+            if (mImpl->observing) ++mImpl->diagnostic.withdrawals;
+            entry.state->evict();
+        }
 }
 
 void ALNativeSourceWorkingSet::setByteBudget(std::uint64_t bytes) noexcept
@@ -384,7 +491,7 @@ void ALNativeSourceWorkingSet::setByteBudget(std::uint64_t bytes) noexcept
     while (mImpl->bytes > bytes && !mImpl->entries.empty())
     {
         ++mImpl->statistics.budget_shrink_evictions;
-        mImpl->remove(mImpl->entries.begin());
+        mImpl->remove(mImpl->entries.begin(), Impl::Event::budget);
     }
 }
 
@@ -400,5 +507,31 @@ ALNativeSourceWorkingSet::Stats ALNativeSourceWorkingSet::stats() const noexcept
     result.estimated_bytes = mImpl->bytes;
     result.referenced_estimated_bytes = mImpl->referenced_bytes;
     result.unique_resources = mImpl->resources.size();
+    return result;
+}
+
+void ALNativeSourceWorkingSet::setDiagnosticEnabled(bool enabled) noexcept
+{
+    if (mImpl->observing == enabled) return;
+    mImpl->observing = enabled;
+    if (!enabled) return;
+    mImpl->diagnostic = {};
+    mImpl->logical = 0;
+    mImpl->diagnostic.high_water_bytes = mImpl->bytes;
+    for (const auto& entry : mImpl->entries)
+        for (const auto& r : entry.resources) mImpl->logical += r.bytes;
+}
+
+void ALNativeSourceWorkingSet::setDiagnosticObserver(DiagnosticObserver observer) noexcept
+{
+    mImpl->observer = observer;
+}
+
+ALNativeSourceWorkingSet::DiagnosticSnapshot ALNativeSourceWorkingSet::diagnosticSnapshot() const noexcept
+{
+    auto result = mImpl->diagnostic;
+    static_cast<Stats&>(result) = stats();
+    constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+    result.logical_bytes = mImpl->logical > maximum ? maximum : static_cast<std::uint64_t>(mImpl->logical);
     return result;
 }

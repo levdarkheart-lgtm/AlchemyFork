@@ -14,6 +14,7 @@
 #include "almetalwaterclip.h"
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
+#include "almetalresidencycensus.h"
 #include "almetalprobeprofile.h"
 #include "almetalresourceplan.h"
 #include "almetalworldinputs.h"
@@ -12019,6 +12020,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     std::uint64_t terrain_source_draws=0,terrain_source_fallback_draws=0;
     std::uint64_t cohort_draws=0;
     ProbeBatchSample batch_sample;
+    const bool census_draws = ALResidencyCensus::active.load(std::memory_order_relaxed);
     stage.next("cpu2_g_draws");
     for (std::size_t index = 0; encoded && index < draw_count; ++index,draw_cursor.advance())
     {
@@ -12569,7 +12571,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
         encoded = encoded && encoder->drawIndexed(ALMetalPrimitiveType::triangle,
             batch.index_count, batch.index_type, *batch.indices, batch.index_offset, 1, error);
-        if (profile.active() && encoded)
+        if ((profile.active() || census_draws) && encoded)
         {
             ++profile.count[2];
             profile.count[3] += batch.index_count / 3;
@@ -12584,6 +12586,12 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
+    if (census_draws)
+    {
+        const auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+        ALResidencyCensus::emit({11,ALResidencyCensus::now(),tag.frame_id,unsigned(tag.view_kind),
+            profile.count[2],profile.count[3],material_owners ? material_owners->size() : 0,encoded});
+    }
     stage.next("cpu2_g_end");
     if (profile.active())
     {

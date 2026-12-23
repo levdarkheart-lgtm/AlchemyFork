@@ -5,6 +5,8 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include "llfontmetal_fixture.h"
+#include "../../almetal/almetaldiagnostictelemetry.h"
+#include "../../almetal/almetalresidencycensus.h"
 #include "../../almetal/almetalpipeline.h"
 #include "../../almetal/almetalworld.h"
 #include "../../almetal/almetalworldanimated.h"

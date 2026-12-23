@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
 #include "alframepacingaba.h"
+#include "../almetal/almetalresidencycensus.h"
 #include "alpacingspan.h"
 #include "alprobereadiness.h"
 #include "../almetal/almetalpacingbaseline.h"
@@ -75,17 +76,24 @@ struct Session
             directory = forensic;
             c.forensic = true;
         }
+        if (const char* residency = ::getenv("ALCHEMY_METAL_RESIDENCY"))
+        {
+            if (directory) return;
+            directory = residency;
+            c.forensic = c.residency = true;
+        }
         if (!directory || *directory != '/') return;
         struct stat st{};
         if (::lstat(directory, &st) || !S_ISDIR(st.st_mode) || st.st_uid != ::geteuid() ||
             (st.st_mode & 0777) != 0700 || ::getenv("ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY")) return;
         dir = directory;
+        if (c.residency) ALResidencyCensus::enabled.store(true);
         trigger = dir + "/start";
         replicate = dir + "/replicate";
         metalDone = dir + "/metal_done";
         profilerDone = dir + "/profile_done";
         signposts = os_log_create("org.alchemy.viewer", "MetalFramePacingABA");
-        LL_INFOS("Metal") << (c.forensic ? "MetalProbeForensics" : "MetalFramePacingABA")
+        LL_INFOS("Metal") << (c.residency ? "MetalResidencyCensus" : c.forensic ? "MetalProbeForensics" : "MetalFramePacingABA")
             << " waiting for owner. No collection yet." << LL_ENDL;
     }
     std::FILE* openNew(const std::string& name)
@@ -98,6 +106,13 @@ struct Session
     }
     void notice(Ns now)
     {
+        if (c.residency && c.phase == detail1 &&
+            !ALResidencyCensus::openStream(openNew("census.bin")))
+        {
+            LL_WARNS("Metal") << "Cannot open the private resource census" << LL_ENDL;
+            c.enter(aborted, now);
+        }
+        if (c.residency && c.phase != detail1 && c.phase != metal) ALResidencyCensus::closeStream();
         if (c.forensic) D::setForensicsTier(c.tier());
         LL_INFOS("Metal") << "MetalFramePacingABA phase=" << unsigned(c.phase) << " mach_ns=" << now
             << " ready=" << readiness.consecutive_ready_frames << " degraded=" << c.degraded
@@ -152,7 +167,7 @@ struct Session
             Baseline::active.store(control);
             LL_INFOS("Metal") << "MetalFramePacingABA minimal control " << control << LL_ENDL;
         }
-        if (!controlEnd && now-controlStart >= (c.forensic ? 45 : 30)*second)
+        if (!controlEnd && now-controlStart >= (c.residency ? 8 : c.forensic ? 45 : 30)*second)
         {
             Baseline::active.store(0);
             controlEnd = now;
@@ -206,6 +221,8 @@ struct Session
         if (c.checkReplication(now))
             c.replicate = ::access(replicate.c_str(), F_OK) == 0;
         const auto before = c.phase;
+        if (c.residency && before == metal && now-c.start >= 45*second)
+            ALResidencyCensus::closeStream();
         bool trace_finished = false;
         if ((before == metal || before == profiler) && now >= tracePoll)
         {
