@@ -19,16 +19,23 @@ struct Review
     bool take_main=false;
     N failures=0, bytes=0;
     std::array<N,24> ids{}, transactions{};
-    bool on() const { return output && (phase==86 || phase==87); }
+    bool curve=false, sample=false, repeat=false;
+    std::array<N,24> second{};
+    bool on() const { return output && (curve ? sample : phase==86 || phase==87); }
     bool include(N id, N tx)
     {
         if (!on() || !id || !tx) return false;
         for (unsigned i=0;i<ids.size();++i)
         {
-            if (ids[i]==0 && phase==86) ids[i]=id;
+            if (ids[i]==0 && (curve ? phase==57 : phase==86)) ids[i]=id;
             if (ids[i]!=id) continue;
             if (!transactions[i]) transactions[i]=tx;
-            return transactions[i]==tx;
+            repeat=false;
+            if (transactions[i]==tx) return true;
+            if (!curve) return false;
+            if (!second[i]) second[i]=tx;
+            repeat=true;
+            return second[i]==tx;
         }
         return false;
     }
@@ -48,7 +55,7 @@ struct Review
             std::vector<unsigned char> data(N(w)*h*b);
             if (!texture->readback(*device,mip,slice,{0,0,w,h},data.data(),w*b))
             { ++failures; return; }
-            const N meta[]{kind,phase,id,tx,face,mip,unsigned(texture->descriptor().format),w,h,b,frame,slice};
+            const N meta[]{kind,phase+(kind<=4 && repeat ? 100u : 0u),id,tx,face,mip,unsigned(texture->descriptor().format),w,h,b,frame,slice};
             if (std::fwrite(meta,sizeof(meta),1,output)!=1 ||
                 std::fwrite(data.data(),data.size(),1,output)!=1)
             { ++failures; return; }

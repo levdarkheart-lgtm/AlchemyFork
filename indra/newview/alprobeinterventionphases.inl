@@ -26,6 +26,16 @@
         {ResourceMode::candidate,181}, {ResourceMode::baseline,181}, {ResourceMode::candidate,181},
         {ResourceMode::baseline,40}, {ResourceMode::candidate,40}
     };
+    // Separate discovery run only. Phase 58 collects all consumers of the
+    // old candidate for 150 s before any paired image readback. The other
+    // reductions are sampling experiments on the same backing.
+    static constexpr ResourceMode curve[] = {
+        ResourceMode::baseline, ResourceMode::candidate, ResourceMode::preview256,
+        ResourceMode::preview128, ResourceMode::preview64, ResourceMode::protect,
+        ResourceMode::baseline
+    };
+    bool capturedConsumers=false;
+    bool consumerError=false;
     void noticeResources()
     {
         namespace PI = ALProbeIntervention;
@@ -56,6 +66,28 @@
         {
             trial = 3;
             policy = validate && p!=resourceNative ? ResourceMode::candidate : ResourceMode(p-resourceNative);
+        }
+        if (resources==ResourceMode::feasibility)
+        {
+            auto& census=*PI::storage();
+            census.tracing=false;
+            policy=ResourceMode::baseline;
+            visual.curve=true;
+            visual.sample=visual.repeat=visual.take_main=false;
+            if (p>=resourceLead && p<resourceLead+std::size(curve))
+            {
+                policy=curve[p-resourceLead];
+                if (!visual.output) visual.output=openNew("visual.bin");
+                visual.seen=visual.bookmark=0;
+                visual.transactions={};
+                visual.second={};
+                if (p==resourceLead+1 && !capturedConsumers)
+                {
+                    if (!ALProbeConsumers::open(openNew("consumers.bin"))) consumerError=true;
+                    census.tracing=true;
+                    capturedConsumers=true;
+                }
+            }
         }
         PI::requested = policy;
         PI::recording.store(active);
@@ -88,6 +120,40 @@
         {
             if (elapsed >= 60*second && readiness.admitted() && safe && quiescent) c.enter(baseline,now);
             else if (elapsed >= 480*second) c.enter(aborted,now);
+            return;
+        }
+        if (resources==ResourceMode::feasibility && p>=resourceLead && p<resourceLead+std::size(curve))
+        {
+            if (consumerError || !ALProbeReview::review.output || elapsed>330*second)
+            {
+                c.enter(aborted,now);
+                return;
+            }
+            if (probeReset)
+            {
+                // Keep the observed event and exclude interrupted refreshes
+                // offline. No restarts or duplicate output keys.
+                probeReset=false;
+                ++resets;
+            }
+            auto& v=ALProbeReview::review;
+            const auto delay=p==resourceLead+1 ? 150*second : 0;
+            if (elapsed<delay) return;
+            if (auto* a=ALProbeIntervention::storage().get(); a && a->tracing)
+            {
+                if (!quiescent) return;
+                a->tracing=false;
+                ALProbeConsumers::close();
+            }
+            const auto sampleTime=elapsed-delay;
+            v.sample=sampleTime>=4*second;
+            if (v.seen<2 && sampleTime>=(112+v.seen*10)*second)
+            {
+                v.bookmark=v.seen;
+                v.take_main=true;
+            }
+            if (quiescent && sampleTime>=126*second)
+                c.enter(p+1==resourceLead+std::size(curve) ? resourceRestore : Phase(p+1),now);
             return;
         }
         if (probeReset)

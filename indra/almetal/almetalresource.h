@@ -434,7 +434,9 @@ public:
         ALMetalCommandBuffer& command;
         std::shared_ptr<std::vector<std::shared_ptr<const void>>> owners;
     };
-    const ALMetalTexture* probeMips(ProbePins& pins) const noexcept;
+    const ALMetalTexture* probeMips(ProbePins& pins, std::uint64_t* reason=nullptr) const noexcept;
+    // Render-owner-only visual probe. Shares the original allocation.
+    const ALMetalTexture* probePreview(unsigned levels) const noexcept;
 
     // Snapshot-oriented readback for display-encoded eight-bit color. The
     // selected RGBA/BGRA region is returned as tightly ordered RGB channels;

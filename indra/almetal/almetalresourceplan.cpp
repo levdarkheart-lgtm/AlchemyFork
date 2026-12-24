@@ -4,6 +4,7 @@
  */
 #include "almetalresourceplan.h"
 #include "almetalprobeintervention.h"
+#include "almetalprobeconsumers.h"
 #include "almetalresidencycensus.h"
 #include "almetaltexturestudy.h"
 #include <algorithm>
@@ -326,6 +327,37 @@ bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64
 {
     std::lock_guard lock(mState->mutex);
     if (!mStats.valid || mStats.retired || mSubmitting || mStats.submitted || mActivePass) return false;
+    if (auto* output=ALProbeConsumers::active())
+    {
+        // Every queue participates, including uploads and other commands
+        // without a timing token. One packet per submission, no per-use I/O.
+        const auto start=RC::cpu();
+        const auto stamp=RC::now();
+        RC::N images=0;
+        for (const auto& use:mUses) images+=use.allocation->mImageDevice!=nullptr;
+        if (images)
+        {
+            RC::Packet rows(1+images,output);
+            if (rows)
+            {
+                const auto* audit=ALProbeIntervention::audit;
+                rows[0]={20,census_id,stamp,images,sample ? sample->frame : 0,
+                         sample && sample->main,audit ? audit->transaction : 0,mStats.opaque};
+                RC::N i=1;
+                for (const auto& use:mUses)
+                {
+                    const auto& a=*use.allocation;
+                    if (!a.mImageDevice) continue;
+                    const auto& d=a.description();
+                    rows[i++]={21,census_id,a.identity(),use.generation,
+                               d.metal_reported_bytes.value_or(d.declared_bytes),
+                               use.access | (RC::N(use.pass_kinds)<<8),use.registrations,
+                               d.metal_reported_bytes.has_value()};
+                }
+            }
+        }
+        output->submitCPU.fetch_add(RC::cpu()-start,std::memory_order_relaxed);
+    }
     if (census_id && mCensusEnabled && RC::active.load(std::memory_order_acquire))
     {
         // Snapshot each distinct use at the existing, locked submission boundary.

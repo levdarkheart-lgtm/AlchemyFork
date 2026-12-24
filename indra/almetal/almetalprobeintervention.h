@@ -10,12 +10,12 @@
 namespace ALProbeIntervention
 {
 using N = std::uint64_t;
-enum class Mode : unsigned { baseline, irradiance, both, radiance, declaration, candidate, automatic, invalid };
+enum class Mode : unsigned { baseline, irradiance, both, radiance, declaration, candidate, automatic, feasibility, preview256, preview128, preview64, protect, invalid };
 constexpr Mode parse(std::string_view value) noexcept
 {
     constexpr std::string_view names[] = {"baseline", "irr_texture_substitution", "both_texture_substitution",
-        "rad_texture_substitution", "declaration_control", "candidate", "automatic"};
-    for (unsigned i = 0; i < unsigned(Mode::invalid); ++i)
+        "rad_texture_substitution", "declaration_control", "candidate", "automatic", "feasibility"};
+    for (unsigned i = 0; i <= unsigned(Mode::feasibility); ++i)
         if (names[i] == value) return Mode(i);
     return Mode::invalid;
 }
@@ -24,6 +24,18 @@ struct Policy
 {
     Mode mode = Mode::baseline;
     Pass pass = Pass::other;
+    constexpr unsigned previewLimit(unsigned role) const noexcept
+    {
+        if (pass==Pass::other) return 0;
+        switch (mode)
+        {
+            case Mode::preview256:return 256;
+            case Mode::preview128:return 128;
+            case Mode::preview64:return 64;
+            case Mode::protect:return role==0 ? 128 : 256;
+            default:return 0;
+        }
+    }
     constexpr bool substitute() const noexcept
     {
         return pass != Pass::other && (mode == Mode::both ||
@@ -69,7 +81,8 @@ struct Audit
     // writes during timing. File records contain only anonymous numeric IDs.
     std::FILE* output = nullptr;
     N detail_tx = 0, detail_rows = 0, errors = 0, command = 0, logical = 0;
-    bool lead = false, detail = false;
+    bool lead = false, detail = false, tracing = false;
+    N preview_requests=0, preview_hits=0, preview_failed=0;
     N tail_requests=0, tail_eligible=0, tail_hits=0, tail_misses=0, tail_unsupported=0;
     void emit(const std::array<N,8>& row) noexcept
     {
@@ -86,6 +99,7 @@ struct Audit
         if (lead && !detail_tx) detail_tx = tx;
         detail = lead && tx == detail_tx && output;
         command = logical = 0;
+        preview_requests=preview_hits=preview_failed=0;
         ++epoch;
         transaction = tx;
         counts = {};

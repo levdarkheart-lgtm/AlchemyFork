@@ -18,6 +18,7 @@ struct Slot
 {
     std::mutex lock;
     U revision = 0;
+    std::atomic<U> reason{0};
     U generation = 0;
     std::weak_ptr<Copy> pending;
     std::shared_ptr<Copy> copy;
@@ -27,6 +28,7 @@ struct Slot
         ++revision;
         if (copy || !pending.expired())
         {
+            reason=ALProbeConsumers::invalidated;
             ++stats.invalidated;
             if (eviction) ++stats.evicted;
         }

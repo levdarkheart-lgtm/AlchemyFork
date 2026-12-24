@@ -18,6 +18,7 @@
 #include "almetalresidencycensus.h"
 #include "almetaltexturetrial.h"
 #include "almetalprobeprofile.h"
+#include "almetalprobeconsumers.h"
 #include "almetalresourceplan.h"
 #include "almetalworldinputs.h"
 #include "almetalworldvisibility.h"
@@ -2658,6 +2659,7 @@ ALMetalWorldFrameDataStats ALMetalWorldFrameData::stats() const noexcept
 }
 
 namespace Intervention = ALProbeIntervention;
+namespace PCensus = ALProbeConsumers;
 struct ALMetalWorldGBufferRenderer::Impl
 {
     std::array<std::unique_ptr<ALMetalTexture>, Intervention::roles> controls;
@@ -2684,6 +2686,34 @@ struct ALMetalWorldGBufferRenderer::Impl
                 original.generation(), original.backingBytes(), std::uint64_t(d.width) |
                 std::uint64_t(d.height)<<20 | std::uint64_t(d.mipmap_level_count)<<40 |
                 std::uint64_t(d.format)<<48});
+        }
+        if (audit && audit->tracing)
+        {
+            const auto& d=source->descriptor();
+            const auto& draw=PCensus::draw;
+            PCensus::emit({11,draw.command,draw.index,role,original.identity(),
+                original.generation(),original.backingBytes(),std::uint64_t(d.width) |
+                std::uint64_t(d.height)<<20 | std::uint64_t(d.mipmap_level_count)<<40 |
+                std::uint64_t(d.format)<<48});
+        }
+        if (auto limit=policy.previewLimit(role))
+        {
+            const auto& d=source->descriptor();
+            if (policy.mode==Intervention::Mode::protect &&
+                (PCensus::draw.flags & (PCensus::alpha|PCensus::mask|PCensus::glow))) limit=256;
+            if (d.format!=ALMetalPixelFormat::rgba8_unorm_srgb &&
+                d.format!=ALMetalPixelFormat::rgba8_unorm) return source;
+            const auto skip=PCensus::levels(d.width,d.height,d.mipmap_level_count,limit);
+            if (!skip) return source;
+            if (audit) ++audit->preview_requests;
+            const auto* view=source->probePreview(skip);
+            if (!view)
+            {
+                if (audit) ++audit->preview_failed;
+                return source;
+            }
+            if (audit) ++audit->preview_hits;
+            return view;
         }
         if (!policy.substitute()) return source;
         const auto* control = controls[role].get();
@@ -12185,6 +12215,8 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         const ALMetalWorldSimpleBatch& batch = draw.source();
         if (material_audit)
         {
+            if (material_audit->tracing || scene.probe_policy.mode==Intervention::Mode::protect)
+                PCensus::identify(material_audit->command,index,batch,false,draw.skinPalette()!=nullptr);
             const unsigned family = batch.pbr_slot_count ? 2 : batch.material_slot_count ? 1 : 0;
             ++categories[family];
             categories[3] += batch.alpha_mask;
@@ -12587,6 +12619,36 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             if (a) ++a->tail_requests;
             const auto& desc=original->descriptor();
             const auto skip=ALProbeMips::firstLevel(desc.width,desc.height,desc.mipmap_level_count);
+            std::uint64_t flags=0;
+            const bool trace=a && a->tracing;
+            if (trace)
+            {
+                if (bump) flags|=PCensus::bump;
+                if (role==Intervention::emissive) flags|=PCensus::emissive;
+                if (!(batch.probe_footprint.units[0]>0)) flags|=PCensus::footprint_unknown;
+                if (reduced && !(stretch>0)) flags|=PCensus::projection;
+                if (const auto* uv=draw.textureMatrix(); uv &&
+                    (uv[0]!=1 || uv[1]!=0 || uv[4]!=0 || uv[5]!=1 || uv[12]!=0 || uv[13]!=0))
+                    flags|=PCensus::coordinates;
+                if (slot<batch.pbr_slot_count)
+                {
+                    const auto& m=batch.pbrSlots()[slot];
+                    if (m.alpha_cutoff>=0) flags|=PCensus::mask;
+                    if (m.emissive_color[0]>0 || m.emissive_color[1]>0 || m.emissive_color[2]>0)
+                        flags|=PCensus::emissive;
+                }
+                if (slot<batch.material_slot_count)
+                {
+                    if (batch.material_alpha_mode) flags|=PCensus::alpha;
+                    if (batch.materialSlots()[slot].fullbright>0) flags|=PCensus::fullbright;
+                }
+            }
+            const auto choice=[&](const ALMetalTexture* copy) {
+                if (!trace) return;
+                const auto& v=original->resourceView();
+                PCensus::emit({12,a->command,index,v.identity(),v.generation(),flags|(std::uint64_t(role)<<48),
+                    copy ? copy->resourceView().identity() : 0,copy ? copy->resourceView().generation() : 0});
+            };
             const auto choose=[&] {
                 if (!reduced || !skip || !(stretch>0) || role==Intervention::emissive ||
                     desc.format!=ALMetalPixelFormat::rgba8_unorm_srgb) return false;
@@ -12613,11 +12675,20 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                     if (role==Intervention::specular && material_specular_map) plane=2;
                     sharp |= batch.materialSlots()[slot].env_intensity>0;
                 }
-                return ALProbeMips::fits(stretch,batch.probe_footprint.units[plane],repeat,desc.width>>skip,sharp);
+                const bool fits=ALProbeMips::fits(stretch,batch.probe_footprint.units[plane],repeat,desc.width>>skip,sharp);
+                if (trace && !fits)
+                {
+                    if (!(repeat>0 && repeat<=1024)) flags|=PCensus::repeat;
+                    else if (!(batch.probe_footprint.units[plane]>0)) flags|=PCensus::footprint_unknown;
+                    else flags|=PCensus::too_large;
+                }
+                return fits;
             };
-            if (!choose()) { if (a) ++a->tail_unsupported; return normal; }
+            if (!choose()) { if (a) ++a->tail_unsupported; choice(nullptr); return normal; }
             if (a) ++a->tail_eligible;
-            const auto* copy=original->probeMips(probe_pins);
+            std::uint64_t reason=0;
+            const auto* copy=original->probeMips(probe_pins,trace ? &reason : nullptr);
+            if (trace) { flags|=PCensus::eligible|reason; choice(copy); }
             if (!copy) { if (a) ++a->tail_misses; return normal; }
             if (a)
             {
@@ -22200,6 +22271,9 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
          encoded && index < scene.batch_count; ++index)
     {
         const ALMetalWorldSimpleBatch& batch = scene.batches[index];
+        if (scene.probe_policy.pass!=Intervention::Pass::other && Intervention::audit &&
+            (Intervention::audit->tracing || scene.probe_policy.mode==Intervention::Mode::protect))
+            PCensus::identify(command->diagnosticCommandID(),index,batch,true,batch.skin_palette!=nullptr);
         if (!reconstruction_opaque_captured &&
             (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha))
             if (!capture_reconstruction_opaque()) return fail_command();
@@ -24022,6 +24096,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     {
         const ALMetalWorldHighlightBatch& batch =
             scene.highlight_batches[index];
+        if (Intervention::audit && Intervention::audit->tracing)
+        {
+            PCensus::draw={command->diagnosticCommandID(),index+scene.batch_count,PCensus::forward|PCensus::other,0};
+            PCensus::emit({10,PCensus::draw.command,PCensus::draw.index,PCensus::draw.flags,0,0,0,0});
+        }
         const bool rigged = highlight_palette_buffers[index] != nullptr;
         WorldHighlightConstants constants{};
         std::memcpy(constants.modelview_projection,

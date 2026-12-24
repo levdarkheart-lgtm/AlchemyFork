@@ -1,3 +1,4 @@
+#include "../almetal/almetalprobeconsumers.h"
 /**
  * @file pipeline_scene_publication_native.inl
  * @brief Owner-sealed native object sources shared by main/probe/shadow views.
@@ -35,6 +36,8 @@ inline void observeImageLease(const ALMetalTexture* texture)
     {
         const auto& v = texture->resourceView();
         a->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::retained);
+        if (a->tracing) ALProbeConsumers::emit({14,a->transaction,gFrameCount,v.identity(),
+                                              v.generation(),v.backingBytes(),0,0});
     }
 }
 // Observe the typed members of an already retained, validated owner.

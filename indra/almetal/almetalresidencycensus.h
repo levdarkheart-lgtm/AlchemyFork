@@ -92,38 +92,40 @@ struct Packet
 {
     N start = 0;
     unsigned size = 0;
-    explicit Packet(N n) noexcept
+    Stream* const target;
+    explicit Packet(N n) noexcept : Packet(n,active.load(std::memory_order_acquire) ? stream : nullptr) {}
+    Packet(N n,Stream* sink) noexcept : target(sink)
     {
-        if (!active.load(std::memory_order_acquire)) return;
-        start = stream->reserved.load(std::memory_order_relaxed);
+        if (!target) return;
+        start = target->reserved.load(std::memory_order_relaxed);
         for (;;)
         {
-            const N depth = start - stream->drained.load(std::memory_order_acquire);
+            const N depth = start - target->drained.load(std::memory_order_acquire);
             if (depth > Stream::capacity)
             {
-                start = stream->reserved.load();
+                start = target->reserved.load();
                 continue;
             }
             if (n > Stream::capacity - depth)
             {
-                stream->dropped.fetch_add(n);
+                target->dropped.fetch_add(n);
                 return;
             }
-            if (stream->reserved.compare_exchange_weak(start, start+n, std::memory_order_relaxed))
+            if (target->reserved.compare_exchange_weak(start, start+n, std::memory_order_relaxed))
             {
                 size = static_cast<unsigned>(n);
-                auto high = stream->peak.load();
-                while (high < depth+n && !stream->peak.compare_exchange_weak(high,depth+n)) {}
+                auto high = target->peak.load();
+                while (high < depth+n && !target->peak.compare_exchange_weak(high,depth+n)) {}
                 return;
             }
         }
     }
     Packet(const Packet&) = delete;
     explicit operator bool() const noexcept { return size != 0; }
-    Row& operator[](N i) noexcept { return stream->data[(start+i)%Stream::capacity]; }
+    Row& operator[](N i) noexcept { return target->data[(start+i)%Stream::capacity]; }
     ~Packet()
     {
-        if (size) stream->ready[start%Stream::capacity].store(size,std::memory_order_release);
+        if (size) target->ready[start%Stream::capacity].store(size,std::memory_order_release);
     }
 };
 inline bool emit(Row row) noexcept

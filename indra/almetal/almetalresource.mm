@@ -10,6 +10,7 @@
 
 #include "almetalresource.h"
 #include "almetalprobemips.h"
+#include "almetalprobeconsumers.h"
 #include "almetalresidencycensus.h"
 #include <string_view>
 #include "almetaldiagnostictelemetry.h"
@@ -1246,6 +1247,8 @@ struct ALMetalTextureAllocationRecord
 struct ALMetalTexture::Impl
 {
     std::shared_ptr<ALProbeMips::Slot> probe_slot;
+    std::unique_ptr<ALMetalTexture> preview;
+    bool slot_refused=false;
     id<MTLDevice> device = nil;
     id<MTLTexture> texture = nil;
     id<MTLTexture> shader_view = nil;
@@ -1288,6 +1291,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::retainSharedBacking(
             std::make_shared<ALMetalTextureAllocationRecord>(source.mDescriptor);
     }
     impl->probe_slot = source.mImpl->probe_slot;
+    impl->slot_refused = source.mImpl->slot_refused;
     impl->allocation_record = source.mImpl->allocation_record;
     impl->device = source.mImpl->device;
     impl->texture = source.mImpl->texture;
@@ -1433,7 +1437,10 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
             if (ALProbeMips::enabled && descriptor.format == ALMetalPixelFormat::rgba8_unorm_srgb &&
                 descriptor.array_length == 1 && descriptor.hazard_tracking == ALMetalHazardTrackingMode::tracked &&
                 ALProbeMips::firstLevel(descriptor.width,descriptor.height,descriptor.mipmap_level_count))
+            {
                 impl->probe_slot=ALProbeMips::admit();
+                impl->slot_refused=!impl->probe_slot;
+            }
         }
         if (begin) observeAllocation(device, impl->resource_view, allocation, texture, begin, end);
         auto result = std::unique_ptr<ALMetalTexture>(
@@ -1617,6 +1624,44 @@ void* ALMetalTexture::nativeLinearHandle() const noexcept
         }
     }
     return (__bridge void*)mImpl->linear_view;
+}
+
+// A controlled mip-range view changes only what is sampled. Native identity,
+// plan and retirement remain those of the full allocation. Never count this
+// as an eliminated original. Only the synchronous visual trial calls here.
+const ALMetalTexture* ALMetalTexture::probePreview(unsigned skip) const noexcept
+{
+    const auto& d=mDescriptor;
+    if (!mImpl || !d.image_source || !skip || skip>=d.mipmap_level_count ||
+        d.type!=ALMetalTextureType::texture_2d || d.array_length!=1 || d.sample_count!=1 ||
+        d.usage!=ALMetalTextureUsage::shader_read) return nullptr;
+    auto& view=mImpl->preview;
+    if (view && view->descriptor().mipmap_level_count==d.mipmap_level_count-skip &&
+        view->resourceView().generation()==resourceView().generation()) return view.get();
+    try
+    {
+        auto result=retainSharedBacking(*this,nullptr);
+        if (!result) return nullptr;
+        const auto channels=MTLTextureSwizzleChannelsMake(textureSwizzle(d.swizzle[0]),
+            textureSwizzle(d.swizzle[1]),textureSwizzle(d.swizzle[2]),textureSwizzle(d.swizzle[3]));
+        const auto levels=NSMakeRange(skip,d.mipmap_level_count-skip);
+        const auto make=[&](MTLPixelFormat format) {
+            return [mImpl->texture newTextureViewWithPixelFormat:format textureType:MTLTextureType2D
+                levels:levels slices:NSMakeRange(0,1) swizzle:channels];
+        };
+        auto& dst=*result->mImpl;
+        dst.shader_view=make(pixelFormat(d.format));
+        dst.linear_view=alMetalLinearFormat(d.format)==d.format ? dst.shader_view :
+            make(pixelFormat(alMetalLinearFormat(d.format)));
+        if (!dst.shader_view || !dst.linear_view) return nullptr;
+        dst.probe_slot.reset();
+        result->mDescriptor.width=width(skip);
+        result->mDescriptor.height=height(skip);
+        result->mDescriptor.mipmap_level_count-=skip;
+        view=std::move(result);
+        return view.get();
+    }
+    catch (...) { return nullptr; }
 }
 
 const ALMetalTextureDescriptor& ALMetalTexture::descriptor() const noexcept

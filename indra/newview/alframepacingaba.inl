@@ -2,6 +2,7 @@
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
 #include "alframepacingaba.h"
 #include "../almetal/almetalprobeintervention.h"
+#include "../almetal/almetalprobeconsumers.h"
 #include "../almetal/almetalproberecording.h"
 #include "../almetal/almetalprobemips.h"
 #include "alprobevisualreview.h"
@@ -135,7 +136,7 @@ struct Session
         {
             ALProbeIntervention::storage().reset(new (std::nothrow) ALProbeIntervention::Audit);
             if (!ALProbeIntervention::storage()) { dir.clear(); return; }
-            ALProbeMips::enabled=resources==ResourceMode::candidate;
+            ALProbeMips::enabled=resources==ResourceMode::candidate || resources==ResourceMode::feasibility;
             LL_INFOS("Metal") << "Probe resource trial armed, fixes 1 and 2 off" << LL_ENDL;
         }
         else if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
@@ -165,7 +166,7 @@ struct Session
             auto& audit = *ALProbeIntervention::storage();
             if (c.phase == resourceLead && !audit.output) audit.output = openNew("material.bin");
             // One detail traversal for the first lead of each distinct mode.
-            audit.lead = resources!=ResourceMode::candidate && (c.phase == resourceLead || c.phase == resourceLead+2 ||
+            audit.lead = resources!=ResourceMode::candidate && resources!=ResourceMode::feasibility && (c.phase == resourceLead || c.phase == resourceLead+2 ||
                           c.phase == resourceLead+6 || c.phase == resourceLead+10 ||
                           c.phase == resourceLead+12) && audit.detail_rows < 1500000;
             audit.detail_tx = 0;
@@ -207,6 +208,7 @@ struct Session
         {
             if (intervention())
             {
+                ALProbeConsumers::close();
                 ALProbeIntervention::requested = ResourceMode::baseline;
                 ALProbeIntervention::recording.store(false);
                 if (auto* a = ALProbeIntervention::storage().get(); a && a->output)
@@ -215,7 +217,7 @@ struct Session
                         LL_WARNS("Metal") << "Probe resource detail incomplete" << LL_ENDL;
                 }
                 ALProbeIntervention::storage().reset();
-                if (resources==ResourceMode::candidate)
+                if (resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
                 {
                     ALProbeMips::release();
                     auto& v=ALProbeReview::review;
@@ -234,6 +236,10 @@ struct Session
         }
         settings.links.clear();
         ALProbeReadiness::requestObservation(false);
+        // A private owner-created request can close this unattended run
+        // normally, after writers and controls are deactivated.
+        if (armed && intervention() && ::access((dir+"/quit-when-finished").c_str(),F_OK)==0)
+            LLAppViewer::instance()->requestQuit();
         finished = true;
     }
     bool beginCapture(bool prepare = false)
@@ -434,7 +440,7 @@ struct Session
             if (intervention())
                 D::recordMetrics(tag, "fx3_phase", {unsigned(resources), unsigned(ALProbeIntervention::requested),
                     unsigned(c.phase), trial, unsigned(quiescent), unsigned(safe), unsigned(fastAccounting()), unsigned(s.stage)});
-            if (resources==ResourceMode::candidate)
+            if (resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
             {
                 const auto& cache=ALProbeFootprints::stats;
                 D::recordMetrics(tag,"fx3_proofs",{cache.hits,cache.misses,cache.bypass,cache.replaced,

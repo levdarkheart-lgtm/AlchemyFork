@@ -2491,6 +2491,8 @@ bool LLReflectionMapManager::updateProbeFace(
         ProbeTrace::recordMetrics(face_tag, "fx3_roles", {n[PI::base].bytes, n[PI::normal].bytes,
             n[PI::specular].bytes, n[PI::orm].bytes, n[PI::emissive].bytes,
             n[PI::replacement].n, n[PI::replacement].bytes, sequence});
+        if (a.preview_requests)
+            ProbeTrace::recordMetrics(face_tag,"fx4_views",{tx,a.preview_requests,a.preview_hits,a.preview_failed});
         if (PI::current.mode==PI::Mode::candidate)
             ProbeTrace::recordMetrics(face_tag, "fx3_tail", {tx,a.tail_requests,a.tail_eligible,a.tail_hits,
                 a.tail_misses,a.tail_unsupported,n[PI::replacement].n,n[PI::replacement].bytes});

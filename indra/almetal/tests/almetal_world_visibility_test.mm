@@ -277,3 +277,97 @@ TEST_CASE("almetal: independent probe levels retain exact data and only substitu
         CHECK(M::stats.live.load()==initial);
     }
 }
+
+TEST_CASE("almetal: probe-only quality control preserves original backing and main bindings",
+          "[almetal][probe-curve]")
+{
+    using namespace PublishedCpuVisibilityTest;
+    namespace PI=ALProbeIntervention;
+    namespace M=ALProbeMips;
+    @autoreleasepool
+    {
+        Fixture f;
+        if (f.device->resourcePlanningMode()==ALMetalResourcePlanMode::disabled)
+            SKIP("Requires the owned resource plan");
+        struct Cleanup { ~Cleanup() { PI::storage().reset(); } } cleanup;
+        PI::storage()=std::make_unique<PI::Audit>();
+        REQUIRE_FALSE(M::enabled.load());
+        const auto created=M::stats.created.load();
+        const auto scans=M::stats.geometry_ns.load();
+        ALMetalTextureDescriptor d;
+        d.width=d.height=512;
+        d.format=ALMetalPixelFormat::rgba8_unorm_srgb;
+        d.mipmap_level_count=10;
+        d.image_source=true;
+        auto src=ALMetalTexture::create(*f.device,d,&f.error);
+        REQUIRE(src);
+        std::vector<std::uint8_t> data(512*512*4);
+        for (unsigned y=0;y<512;++y)
+        for (unsigned x=0;x<512;++x)
+        {
+            auto* v=&data[(512*y+x)*4];
+            v[0]=x/2;
+            v[1]=y/2;
+            v[2]=((x^y)&8)?240:12;
+            v[3]=255;
+        }
+        auto cmd=f.device->makeCommandBuffer("Probe quality controls",&f.error);
+        REQUIRE(cmd);
+        REQUIRE(src->upload(*cmd,0,0,{},data.data(),2048,&f.error));
+        REQUIRE(src->generateMipmaps(*cmd,&f.error));
+        src->prepareProbeMips(*f.device,*cmd);
+        REQUIRE(cmd->commitAndWait(&f.error));
+        REQUIRE_FALSE(src->probePreview(0));
+        REQUIRE_FALSE(src->probePreview(10));
+        auto alias=ALMetalTexture::retainSharedBacking(*src,&f.error);
+        REQUIRE(alias);
+        for (auto k : {1u,2u,3u})
+        {
+            const auto* v=alias->probePreview(k);
+            REQUIRE(v);
+            CHECK(v->nativeHandle()!=src->nativeHandle());
+            CHECK(v->nativeLinearHandle()!=src->nativeLinearHandle());
+            CHECK(v->resourceView().identity()==src->resourceView().identity());
+            CHECK(v->resourceView().generation()==src->resourceView().generation());
+            CHECK(v->resourceView().backingBytes()==src->resourceView().backingBytes());
+            CHECK(v->descriptor().width==(512u>>k));
+            CHECK(v->descriptor().mipmap_level_count==10-k);
+            CHECK(v==alias->probePreview(k));
+        }
+        for (auto family : {0u,1u,2u})
+        for (auto scale : {4.f,.2f,.05f})
+        {
+            f.geometry.uv[1][0]=scale;
+            f.geometry.uv[2][1]=scale;
+            f.vertices=f.buffer(&f.geometry,sizeof(f.geometry));
+            auto batch=f.batch(family);
+            batch.diffuse_textures[0]=src.get();
+            auto scene=f.scene();
+            scene.source_owner=f.resources;
+            scene.batch_count=1;
+            scene.batches=&batch;
+            const auto prior=render(f,scene);
+            REQUIRE(render(f,scene)==prior);
+            for (auto policy : {PI::Mode::preview256,PI::Mode::preview128,PI::Mode::preview64,PI::Mode::protect})
+            {
+                for (bool rad : {false,true})
+                {
+                    scene.probe_policy=PI::admitted(policy,true,false,false,rad);
+                    PI::Capture cap(scene.probe_policy);
+                    PI::Observe observe(2);
+                    const auto after=render(f,scene);
+                    CHECK(PI::audit->preview_hits>=1);
+                    CHECK(PI::audit->preview_failed==0);
+                    CHECK(PI::audit->counts[PI::bound].bytes>=src->resourceView().backingBytes());
+                    CHECK(after.pixels.depth==prior.pixels.depth);
+                    CHECK(after.pixels.stencil==prior.pixels.stencil);
+                    CHECK(render(f,scene)==after);
+                }
+                scene.probe_policy={};
+                CHECK(render(f,scene)==prior);
+            }
+        }
+        CHECK(M::stats.created.load()==created);
+        CHECK(M::stats.geometry_ns.load()==scans);
+    }
+}

@@ -28,7 +28,7 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
         const U recommended=device.info().recommended_working_set_size;
         const U budget=std::min<U>(capacity,recommended/48);
         if (!budget || device.currentAllocatedSize()>recommended*9/10)
-        { ++stats.refused; return; }
+        { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         auto lease=std::make_shared<Copy>();
         auto desc=d;
         desc.width>>=skip;
@@ -36,7 +36,7 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
         desc.mipmap_level_count-=skip;
         desc.label="Alchemy ordinary probe mip chain";
         const U provisional=desc.width==256 ? 524288 : 131072;
-        if (!reserve(provisional,budget)) { ++stats.refused; return; }
+        if (!reserve(provisional,budget)) { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         lease->charge=provisional;
         // These are real independent allocations. Keep them in image
         // accounting but never give the reduced destination its own slot.
@@ -46,7 +46,7 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
             out->resourceView().identity()==resourceView().identity())
         { ++stats.failed; return; }
         const U size=std::max<U>(out->mImpl->texture.allocatedSize,out->estimatedAllocationBytes());
-        if (!size || size>provisional) { ++stats.refused; return; }
+        if (!size || size>provisional) { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         stats.live-=provisional-size;
         lease->charge=size;
         out->mImpl->resource_view.markImageSource(nativeDevice());
@@ -94,12 +94,21 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
     catch (...) { ++stats.failed; }
 }
 
-const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins) const noexcept
+const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* reason) const noexcept
 {
+    namespace FC=ALProbeConsumers;
+    if (reason) *reason=mImpl && mImpl->slot_refused ? FC::capacity : FC::no_slot;
     if (!mImpl || !mImpl->probe_slot || !ALProbeMips::enabled || pins.command.isCommitted() ||
         nativeDevice()!=pins.command.nativeDevice()) return nullptr;
     auto& s=*mImpl->probe_slot;
     std::lock_guard guard(s.lock);
+    if (reason)
+    {
+        *reason=FC::unavailable;
+        if (!s.pending.expired()) *reason|=FC::pending;
+        else if (!s.copy) *reason|=s.reason.load();
+        else if (s.generation!=resourceView().generation()) *reason|=FC::mismatch;
+    }
     if (!s.copy || s.generation!=resourceView().generation()) return nullptr;
     // A single retained list avoids a quadratic walk of all earlier owners.
     try
@@ -113,5 +122,6 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins) const noexcept
         pins.owners->push_back(s.copy);
     }
     catch (...) { return nullptr; }
+    if (reason) *reason=0;
     return s.copy->texture.get();
 }

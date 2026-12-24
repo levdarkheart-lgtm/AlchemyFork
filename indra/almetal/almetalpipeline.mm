@@ -10,6 +10,7 @@
 
 #include "almetalpipeline.h"
 #include "almetalprobeintervention.h"
+#include "almetalprobeconsumers.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetalpipelinecache.h"
 #include <CommonCrypto/CommonDigest.h>
@@ -991,6 +992,7 @@ void* ALMetalSamplerState::nativeHandle() const noexcept
 
 struct ALMetalRenderEncoder::Impl
 {
+    std::uint64_t probe_command=0;
     std::shared_ptr<RP::Command> resources;
     std::uint64_t resource_pass = 0;
     RP::Command::ReadUseCache index_read;
@@ -1168,6 +1170,8 @@ std::unique_ptr<ALMetalRenderEncoder> ALMetalRenderEncoder::begin(
         auto impl = std::make_unique<Impl>();
         impl->device = (__bridge id<MTLDevice>)command_buffer.nativeDevice();
         impl->encoder = encoder;
+        if (ALProbeIntervention::audit && ALProbeIntervention::audit->tracing)
+            impl->probe_command=command_buffer.diagnosticCommandID();
         impl->resources = command_buffer.resourceUsePlan();
         impl->resource_pass = resource_guard.pass;
         resource_guard.command = nullptr;
@@ -1393,6 +1397,9 @@ bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetal
     if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
     {
         const auto& v = texture->resourceView();
+        if (ALProbeIntervention::audit->tracing)
+            ALProbeConsumers::emit({13,mImpl->probe_command,ALProbeIntervention::audit->transaction,
+                                    v.identity(),v.generation(),index,0,v.backingBytes()});
         ALProbeIntervention::audit->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::bound);
     }
     mImpl->fragment_textures[index] = native_handle;
@@ -1431,6 +1438,9 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
     if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
     {
         const auto& v = texture->resourceView();
+        if (ALProbeIntervention::audit->tracing)
+            ALProbeConsumers::emit({13,mImpl->probe_command,ALProbeIntervention::audit->transaction,
+                                    v.identity(),v.generation(),index,1,v.backingBytes()});
         ALProbeIntervention::audit->add(v.identity(), v.generation(), v.backingBytes(), ALProbeIntervention::bound);
     }
     mImpl->fragment_textures[index] = native_handle;
