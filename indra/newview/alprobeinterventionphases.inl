@@ -194,14 +194,17 @@
                 }
             }
             if (!quiescent) return;
-            if (cpuStudy && p==resourceLead+1)
+            if (cpuStudy && p==resourceLead)
             {
-                // Optional process exclusively for component attribution.
-                // All intervals produce complete, valid ordinary updates.
-                using namespace ALProbePreparation;
-                enabled=elapsed<35*second ? 0u : elapsed<70*second ? filter :
-                    elapsed<105*second ? reuse : elapsed<140*second ? prefix : cpuOptions;
-                if (elapsed>=140*second) c.enter(Phase(p+1),now);
+                // Optional ablations confined to the unmeasured lead. No
+                // representation or diagnostic output bank switches here.
+                // Latch only with no ordinary update in flight.
+                namespace AP=ALProbePreparation;
+                if (!safe) return;
+                constexpr unsigned controls[]{0,AP::filter,AP::reuse,AP::prefix,AP::recipes};
+                const unsigned step=unsigned(elapsed/(30*second));
+                AP::enabled=step<std::size(controls) ? controls[step]&cpuOptions : cpuOptions;
+                if (elapsed>=168*second) c.enter(Phase(p+1),now);
                 return;
             }
             if (p==resourceLead && elapsed>=12*second) c.enter(Phase(p+1),now);

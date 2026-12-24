@@ -17,11 +17,17 @@ namespace ALProbePreparation
 {
 using N = std::uint64_t;
 using U = std::uint32_t;
-enum : U { filter=1, reuse=2, prefix=4, all=7 };
+enum : U { filter=1, reuse=2, prefix=4, all=7, recipes=8, prepared=15 };
 constexpr U options(std::string_view name) noexcept
 {
-    return name=="all" ? all : name=="filter" ? filter :
+    return name=="prepared" ? prepared : name=="all" ? all : name=="filter" ? filter :
         name=="reuse" ? reuse : name=="prefix" ? prefix : 0;
+}
+// Forward decorators may already have registered a shared shadow pack.
+// Dropping its last user would leave an invalid render description.
+constexpr bool mayFilter(U mask, bool rigid, U count, bool forward, bool alpha, bool glow) noexcept
+{
+    return (mask&filter) && rigid && count && !forward && !alpha && !glow;
 }
 struct Key
 {
@@ -79,9 +85,15 @@ inline std::unique_ptr<Table>& table() noexcept
     return storage;
 }
 inline thread_local U enabled=0;
+inline thread_local void (*releaseRecipes)()=nullptr;
 inline thread_local bool trial=false, allocated=false;
 inline void configure(bool isolated, std::string_view name) noexcept
 {
+    if (releaseRecipes)
+    {
+        releaseRecipes();
+        releaseRecipes=nullptr;
+    }
     if (allocated) table().reset();
     allocated=false;
     trial=isolated;
@@ -136,6 +148,7 @@ struct Stats
     N rigid=0, dynamic=0, rigged=0, masked=0, alpha=0, glow=0, fullbright=0, pbr=0;
     N lookups=0, warm=0, retains=0, constants=0, pipelines=0, changes=0, textures=0, buffers=0;
     N uses=0, boundConstants=0, draws=0, requested=0, qualified=0, bins[5]{};
+    N probes=0, stored=0, recovered=0, stale=0, expired=0, replacements=0, leases=0;
     N directCPU=0, postCPU=0, gCPU=0, fCPU=0, queried=0, attempted=0, locks=0, weak=0;
     template<class Factory>
     const Box* bounds(const Key& key, Factory make) noexcept

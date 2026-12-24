@@ -146,7 +146,8 @@ struct Session
             {
                 ALProbePreparation::configure(true,cpu);
                 cpuOptions=ALProbePreparation::enabled;
-                cpuStudy=pilot && cpuOptions==ALProbePreparation::all &&
+                cpuStudy=pilot && (cpuOptions==ALProbePreparation::all ||
+                    cpuOptions==ALProbePreparation::prepared) &&
                     ::access((dir+"/cpu-study").c_str(),F_OK)==0;
                 LL_INFOS("Metal") << "Ordinary probe CPU trial " << cpu << LL_ENDL;
             }

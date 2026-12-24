@@ -105,15 +105,29 @@ try
     if (auto* p=ALProbePreparation::current) ++p->lookups;
 #endif
     const bool ordinary_animated = selected.ordinary_animated;
-    auto source = ALScenePublicationNative::world(params, flavor,
-        sNativeSceneSources, sNativeSceneSerial, gFrameCount,capture.animated_compilation_budget);
-    if (!source)
+    ALScenePublicationNative::WorldLease source;
+    const ALMetalWorldSimpleBatch* prototype=nullptr;
+#ifdef AL_VIEWER_PROBE_PREPARATION
+    ALProbePreparation::Producer key{};
+    prototype=tryProbeRecipe(params,flavor,capture,key);
+#endif
+    if (!prototype)
     {
-        ++capture.scene_source_failures;
-        capture.last_scene_source_failure = source.failure;
-        capture.markIncomplete(__LINE__); capture.clearDraws(); return;
+        source=ALScenePublicationNative::world(params,flavor,sNativeSceneSources,
+            sNativeSceneSerial,gFrameCount,capture.animated_compilation_budget);
+        if (!source || !source.owner->native_tuple)
+        {
+            ++capture.scene_source_failures;
+            capture.last_scene_source_failure=source.failure;
+            capture.markIncomplete(__LINE__); capture.clearDraws(); return;
+        }
+        prototype=source.prototype;
+#ifdef AL_VIEWER_PROBE_PREPARATION
+        if (key.id && !source.reused && key==probeProducer(params,flavor))
+            storeProbeRecipe(key,source);
+#endif
     }
-    if (source.reused) ++capture.scene_source_hits; else ++capture.scene_source_builds;
+    if (!source || source.reused) ++capture.scene_source_hits; else ++capture.scene_source_builds;
     LLMatrix4a modelview, inverse_modelview, modelview_projection;
 #ifdef AL_VIEWER_PROBE_PREPARATION
     if (auto* p=ALProbePreparation::current) p->warm+=source.reused;
@@ -126,17 +140,18 @@ try
 #endif
     if (!buildMetalWorldDrawMatrices(params, modelview, inverse_modelview, modelview_projection))
     { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
-    if (!source.owner->native_tuple)
-    { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
+    if (source)
+    {
 #ifdef AL_VIEWER_PROBE_PREPARATION
-    if (auto* p=ALProbePreparation::current) ++p->retains;
+        if (auto* p=ALProbePreparation::current) ++p->retains;
 #endif
-    capture.world_resources->retain(source.owner->native_tuple);
-    if (ALProbeIntervention::audit) ALScenePublicationNative::observeBatchLeases(*source.prototype);
+        capture.world_resources->retain(source.owner->native_tuple);
+    }
+    if (ALProbeIntervention::audit) ALScenePublicationNative::observeBatchLeases(*prototype);
     ALMetalWorldViewMatrices view;
     std::memcpy(view.modelview_projection, modelview_projection.getF32ptr(), sizeof(view.modelview_projection));
     std::memcpy(view.modelview, modelview.getF32ptr(), sizeof(view.modelview));
-    std::memcpy(view.texture_matrix, source.prototype->texture_matrix, sizeof(view.texture_matrix));
+    std::memcpy(view.texture_matrix, prototype->texture_matrix, sizeof(view.texture_matrix));
     const F32* inverse = inverse_modelview.getF32ptr();
     const F32* values = modelview.getF32ptr();
     for (U32 column = 0; column < 3; ++column)
@@ -157,8 +172,8 @@ try
         if(!palette)
         {capture.markIncomplete(__LINE__);capture.clearDraws();return;}
     }
-    if(capture.tryCaptureAnimatedSource(params,source,flavor,view,palette,ordinary_animated))return;
-    auto& batch = capture.batches.emplace_back(*source.prototype);
+    if(source && capture.tryCaptureAnimatedSource(params,source,flavor,view,palette,ordinary_animated))return;
+    auto& batch = capture.batches.emplace_back(*prototype);
     batch.temporal_instance_id=params.metalSourcePublication()->identity();
     batch.temporal_generation=params.mVertexBuffer->nativePublication().publishedRevision();
     std::memcpy(batch.modelview_projection, view.modelview_projection, sizeof(batch.modelview_projection));

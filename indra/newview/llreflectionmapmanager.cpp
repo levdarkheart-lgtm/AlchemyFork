@@ -2496,6 +2496,8 @@ bool LLReflectionMapManager::updateProbeFace(
                 c->queried,c->attempted,c->locks,c->weak});
             ProbeTrace::recordMetrics(face_tag,"fx5_area",{c->mask,c->edge,c->qualified,c->bins[0],
                 c->bins[1],c->bins[2],c->bins[3],c->bins[4]});
+            ProbeTrace::recordMetrics(face_tag,"fx5_record",{c->probes,c->stored,c->recovered,
+                c->stale,c->expired,c->replacements,c->leases});
             ProbeTrace::recordMetrics(face_tag,"fx5_cpu",{c->directCPU,c->postCPU,c->gCPU,c->fCPU});
         }
         const auto& a = *PI::audit;
