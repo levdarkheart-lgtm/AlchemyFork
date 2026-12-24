@@ -3313,21 +3313,14 @@ void LLVOAvatar::idleUpdateMisc(bool detailed_update)
     {
         LLVector4a ext[2];
         F32 distance;
-        LLVector3 angle;
+        ALImpostorAngle angle;
 
         getImpostorValues(ext, angle, distance);
 
-        for (U32 i = 0; i < 3 && !mNeedsImpostorUpdate; i++)
+        if (angle.changedFrom(mImpostorAngle, F_PI/512.f*distance*mUpdatePeriod))
         {
-            F32 cur_angle = angle.mV[i];
-            F32 old_angle = mImpostorAngle.mV[i];
-            F32 angle_diff = fabsf(cur_angle-old_angle);
-
-            if (angle_diff > F_PI/512.f*distance*mUpdatePeriod)
-            {
-                mNeedsImpostorUpdate = true;
-                mLastImpostorUpdateReason = 2;
-            }
+            mNeedsImpostorUpdate = true;
+            mLastImpostorUpdateReason = 2;
         }
 
         if (detailed_update && !mNeedsImpostorUpdate)
@@ -12125,7 +12118,7 @@ void LLVOAvatar::cacheImpostorValues()
     getImpostorValues(mImpostorExtents, mImpostorAngle, mImpostorDistance);
 }
 
-void LLVOAvatar::getImpostorValues(LLVector4a* extents, LLVector3& angle, F32& distance) const
+void LLVOAvatar::getImpostorValues(LLVector4a* extents, ALImpostorAngle& angle, F32& distance) const
 {
     const LLVector4a* ext = mDrawable->getSpatialExtents();
     extents[0] = ext[0];
@@ -12134,9 +12127,9 @@ void LLVOAvatar::getImpostorValues(LLVector4a* extents, LLVector3& angle, F32& d
     LLVector3 at = LLViewerCamera::getInstance()->getOrigin()-(getRenderPosition()+mImpostorOffset);
     distance = at.normalize();
     F32 da = 1.f - (at*LLViewerCamera::getInstance()->getAtAxis());
-    angle.mV[0] = LLViewerCamera::getInstance()->getYaw()*da;
-    angle.mV[1] = LLViewerCamera::getInstance()->getPitch()*da;
-    angle.mV[2] = da;
+    angle.yaw = LLViewerCamera::getInstance()->getYaw();
+    angle.weightedPitch = LLViewerCamera::getInstance()->getPitch()*da;
+    angle.weight = da;
 }
 
 // static

@@ -1010,6 +1010,7 @@ if(AL_BUILD_VIEWER)
     alsculptcopy.h
     alassetblocklist.h
     alprobeupdateadmission.h
+    alimpostorangle.h
     alnativeframeplan.h
     alavatarpose.h
     alavataractions.h

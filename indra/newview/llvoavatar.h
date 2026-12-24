@@ -38,6 +38,7 @@
 #include <boost/unordered_map.hpp>
 
 #include "alattachmentrecovery.h"
+#include "alimpostorangle.h"
 #include "llavatarappearance.h"
 #include "llchat.h"
 #include "lldrawpoolalpha.h"
@@ -762,7 +763,7 @@ public:
     bool        needsImpostorUpdate() const;
     const LLVector3& getImpostorOffset() const;
     const LLVector2& getImpostorDim() const;
-    void        getImpostorValues(LLVector4a* extents, LLVector3& angle, F32& distance) const;
+    void        getImpostorValues(LLVector4a* extents, ALImpostorAngle& angle, F32& distance) const;
     void        cacheImpostorValues();
     void        setImpostorDim(const LLVector2& dim);
     static void resetImpostors();
@@ -796,7 +797,7 @@ private:
     // idleUpdateMisc(). Not clear it serves any purpose.
     bool        mNeedsAnimUpdate;
     bool        mNeedsExtentUpdate;
-    LLVector3   mImpostorAngle;
+    ALImpostorAngle mImpostorAngle;
     F32         mImpostorDistance;
     F32         mImpostorPixelArea;
     LLVector3   mLastAnimExtents[2];
