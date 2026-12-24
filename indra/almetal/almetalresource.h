@@ -428,11 +428,16 @@ public:
 
     // Optional, exact suffix prepared by the image upload owner only.
     void prepareProbeMips(const ALMetalDevice&, ALMetalCommandBuffer&) noexcept;
+    void protectProbeSource() const noexcept;
     struct ProbePins
     {
         explicit ProbePins(ALMetalCommandBuffer& owner) : command(owner) {}
         ALMetalCommandBuffer& command;
+        // The isolated path preallocates this once per command, indexed by
+        // backing slot. Retention and cache lookup use the same storage.
         std::shared_ptr<std::vector<std::shared_ptr<const void>>> owners;
+        bool protect = true;
+        void prepare() noexcept;
     };
     const ALMetalTexture* probeMips(ProbePins& pins, std::uint64_t* reason=nullptr) const noexcept;
     // Render-owner-only visual probe. Shares the original allocation.

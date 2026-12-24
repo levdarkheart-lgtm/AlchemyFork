@@ -136,7 +136,13 @@ struct Session
         {
             ALProbeIntervention::storage().reset(new (std::nothrow) ALProbeIntervention::Audit);
             if (!ALProbeIntervention::storage()) { dir.clear(); return; }
-            ALProbeMips::enabled=resources==ResourceMode::candidate || resources==ResourceMode::feasibility;
+            pilot=isolated() && ::access((dir+"/pilot").c_str(),F_OK)==0;
+            nativeWindow=isolated() && ::access((dir+"/native").c_str(),F_OK)==0;
+            ALProbeIntervention::isolation=isolated();
+            ALProbeMips::guarded=resources==ResourceMode::guarded;
+            ALProbeMips::enabled=resources==ResourceMode::candidate || resources==ResourceMode::feasibility ||
+                resources==ResourceMode::guarded;
+            if (resources==ResourceMode::guarded) ALProbeIntervention::requested=ResourceMode::guarded;
             LL_INFOS("Metal") << "Probe resource trial armed, fixes 1 and 2 off" << LL_ENDL;
         }
         else if (workingSet) LL_INFOS("Metal") << "Working set trial armed, predictive residency off" << LL_ENDL;
@@ -166,7 +172,7 @@ struct Session
             auto& audit = *ALProbeIntervention::storage();
             if (c.phase == resourceLead && !audit.output) audit.output = openNew("material.bin");
             // One detail traversal for the first lead of each distinct mode.
-            audit.lead = resources!=ResourceMode::candidate && resources!=ResourceMode::feasibility && (c.phase == resourceLead || c.phase == resourceLead+2 ||
+            audit.lead = !isolated() && resources!=ResourceMode::candidate && resources!=ResourceMode::feasibility && (c.phase == resourceLead || c.phase == resourceLead+2 ||
                           c.phase == resourceLead+6 || c.phase == resourceLead+10 ||
                           c.phase == resourceLead+12) && audit.detail_rows < 1500000;
             audit.detail_tx = 0;
@@ -211,13 +217,14 @@ struct Session
                 ALProbeConsumers::close();
                 ALProbeIntervention::requested = ResourceMode::baseline;
                 ALProbeIntervention::recording.store(false);
+                ALProbeIntervention::isolation=false;
                 if (auto* a = ALProbeIntervention::storage().get(); a && a->output)
                 {
                     if (std::fclose(a->output) || a->errors)
                         LL_WARNS("Metal") << "Probe resource detail incomplete" << LL_ENDL;
                 }
                 ALProbeIntervention::storage().reset();
-                if (resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
+                if (isolated() || resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
                 {
                     ALProbeMips::release();
                     auto& v=ALProbeReview::review;
@@ -440,12 +447,15 @@ struct Session
             if (intervention())
                 D::recordMetrics(tag, "fx3_phase", {unsigned(resources), unsigned(ALProbeIntervention::requested),
                     unsigned(c.phase), trial, unsigned(quiescent), unsigned(safe), unsigned(fastAccounting()), unsigned(s.stage)});
-            if (resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
+            if (isolated() || resources==ResourceMode::candidate || resources==ResourceMode::feasibility)
             {
                 const auto& cache=ALProbeFootprints::stats;
                 D::recordMetrics(tag,"fx3_proofs",{cache.hits,cache.misses,cache.bypass,cache.replaced,
                     cache.scan_ns,cache.disallowed,cache.invalid_hits,sizeof(ALProbeFootprints::Cache)});
                 const auto& m=ALProbeMips::stats;
+                if (isolated())
+                    D::recordMetrics(tag,"fx4_budget",{m.pending.load(),m.retiring.load(),m.slots.load(),
+                        m.tables.load(),m.protected_slots.load(),m.preparation_cpu.load(),m.metadata_cpu.load(),pilot});
                 D::recordMetrics(tag,"fx3_mips",{m.live.load(),m.high.load(),m.created.load(),
                     m.refused.load(),m.retired.load(),m.invalidated.load(),m.evicted.load(),m.failed.load()});
                 D::recordMetrics(tag,"fx3_mip_cost",{m.attempts.load(),m.bytes.load(),m.create_ns.load(),

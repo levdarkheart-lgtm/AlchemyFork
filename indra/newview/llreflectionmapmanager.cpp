@@ -2493,7 +2493,10 @@ bool LLReflectionMapManager::updateProbeFace(
             n[PI::replacement].n, n[PI::replacement].bytes, sequence});
         if (a.preview_requests)
             ProbeTrace::recordMetrics(face_tag,"fx4_views",{tx,a.preview_requests,a.preview_hits,a.preview_failed});
-        if (PI::current.mode==PI::Mode::candidate)
+        if (PI::isolation)
+            ProbeTrace::recordMetrics(face_tag,"fx4_choice",{tx,a.shielded,a.timed,a.resolution_cpu,
+                n[PI::partial].n,n[PI::partial].bytes,n[PI::planned].n,n[PI::planned].bytes});
+        if (PI::current.mode==PI::Mode::candidate || PI::current.mode==PI::Mode::guarded)
             ProbeTrace::recordMetrics(face_tag, "fx3_tail", {tx,a.tail_requests,a.tail_eligible,a.tail_hits,
                 a.tail_misses,a.tail_unsupported,n[PI::replacement].n,n[PI::replacement].bytes});
         ProbeTrace::recordMetrics(face_tag, "fx3_publish", {tx, generation, sequence,

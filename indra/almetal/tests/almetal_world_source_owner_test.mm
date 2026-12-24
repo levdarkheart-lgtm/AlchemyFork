@@ -425,3 +425,65 @@ TEST_CASE("almetal: an empty owned_input view renders with an exact null native 
         CHECK(fixture.read(*candidate)==expected);
     }
 }
+
+TEST_CASE("almetal: guarded forward samples the same alias and restores originals after release",
+          "[almetal][probe-guarded]")
+{
+    namespace M=ALProbeMips;
+    namespace PI=ALProbeIntervention;
+    @autoreleasepool
+    {
+        Fixture f;
+        if (f.device->resourcePlanningMode()==ALMetalResourcePlanMode::disabled)
+            SKIP("Requires the owned resource plan");
+        struct Cleanup { ~Cleanup() { M::release(); PI::storage().reset(); } } cleanup;
+        PI::storage()=std::make_unique<PI::Audit>();
+        M::guarded=true; M::enabled=true;
+        const auto initial=M::stats.live.load();
+        ALMetalTextureDescriptor d;
+        d.width=d.height=512;
+        d.format=ALMetalPixelFormat::rgba8_unorm_srgb;
+        d.mipmap_level_count=10;
+        d.image_source=true;
+        auto src=ALMetalTexture::create(*f.device,d,&f.error);
+        REQUIRE(src);
+        std::vector<std::uint8_t> data(512*512*4,255);
+        auto producer=f.device->makeCommandBuffer("Forward upload",&f.error);
+        REQUIRE(producer);
+        REQUIRE(src->upload(*producer,0,0,{},data.data(),2048,&f.error));
+        REQUIRE(src->generateMipmaps(*producer,&f.error));
+        src->prepareProbeMips(*f.device,*producer);
+        REQUIRE(producer->commitAndWait(&f.error));
+        auto alias=ALMetalTexture::retainSharedBacking(*src,&f.error);
+        REQUIRE(alias);
+        auto gbuffer=f.renderer->render(f.scene(),&f.error);
+        REQUIRE(gbuffer);
+        const auto draw=[&](bool candidate, bool rad)
+        {
+            auto light=lighting(f);
+            auto batch=fullbright(f);
+            batch.diffuse_textures[0]=alias.get();
+            auto scene=forwardScene(*gbuffer,*light,batch);
+            scene.source_owner=f.resources;
+            scene.probe_policy=PI::admitted(PI::Mode::guarded,candidate,false,false,rad);
+            PI::Capture cap(scene.probe_policy);
+            PI::Observe observe(1);
+            auto result=f.renderer->renderOpaquePostDeferred(scene,&f.error);
+            INFO(f.error); REQUIRE(result);
+            if (candidate)
+            {
+                CHECK(PI::audit->tail_hits>=1);
+                CHECK(PI::audit->counts[PI::replacement].n==1);
+                CHECK(PI::audit->counts[PI::bound].bytes<src->resourceView().backingBytes());
+            }
+            return colorBytes(f,*result);
+        };
+        auto original=draw(false,false);
+        CHECK(draw(true,false)==original);
+        CHECK(draw(true,true)==original);
+        M::release();
+        CHECK(draw(false,false)==original);
+        REQUIRE(f.device->waitUntilIdle(&f.error));
+        CHECK(M::stats.live==initial);
+    }
+}

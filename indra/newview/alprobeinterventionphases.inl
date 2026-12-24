@@ -5,6 +5,8 @@
     ResourceMode resources = ResourceMode::invalid;
     bool intervention() const noexcept { return resources != ResourceMode::invalid; }
 
+    bool isolated() const noexcept { return resources==ResourceMode::guarded || resources==ResourceMode::clean; }
+    bool pilot=false, nativeWindow=false;
     bool probeReset = false;
     unsigned resets = 0;
     Phase restartLead = resourceLead;
@@ -89,6 +91,22 @@
                 }
             }
         }
+        if (isolated())
+        {
+            // Fixed from process startup. A clean process never enables
+            // preparation. Do not mix representations within a refresh.
+            policy=resources==ResourceMode::guarded && p!=resourceRestore && c.phase!=tail &&
+                c.phase!=aborted && c.phase!=done ? ResourceMode::guarded : ResourceMode::baseline;
+            visual.curve=true;
+            visual.sample=visual.repeat=visual.take_main=false;
+            if (p==reviewOriginal)
+            {
+                if (!visual.output) visual.output=openNew("visual.bin");
+                visual.seen=visual.bookmark=0;
+                visual.transactions={};
+                visual.second={};
+            }
+        }
         PI::requested = policy;
         PI::recording.store(active);
         configureAccounting(active, false);
@@ -120,6 +138,43 @@
         {
             if (elapsed >= 60*second && readiness.admitted() && safe && quiescent) c.enter(baseline,now);
             else if (elapsed >= 480*second) c.enter(aborted,now);
+            return;
+        }
+        if (isolated())
+        {
+            // No repeated windows after an interruption. Preserve the
+            // partial session and let the offline comparison reject it.
+            if (probeReset || elapsed>330*second) { c.enter(aborted,now); return; }
+            if (p==resourceLead+2)
+                cameraYaw=elapsed<40*second ? float(.1745329252*std::sin(.6283185307*(double(elapsed)/second))) : 0.f;
+            if (p==reviewOriginal)
+            {
+                auto& v=ALProbeReview::review;
+                if (!v.output) { c.enter(aborted,now); return; }
+                v.sample=elapsed>=3*second;
+                if (v.seen<2 && elapsed>=(54+v.seen*10)*second)
+                {
+                    v.bookmark=v.seen;
+                    v.take_main=true;
+                }
+            }
+            if (!quiescent) return;
+            if (p==resourceLead && elapsed>=12*second) c.enter(Phase(p+1),now);
+            else if (p==resourceLead+1 && elapsed>=(pilot ? 101 : 181)*second) c.enter(Phase(p+1),now);
+            else if (p==resourceLead+2 && elapsed>=40*second) c.enter(Phase(p+1),now);
+            else if (p==resourceLead+3 && elapsed>=10*second)
+                c.enter(nativeWindow ? Phase(resourceNative+(resources==ResourceMode::guarded)) :
+                         pilot ? reviewOriginal : resourceRestore,now);
+            else if (p==resourceNative || p==resourceNative+1)
+            {
+                if (now<tracePoll) return;
+                tracePoll=now+second/2;
+                if (::access((dir+"/trace-"+std::to_string(p)).c_str(),F_OK)==0 || elapsed>=300*second)
+                    c.enter(pilot ? reviewOriginal : resourceRestore,now);
+            }
+            else if (p==reviewOriginal && elapsed>=68*second) c.enter(resourceRestore,now);
+            else if (p==resourceRestore && elapsed>=8*second) c.enter(tail,now);
+            else if (c.phase==tail && elapsed>=5*second) c.enter(done,now);
             return;
         }
         if (resources==ResourceMode::feasibility && p>=resourceLead && p<resourceLead+std::size(curve))

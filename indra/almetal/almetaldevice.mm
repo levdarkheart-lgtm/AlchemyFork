@@ -771,6 +771,16 @@ bool ALMetalCommandBuffer::commit(std::string* error)
         }
         if (sample.frame && mImpl->resource_plan)
         {
+            if (sample.images && ALProbeIntervention::isolation)
+            {
+                D::commandMetric(diagnostic,"fx4_age",{id_value,sample.bytes-sample.secondary,
+                    sample.secondary,sample.cold_original,sample.cold_secondary,sample.first,
+                    sample.first_secondary,sample.shared_ns_bytes});
+                if (const auto* a=ALProbeIntervention::audit)
+                    D::commandMetric(diagnostic,"fx4_fresh",{id_value,a->transaction,sample.new_bytes-sample.tx_secondary,
+                        sample.tx_secondary,sample.tx_cold,sample.tx_cold_secondary,sample.images-sample.secondary_count,
+                        sample.secondary_count});
+            }
             D::commandMetric(diagnostic, "fx3_plan", {id_value, sample.images, sample.bytes,
                 sample.cold, sample.shared, sample.buffers, sample.other, sample.stats.passes});
             if (const auto* a = ALProbeIntervention::audit)

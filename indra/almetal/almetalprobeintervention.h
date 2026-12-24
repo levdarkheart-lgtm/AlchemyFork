@@ -10,9 +10,11 @@
 namespace ALProbeIntervention
 {
 using N = std::uint64_t;
-enum class Mode : unsigned { baseline, irradiance, both, radiance, declaration, candidate, automatic, feasibility, preview256, preview128, preview64, protect, invalid };
+enum class Mode : unsigned { baseline, irradiance, both, radiance, declaration, candidate, automatic, feasibility, preview256, preview128, preview64, protect, guarded, clean, invalid };
 constexpr Mode parse(std::string_view value) noexcept
 {
+    if (value=="guarded") return Mode::guarded;
+    if (value=="clean") return Mode::clean;
     constexpr std::string_view names[] = {"baseline", "irr_texture_substitution", "both_texture_substitution",
         "rad_texture_substitution", "declaration_control", "candidate", "automatic", "feasibility"};
     for (unsigned i = 0; i <= unsigned(Mode::feasibility); ++i)
@@ -65,7 +67,7 @@ struct Capture
     Capture(const Capture&) = delete;
 };
 enum Role : unsigned { base, normal, specular, orm, emissive, roles };
-enum Step : unsigned { selected = roles, substituted, replacement, bound, planned, retained, steps };
+enum Step : unsigned { selected = roles, substituted, replacement, bound, planned, retained, partial, steps };
 struct Count { N n = 0, bytes = 0; };
 
 // Synchronous render-owner audit. No native references and no admissions.
@@ -82,6 +84,7 @@ struct Audit
     std::FILE* output = nullptr;
     N detail_tx = 0, detail_rows = 0, errors = 0, command = 0, logical = 0;
     bool lead = false, detail = false, tracing = false;
+    N resolution_cpu=0, timed=0, shielded=0;
     N preview_requests=0, preview_hits=0, preview_failed=0;
     N tail_requests=0, tail_eligible=0, tail_hits=0, tail_misses=0, tail_unsupported=0;
     void emit(const std::array<N,8>& row) noexcept
@@ -99,6 +102,7 @@ struct Audit
         if (lead && !detail_tx) detail_tx = tx;
         detail = lead && tx == detail_tx && output;
         command = logical = 0;
+        resolution_cpu=timed=shielded=0;
         preview_requests=preview_hits=preview_failed=0;
         ++epoch;
         transaction = tx;
@@ -118,6 +122,14 @@ struct Audit
             const auto mask = 1u << step;
             if (!(key.seen & mask))
             {
+                // Each physical key is counted once per face, even when a
+                // later forward pass restores an original selected earlier.
+                if ((step==planned && (key.seen & (1u<<substituted))) ||
+                    (step==substituted && (key.seen & (1u<<planned))))
+                {
+                    ++counts[partial].n;
+                    counts[partial].bytes+=bytes;
+                }
                 key.seen |= mask;
                 ++counts[step].n;
                 counts[step].bytes += bytes;
@@ -133,7 +145,7 @@ inline std::unique_ptr<Audit>& storage() noexcept
     return value;
 }
 inline thread_local Audit* audit = nullptr;
-inline std::atomic<bool> recording{false};
+inline std::atomic<bool> recording{false}, isolation{false};
 struct Observe
 {
     Audit* previous = audit;

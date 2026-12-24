@@ -65,6 +65,8 @@ struct SubmissionSample
     Use uses[64];
     std::uint64_t frame = 0, images = 0, bytes = 0, cold = 0, shared = 0, buffers = 0,
         other = 0, new_bytes = 0, new_other = 0, new_buffers = 0, new_images = 0;
+    std::uint64_t secondary=0, cold_original=0, cold_secondary=0, first=0, first_secondary=0,
+        tx_secondary=0, tx_cold=0, tx_cold_secondary=0, shared_ns_bytes=0, secondary_count=0;
     bool main = false;
 };
 struct State;
@@ -118,6 +120,8 @@ private:
     std::uint64_t mObservedGeneration = 0, mObservedFrame = 0, mObservedMain = 0, mObservedTx = 0;
     friend struct TextureStudy;
     const void* mImageDevice = nullptr;
+    std::uint64_t mLastUseNs=0, mLastMainNs=0, mLastColdTx=0, mAgeGeneration=0;
+    bool mSecondary=false;
     std::uint32_t mStudyEpoch = 0, mStudySlot = 0;
     void reportBacking() noexcept;
     friend class View;
@@ -147,7 +151,7 @@ public:
         const auto& d = mAllocation->description();
         return d.metal_reported_bytes.value_or(d.declared_bytes);
     }
-    void markImageSource(const void* device) noexcept;
+    void markImageSource(const void* device, bool secondary=false) noexcept;
     void observeCreation(const CensusInfo&) noexcept;
     std::uint64_t generation() const noexcept { return mGeneration; }
     bool canIssueGeneration(const std::shared_ptr<Command>& current = {}) const noexcept;

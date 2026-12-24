@@ -351,7 +351,36 @@ inline std::shared_ptr<Payload> extend(const LLDrawInfo& info, U64& serial)
 inline void qualifyProbeFootprint(const LLDrawInfo& info, ALMetalWorldSimpleBatch& batch,
                                   const Payload& payload)
 {
-    if (!ALProbeMips::enabled || batch.alpha_mask || batch.temporal_animated_alpha_filtering ||
+    if (!ALProbeMips::enabled) return;
+    if (ALProbeMips::guarded)
+    {
+        // Publication already owns the complete material tuple. A single
+        // sensitive use makes the whole shared backing conservative, even
+        // through a different alias, generation-qualified slot or pass.
+        const auto start=ALResidencyCensus::cpu();
+        const auto& b=std::as_const(batch);
+        const auto protect=[](const ALMetalTexture* t) { if (t) t->protectProbeSource(); };
+        const bool guarded=ALProbeMips::sensitive(b);
+        if (guarded)
+        {
+            for (unsigned i=0;i<b.texture_count;++i) protect(b.diffuse_textures[i]);
+            protect(b.normal_texture);
+            for (unsigned i=0;i<b.material_slot_count;++i)
+            {
+                protect(b.materialSlots()[i].normal_texture);
+                protect(b.materialSlots()[i].specular_texture);
+            }
+        }
+        for (unsigned i=0;i<b.pbr_slot_count;++i)
+        {
+            const auto& m=b.pbrSlots()[i];
+            protect(m.emissive_texture);
+            if (guarded) { protect(m.normal_texture); protect(m.orm_texture); }
+        }
+        ALProbeMips::stats.metadata_cpu+=ALResidencyCensus::cpu()-start;
+        return;
+    }
+    if (batch.alpha_mask || batch.temporal_animated_alpha_filtering ||
         batch.impostor || batch.terrain || batch.avatar_alpha || batch.skin_palette) return;
     bool useful=false;
     for (unsigned n=0;n<batch.texture_count && n<batch.diffuse_textures.size();++n)

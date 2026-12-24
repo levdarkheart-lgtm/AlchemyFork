@@ -7,20 +7,24 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
     if (!enabled || !mImpl || !mImpl->probe_slot || command.isCommitted() ||
         nativeDevice()!=command.nativeDevice() || nativeDevice()!=device.nativeHandle()) return;
     const auto& d=mDescriptor;
-    const unsigned skip=firstLevel(d.width,d.height,d.mipmap_level_count);
+    const unsigned skip=level(d.width,d.height,d.mipmap_level_count);
     if (!skip) return;
     const auto start=D::machTimeNs();
     ++stats.attempts;
     struct Timer
     {
-        U begin;
-        ~Timer() { stats.create_ns+=D::machTimeNs()-begin; }
+        U begin, cpu=ALResidencyCensus::cpu();
+        ~Timer()
+        {
+            stats.create_ns+=D::machTimeNs()-begin;
+            stats.preparation_cpu+=ALResidencyCensus::cpu()-cpu;
+        }
     } timer{start};
     auto& s=*mImpl->probe_slot;
     U revision;
     {
         std::lock_guard guard(s.lock);
-        if (s.copy || !s.pending.expired()) return;
+        if (s.blocked || s.copy || !s.pending.expired()) return;
         revision=s.revision;
     }
     try
@@ -31,10 +35,12 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
         { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         auto lease=std::make_shared<Copy>();
         auto desc=d;
-        desc.width>>=skip;
-        desc.height>>=skip;
+        desc.width=std::max(1u,d.width>>skip);
+        desc.height=std::max(1u,d.height>>skip);
         desc.mipmap_level_count-=skip;
         desc.label="Alchemy ordinary probe mip chain";
+        // Charge before allocation. Reserve the entire square upper bound
+        // for non-square suffixes too, refunding only after Metal reports it.
         const U provisional=desc.width==256 ? 524288 : 131072;
         if (!reserve(provisional,budget)) { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         lease->charge=provisional;
@@ -49,7 +55,11 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
         if (!size || size>provisional) { s.reason=ALProbeConsumers::budget; ++stats.refused; return; }
         stats.live-=provisional-size;
         lease->charge=size;
-        out->mImpl->resource_view.markImageSource(nativeDevice());
+        lease->source=resourceView().identity();
+        lease->generation=resourceView().generation();
+        lease->revision=revision;
+        lease->transition(Copy::State::pending);
+        out->mImpl->resource_view.markImageSource(nativeDevice(),true);
         out->mDescriptor.image_source=true;
         lease->texture=std::move(out);
         if (!command.retainUntilCompletion(lease)) { ++stats.failed; return; }
@@ -80,18 +90,58 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
                 std::lock_guard guard(slot->lock);
                 if (slot->revision!=revision || slot->pending.owner_before(pending) ||
                     pending.owner_before(slot->pending)) return;
-                if (success && ALProbeMips::enabled) slot->copy=pending.lock();
+                if (auto result=pending.lock())
+                {
+                    if (success && ALProbeMips::enabled && !slot->blocked)
+                    {
+                        result->transition(Copy::State::ready);
+                        slot->copy=std::move(result);
+                    }
+                    else result->transition(Copy::State::retiring);
+                }
                 slot->pending.reset();
             }
         }];
         ++stats.created;
         stats.bytes+=size;
         std::lock_guard guard(s.lock);
-        if (s.revision!=revision || !enabled || s.copy || !s.pending.expired()) return;
+        if (s.revision!=revision || !enabled || s.blocked || s.copy || !s.pending.expired())
+        {
+            lease->transition(Copy::State::retiring);
+            return;
+        }
         s.generation=resourceView().generation();
         s.pending=pending;
     }
     catch (...) { ++stats.failed; }
+}
+
+void ALMetalTexture::protectProbeSource() const noexcept
+{
+    if (!mImpl || !mImpl->probe_slot || !ALProbeMips::guarded) return;
+    auto& slot=*mImpl->probe_slot;
+    if (!slot.blocked.load(std::memory_order_acquire) && !slot.blocked.exchange(true))
+    {
+        ++ALProbeMips::stats.protected_slots;
+        slot.invalidate();
+    }
+}
+
+void ALMetalTexture::ProbePins::prepare() noexcept
+{
+    using namespace ALProbeMips;
+    if (owners || !enabled || !guarded || command.isCommitted()) return;
+    struct Table : std::vector<std::shared_ptr<const void>>
+    {
+        Table() : std::vector<std::shared_ptr<const void>>(slotCount) { ++stats.tables; }
+        ~Table() { --stats.tables; }
+    };
+    try
+    {
+        auto table=std::make_shared<Table>();
+        if (command.retainUntilCompletion(table)) owners=std::move(table);
+    }
+    catch (...) {} // allocation failure preserves the original
 }
 
 const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* reason) const noexcept
@@ -101,6 +151,20 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* 
     if (!mImpl || !mImpl->probe_slot || !ALProbeMips::enabled || pins.command.isCommitted() ||
         nativeDevice()!=pins.command.nativeDevice()) return nullptr;
     auto& s=*mImpl->probe_slot;
+    const bool indexed=ALProbeMips::guarded;
+    if (indexed)
+    {
+        if (s.blocked.load(std::memory_order_acquire) || !pins.owners ||
+            pins.owners->size()!=ALProbeMips::slotCount) return nullptr;
+        if (const auto& owner=(*pins.owners)[s.index])
+        {
+            const auto* cached=static_cast<const ALProbeMips::Copy*>(owner.get());
+            if (cached->source!=resourceView().identity() || cached->generation!=resourceView().generation() ||
+                cached->revision!=s.revision.load(std::memory_order_acquire)) return nullptr;
+            if (reason) *reason=0;
+            return cached->texture.get();
+        }
+    }
     std::lock_guard guard(s.lock);
     if (reason)
     {
@@ -110,6 +174,13 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* 
         else if (s.generation!=resourceView().generation()) *reason|=FC::mismatch;
     }
     if (!s.copy || s.generation!=resourceView().generation()) return nullptr;
+    if (indexed)
+    {
+        if (s.blocked || s.copy->source!=resourceView().identity()) return nullptr;
+        (*pins.owners)[s.index]=s.copy;
+        if (reason) *reason=0;
+        return s.copy->texture.get();
+    }
     // A single retained list avoids a quadratic walk of all earlier owners.
     try
     {

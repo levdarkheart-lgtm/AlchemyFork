@@ -17,9 +17,13 @@ namespace ALProbeMips
 {
 using U = std::uint64_t;
 inline std::atomic<bool> enabled{false};
+// Only enabled by the isolated trial. Disabled in normal builds and the clean control.
+inline std::atomic<bool> guarded{false};
+inline constexpr unsigned slotCount = 8192;
 inline constexpr U capacity = 768ULL << 20;
 struct Counters
 {
+    std::atomic<U> pending{}, retiring{}, slots{}, tables{}, protected_slots{}, preparation_cpu{}, metadata_cpu{};
     std::atomic<U> live{}, high{}, created{}, refused{}, retired{}, invalidated{}, evicted{};
     std::atomic<U> create_ns{}, bytes{}, qualified{}, geometry_ns{}, attempts{}, failed{};
 };
@@ -44,6 +48,40 @@ constexpr unsigned firstLevel(unsigned w, unsigned h, unsigned mips) noexcept
     // remaining level, including the 1x1 endpoint. Never resample a texel.
     if (w != h || !std::has_single_bit(w) || mips != std::bit_width(w)) return 0;
     return w == 2048 ? 3 : (w == 1024 || w == 512) ? 2 : 0;
+}
+
+constexpr unsigned guardedLevel(unsigned w, unsigned h, unsigned levels) noexcept
+{
+    const unsigned side=std::max(w,h);
+    if (side<512 || !std::has_single_bit(w) || !std::has_single_bit(h) ||
+        levels!=std::bit_width(side)) return 0;
+    return levels-8; // longest side 128, including rectangular mip chains
+}
+inline unsigned level(unsigned w, unsigned h, unsigned levels) noexcept
+{
+    return guarded.load(std::memory_order_relaxed) ? guardedLevel(w,h,levels) : firstLevel(w,h,levels);
+}
+
+// Any sensitive slot conservatively protects the whole batch. No vertex or
+// index inspection. Use const authored or sealed material data in both stages.
+template<class Batch>
+inline bool sensitive(const Batch& b) noexcept
+{
+    if (b.alpha_mask || b.material_alpha_mode || b.temporal_animated_alpha_filtering ||
+        b.pre_water_alpha || b.post_water_alpha || b.avatar_alpha || b.post_water_glow ||
+        b.legacy_glow || b.pbr_glow || b.pre_water_fullbright || b.avatar_skinning ||
+        b.avatar_cloth || b.avatar_rigid || b.impostor || b.terrain || b.normal_texture ||
+        b.material_slot_count>Batch::max_material_slots || b.pbr_slot_count>Batch::max_material_slots)
+        return true;
+    for (unsigned i=0;i<b.material_slot_count;++i)
+        if (b.materialSlots()[i].fullbright>0) return true;
+    for (unsigned i=0;i<b.pbr_slot_count;++i)
+    {
+        const auto& m=b.pbrSlots()[i];
+        if (m.alpha_cutoff>=0 || m.emissive_color[0]>0 || m.emissive_color[1]>0 || m.emissive_color[2]>0)
+            return true;
+    }
+    return false;
 }
 
 void release() noexcept;

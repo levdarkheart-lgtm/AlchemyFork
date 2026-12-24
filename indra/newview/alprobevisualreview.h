@@ -27,7 +27,7 @@ struct Review
         if (!on() || !id || !tx) return false;
         for (unsigned i=0;i<ids.size();++i)
         {
-            if (ids[i]==0 && (curve ? phase==57 : phase==86)) ids[i]=id;
+            if (ids[i]==0 && (curve ? (phase==57 || phase==86) : phase==86)) ids[i]=id;
             if (ids[i]!=id) continue;
             if (!transactions[i]) transactions[i]=tx;
             repeat=false;

@@ -1436,7 +1436,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
             impl->resource_view.markImageSource((__bridge const void*)native_device);
             if (ALProbeMips::enabled && descriptor.format == ALMetalPixelFormat::rgba8_unorm_srgb &&
                 descriptor.array_length == 1 && descriptor.hazard_tracking == ALMetalHazardTrackingMode::tracked &&
-                ALProbeMips::firstLevel(descriptor.width,descriptor.height,descriptor.mipmap_level_count))
+                ALProbeMips::level(descriptor.width,descriptor.height,descriptor.mipmap_level_count))
             {
                 impl->probe_slot=ALProbeMips::admit();
                 impl->slot_refused=!impl->probe_slot;

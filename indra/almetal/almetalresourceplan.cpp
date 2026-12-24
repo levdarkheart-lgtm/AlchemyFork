@@ -49,14 +49,17 @@ Allocation::Allocation(std::shared_ptr<State> state, Description d,
                        std::shared_ptr<const void> owner, const void* identity)
 : mState(std::move(state)), mDescription(d), mNativeOwner(std::move(owner)), mNativeIdentity(identity) {}
 namespace RC = ALResidencyCensus;
-void View::markImageSource(const void* device) noexcept
+void View::markImageSource(const void* device, bool secondary) noexcept
 {
     // Called only during native construction, before the first publication.
     if (mAllocation && mAllocation->mNativeOwner && mAllocation->mNativeIdentity &&
         mAllocation->mDescription.kind == Kind::texture &&
         mAllocation->mDescription.origin == Origin::viewer_owned &&
         !mAllocation->mDescription.memoryless && mAllocation->mDescription.metal_reported_bytes.value_or(0))
+    {
         mAllocation->mImageDevice = device;
+        mAllocation->mSecondary = secondary;
+    }
 }
 void Allocation::reportBacking() noexcept
 {
@@ -380,11 +383,45 @@ bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64
         }
         RC::stream->submitCPU.fetch_add(RC::cpu()-start, std::memory_order_relaxed);
     }
+    namespace PI=ALProbeIntervention;
+    // The historical frame proxy is kept intact. This separate clock also
+    // sees untagged upload/other queues under the same plan lock.
+    const bool observe_time=PI::isolation.load(std::memory_order_relaxed);
+    const auto now=observe_time ? RC::now() : 0;
+    auto age=[&](auto& a, const auto& use, auto* result, std::uint64_t bytes)
+    {
+        if (a.mAgeGeneration!=use.generation)
+        {
+            a.mAgeGeneration=use.generation;
+            a.mLastUseNs=a.mLastMainNs=a.mLastColdTx=0;
+        }
+        if (result)
+        {
+            if (a.mSecondary) { result->secondary+=bytes; ++result->secondary_count; }
+            if (!a.mLastUseNs)
+                (a.mSecondary ? result->first_secondary : result->first)+=bytes;
+            else if (now>=a.mLastUseNs+1000000000ULL)
+            {
+                (a.mSecondary ? result->cold_secondary : result->cold_original)+=bytes;
+                if (PI::audit && a.mLastColdTx!=PI::audit->transaction)
+                {
+                    a.mLastColdTx=PI::audit->transaction;
+                    (a.mSecondary ? result->tx_cold_secondary : result->tx_cold)+=bytes;
+                }
+            }
+            if (a.mLastMainNs && now<a.mLastMainNs+1000000000ULL)
+                result->shared_ns_bytes+=bytes;
+            if (result->main) a.mLastMainNs=now;
+        }
+        a.mLastUseNs=now;
+    };
+    if (observe_time && (!sample || !sample->frame))
+        for (const auto& use:mUses)
+            if (use.allocation->mImageDevice) age(*use.allocation,use,static_cast<SubmissionSample*>(nullptr),0);
     if (sample)
     {
         if (sample->frame)
         {
-            namespace PI = ALProbeIntervention;
             auto* const audit = PI::audit;
             for (const auto& use : mUses)
             {
@@ -400,6 +437,11 @@ bool Command::prepareSubmit(SubmissionSample* sample, bool detailed, std::uint64
                 if (fresh) a.mObservedTx = audit->transaction;
                 if (a.mImageDevice)
                 {
+                    if (observe_time)
+                    {
+                        age(a,use,sample,bytes);
+                        if (fresh && a.mSecondary) sample->tx_secondary+=bytes;
+                    }
                     if (audit) audit->add(a.identity(), use.generation, bytes, PI::planned);
                     ++sample->images;
                     sample->bytes += bytes;

@@ -21,7 +21,7 @@ int main()
     for (unsigned step=0;step<16;++step)
     {
         auto p=I::admitted(I::Mode(m),step&1,step&2,step&4,step&8);
-        const bool active=(step&7)==1 && m>=unsigned(I::Mode::preview256);
+        const bool active=(step&7)==1 && m>=unsigned(I::Mode::preview256) && m<=unsigned(I::Mode::protect);
         assert(bool(p.previewLimit(0))==active);
         if (active && p.mode==I::Mode::protect)
             assert(p.previewLimit(0)==128 && p.previewLimit(I::normal)==256);
@@ -32,6 +32,15 @@ int main()
     audit.add(35,1,4096,I::bound);
     audit.add(35,2,8192,I::bound);
     assert(audit.counts[I::bound].n==2 && audit.counts[I::bound].bytes==12288);
+    audit.add(35,1,4096,I::substituted);
+    audit.add(35,2,8192,I::planned);
+    assert(audit.counts[I::partial].n==0);
+    audit.add(35,1,4096,I::planned);
+    audit.add(35,2,8192,I::substituted);
+    audit.add(35,2,8192,I::planned);
+    assert(audit.counts[I::partial].n==2 && audit.counts[I::partial].bytes==12288);
+    audit.reset(2);
+    assert(!audit.counts[I::partial].n);
     assert(!C::active() && !R::active && !C::open(nullptr));
     auto* out=std::tmpfile();
     assert(out);

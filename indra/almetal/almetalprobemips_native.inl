@@ -6,10 +6,23 @@ namespace ALProbeMips
 struct Copy
 {
     std::unique_ptr<ALMetalTexture> texture;
-    U charge = 0;
+    U charge = 0, source = 0, generation = 0, revision = 0;
+    enum class State { creating, pending, ready, retiring };
+    State state=State::creating;
+    // Serialize transitions through the source slot. Unpublished copies
+    // are owned by the producer. Published consumers only read identity.
+    void transition(State next) noexcept
+    {
+        if (state==State::pending) stats.pending-=charge;
+        if (state==State::retiring) stats.retiring-=charge;
+        state=next;
+        if (state==State::pending) stats.pending+=charge;
+        if (state==State::retiring) stats.retiring+=charge;
+    }
     ~Copy()
     {
         texture.reset();
+        transition(State::creating);
         if (charge) { stats.live -= charge; ++stats.retired; }
     }
 };
@@ -17,7 +30,11 @@ struct Copy
 struct Slot
 {
     std::mutex lock;
-    U revision = 0;
+    unsigned index=0;
+    std::atomic<U> revision{0};
+    std::atomic<bool> blocked{false};
+    Slot() { ++stats.slots; }
+    ~Slot() { invalidate(); --stats.slots; }
     std::atomic<U> reason{0};
     U generation = 0;
     std::weak_ptr<Copy> pending;
@@ -32,6 +49,8 @@ struct Slot
             ++stats.invalidated;
             if (eviction) ++stats.evicted;
         }
+        if (auto work=pending.lock()) work->transition(Copy::State::retiring);
+        if (copy) copy->transition(Copy::State::retiring);
         pending.reset();
         copy.reset();
     }
@@ -40,7 +59,7 @@ struct Slot
 struct Registry
 {
     std::mutex lock;
-    std::array<std::weak_ptr<Slot>,8192> slots;
+    std::array<std::weak_ptr<Slot>,slotCount> slots;
     unsigned next = 0;
 };
 inline Registry& registry()
@@ -58,7 +77,8 @@ inline std::shared_ptr<Slot> admit() noexcept
         if (!enabled) return {};
         for (unsigned i=0;i<r.slots.size();++i)
         {
-            auto& at=r.slots[r.next++ % r.slots.size()];
+            slot->index=r.next++ % slotCount;
+            auto& at=r.slots[slot->index];
             if (at.expired()) { at=slot; return slot; }
         }
     }
@@ -69,6 +89,7 @@ inline std::shared_ptr<Slot> admit() noexcept
 void release() noexcept
 {
     enabled=false;
+    guarded=false;
     auto& r=registry();
     std::lock_guard guard(r.lock);
     for (auto& weak : r.slots)
