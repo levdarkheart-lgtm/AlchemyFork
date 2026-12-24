@@ -2,6 +2,17 @@
 <llsd xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="llsd.xsd">
     <map>
+        <key>RenderMetalProbePreparation</key>
+        <map>
+            <key>Comment</key>
+            <string>Reuse validated scalar draw inputs and skip off-face opaque geometry for ordinary reflection probes. Requires a viewer restart.</string>
+            <key>Persist</key>
+            <integer>1</integer>
+            <key>Type</key>
+            <string>Boolean</string>
+            <key>Value</key>
+            <integer>0</integer>
+        </map>
         <key>AlchemyCinematicModeHideHoverText</key>
         <map>
             <key>Comment</key>

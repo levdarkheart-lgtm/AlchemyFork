@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "almetalworld.h"
+#include "almetalprobepreparation.h"
 #include "almetalwaterclip.h"
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
@@ -23357,9 +23358,10 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 encoded =
                     mImpl->setVertexAndFragmentData(*encoder, *command,
                         11, 0, &pbr, sizeof(pbr), error, true);
-                for (std::size_t slot = 0;
-                     encoded && slot <
-                         ALMetalWorldSimpleBatch::max_material_slots; ++slot)
+                // Shader selectors cannot sample past the live prefix.
+                const auto glow_slots = ALProbePreparation::slots(
+                    batch.pbr_slot_count, ALMetalWorldSimpleBatch::max_material_slots);
+                for (std::size_t slot = 0; encoded && slot < glow_slots; ++slot)
                 {
                     const std::size_t source = std::min<std::size_t>(
                         slot, batch.pbr_slot_count - 1);
@@ -23374,10 +23376,10 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             }
             else
             {
-                for (std::size_t texture = 0;
-                     encoded && texture <
-                         ALMetalWorldSimpleBatch::max_diffuse_textures;
-                     ++texture)
+                // Shader selectors cannot sample past the live prefix.
+                const auto glow_slots = ALProbePreparation::slots(
+                    batch.texture_count, ALMetalWorldSimpleBatch::max_diffuse_textures);
+                for (std::size_t texture = 0; encoded && texture < glow_slots; ++texture)
                 {
                     const std::size_t source = std::min<std::size_t>(
                         texture, batch.texture_count - 1);

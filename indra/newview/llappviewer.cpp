@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobepreparation.h"
 #include "alnativeimtranslation.h"
 
 #include <filesystem>
@@ -823,6 +824,10 @@ bool LLAppViewer::init()
     }
 
     LL_INFOS("InitInfo") << "Configuration initialized." << LL_ENDL ;
+
+    // Latch the policy before creating any renderer or upload workers.
+    ALProbePreparation::configure(gSavedSettings.getBOOL("RenderMetalProbePreparation"));
+    LL_INFOS("Metal") << "Ordinary probe preparation " << ALProbePreparation::enabled << LL_ENDL;
 
     // Seed streaming admission before any startup workers can acquire credit.
     settings_setup_native_upload_budget();

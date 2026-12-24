@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobepreparation.h"
 
 #include "pipeline.h"
 #include "alpointerset.h"
@@ -12446,8 +12447,11 @@ void LLPipeline::invalidateMetalReflectionProbeScene()
     capture.direct_avatar_alpha_state_active = false;
 }
 
+#include "pipeline_probe_preparation_native.inl"
+
 void LLPipeline::captureMetalReflectionProbeScene()
 {
+    ProbeTransformScope transforms;
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active)
@@ -12786,6 +12790,7 @@ void LLPipeline::captureMetalReflectionProbeAvatarAlpha(U32 pool_type)
 
 void LLPipeline::captureMetalReflectionProbePostDeferred()
 {
+    ProbeTransformScope transforms;
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active ||
@@ -13039,7 +13044,9 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
     capture.pass_active = false;
 }
 
+#define AL_VIEWER_PROBE_PREPARATION
 #include "pipeline_buffer_publication_native.inl"
+#undef AL_VIEWER_PROBE_PREPARATION
 
 void LLPipeline::captureMetalDebugAlphaBatch(
     const LLDrawInfo& params, LLViewerTexture* texture,

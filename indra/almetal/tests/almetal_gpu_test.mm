@@ -8,6 +8,7 @@
  * $/LicenseInfo$
  */
 
+#include "../almetalprobepreparation.h"
 #include "../almetaldevice.h"
 #include "../almetaldiagnostictelemetry.h"
 #include "../almetalframe.h"
@@ -13019,6 +13020,26 @@ TEST_CASE("almetal: world simple pass writes the native four-attachment G-buffer
         CHECK(glow_pixels[1] == 0x3000);
         CHECK(glow_pixels[2] == 0x2c00);
         CHECK(glow_pixels[3] == 0x3800);
+
+        // Exercise both glow shaders, rigid and skinned. Compare the entire
+        // HDR and depth targets with their fully padded binding reference.
+        {
+            struct Reset { ~Reset() { ALProbePreparation::configure(false); } } reset;
+            ALProbePreparation::configure(true);
+            ALProbePreparation::Face face(true,32);
+            auto compact=renderer->renderOpaquePostDeferred(opaque_forward_scene,&error);
+            INFO(error);
+            REQUIRE(compact);
+            REQUIRE(ALProbePreparation::current);
+            decltype(glow_pixels) pixels{};
+            decltype(glow_depth) depths{};
+            REQUIRE(compact->colorTexture(0)->readback(
+                *device,0,0,{},pixels.data(),32*8,&error));
+            REQUIRE(compact->depthStencilTexture()->readback(
+                *device,0,0,{},depths.data(),32*sizeof(float),&error));
+            CHECK(std::memcmp(pixels.data(),glow_pixels.data(),sizeof(pixels))==0);
+            CHECK(std::memcmp(depths.data(),glow_depth.data(),sizeof(depths))==0);
+        }
 
         opaque_forward_scene.batches = &fullbright_batch;
         opaque_forward_scene.batch_count = 1;

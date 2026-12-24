@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobepreparation.h"
 
 #include "llreflectionmapmanager.h"
 #include "alprobereadiness.h"
@@ -2206,6 +2207,10 @@ bool LLReflectionMapManager::updateProbeFace(
         gPipeline.mRT = &gPipeline.mMainRT;
         return false;
     }
+    // Exclude the sky bootstrap, mirrors, realtime and unscheduled captures.
+    const bool ordinary = probe == mUpdatingProbe && face < 6 &&
+        probe != mDefaultProbe && !realtime_capture;
+    ALProbePreparation::Face preparation(ordinary, mProbeResolution * mSuperSample);
     bool native_face_published = false;
 #endif
 
@@ -2682,6 +2687,7 @@ void LLReflectionMapManager::initReflectionMaps()
         mProbeResolution != probe_resolution || hdr_changed;
     if (layout_changed || mReset)
     {
+        ALProbePreparation::clear();
         gEXRImage = nullptr;
         mReset = false;
         mReflectionProbeCount = mDynamicProbeCount;
@@ -2824,6 +2830,7 @@ bool LLReflectionMapManager::freeResources()
 
 void LLReflectionMapManager::cleanup()
 {
+    ALProbePreparation::clear();
 #if LL_DARWIN
     mNativeUpdateCredit.reset();
     mNativeAdmission.reset();
