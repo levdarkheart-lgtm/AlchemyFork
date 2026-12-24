@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobemips.h"
 #include "../almetal/almetalprobepreparation.h"
 
 #include "llreflectionmapmanager.h"
@@ -2210,6 +2211,7 @@ bool LLReflectionMapManager::updateProbeFace(
     // Exclude the sky bootstrap, mirrors, realtime and unscheduled captures.
     const bool ordinary = probe == mUpdatingProbe && face < 6 &&
         probe != mDefaultProbe && !realtime_capture;
+    ALProbeMips::Scope images(ordinary);
     ALProbePreparation::Face preparation(ordinary, mProbeResolution * mSuperSample);
     bool native_face_published = false;
 #endif

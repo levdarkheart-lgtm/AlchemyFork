@@ -42,6 +42,7 @@
 #if LL_DARWIN
 #include "almetaldevice.h"
 #include "almetalresource.h"
+#include "almetalprobemips.h"
 #include "almetaltextureops.h"
 #include <arm_neon.h>
 #endif
@@ -1810,6 +1811,7 @@ bool LLImageGL::prepareMetalTexture(std::unique_ptr<ALMetalCommandBuffer>& comma
     descriptor.mipmap_level_count = static_cast<U32>(llmax(mMipLevels, 1));
     descriptor.storage = ALMetalStorageMode::private_gpu;
     descriptor.usage = ALMetalTextureUsage::shader_read;
+    descriptor.image_source = true;
     descriptor.label = "Alchemy image texture";
     switch (mDeprecatedSourceFormat)
     {
@@ -1960,6 +1962,8 @@ bool LLImageGL::generateMetalMipmaps(ALMetalCommandBuffer& command_buffer)
         LL_WARNS("Metal") << "Could not generate LLImageGL Metal mipmaps: " << error << LL_ENDL;
         return false;
     }
+    if (ALProbeMips::enabled && sImageMetalDevice)
+        texture->prepareProbeMips(*sImageMetalDevice, command_buffer);
     return true;
 }
 

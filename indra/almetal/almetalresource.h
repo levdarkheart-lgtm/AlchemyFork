@@ -22,6 +22,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 enum class ALMetalStorageMode
 {
@@ -313,6 +314,8 @@ struct ALMetalTextureDescriptor
         ALMetalTextureSwizzle::alpha,
     };
     std::string label;
+    // Only the image upload owner may opt into shared probe backing.
+    bool image_source = false;
 };
 
 struct ALMetalRegion2D
@@ -422,6 +425,25 @@ public:
                   void* bytes,
                   std::size_t bytes_per_row,
                   std::string* error = nullptr) const;
+
+    void prepareProbeMips(const ALMetalDevice&, ALMetalCommandBuffer&) noexcept;
+    void protectProbeSource() const noexcept;
+
+    // One retained array per qualifying encoder. Entries are immutable to
+    // the GPU and pin the selected native allocation through completion.
+    struct ProbePins
+    {
+        explicit ProbePins(ALMetalCommandBuffer& owner) noexcept;
+        std::shared_ptr<std::vector<std::shared_ptr<const void>>> owners;
+        const void* device = nullptr;
+        bool protect = true;
+        const ALMetalTexture* resolve(const ALMetalTexture* source) noexcept
+        {
+            return owners ? select(source) : source;
+        }
+    private:
+        const ALMetalTexture* select(const ALMetalTexture* source) noexcept;
+    };
 
     // Snapshot-oriented readback for display-encoded eight-bit color. The
     // selected RGBA/BGRA region is returned as tightly ordered RGB channels;

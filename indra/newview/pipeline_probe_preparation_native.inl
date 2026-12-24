@@ -3,9 +3,11 @@
 // Included only in pipeline.cpp, after the exact native transform builders.
 namespace
 {
+bool probeMaterialKnown(const LLDrawInfo&, ALScenePublicationNative::WorldFlavor);
+
 template<class Capture>
 bool outsideProbeFace(const Capture& capture, const LLDrawInfo& params,
-                      const ALScenePublicationNative::WorldFlavor&)
+                      const ALScenePublicationNative::WorldFlavor& flavor)
 {
     namespace P = ALProbePreparation;
     auto* p = P::current;
@@ -32,7 +34,12 @@ bool outsideProbeFace(const Capture& capture, const LLDrawInfo& params,
     if (!box) return false;
     LLMatrix4a mv,mvp;
     buildMetalWorldDrawMatrices(params,mv,mvp);
-    return p->reject(*box, mvp.getF32ptr());
+    if (!p->reject(*box, mvp.getF32ptr())) return false;
+    // Do this additional lookup only for actual exclusions. A first, late,
+    // or changed role must be allowed to publish its protection information.
+    return !ALProbeMips::ordinary ||
+        (!capture.alpha_mask && !capture.material_alpha_mode && !params.mFullbright &&
+         !capture.impostor_fullbright && probeMaterialKnown(params, flavor));
 }
 
 // Only the last rigid transform, by value. Both camera matrices and the
@@ -84,6 +91,31 @@ ALProbePreparation::Producer probeProducer(const LLDrawInfo& info,
     return {state->identity(),state->revision(),info.metalSourceLayoutRevision(),flavor.key(),
         v.nativePublication().identity(),v.getContentStamp(),v.getMetalVertexPublicationRevision(),
         v.getMetalIndexPublicationRevision(),info.mOffset,info.mCount};
+}
+
+bool probeMaterialKnown(const LLDrawInfo& info, ALScenePublicationNative::WorldFlavor flavor)
+{
+    info.observeMetalSourceDependencies();
+    const auto& state = info.metalSourcePublication();
+    if (!state) return false;
+    if (flavor.family == ALScenePublicationNative::WorldFamily::simple)
+        flavor.indexed_textures &= info.mTextureList.size() > 1;
+    if (const auto& owner = state->publication())
+    {
+        const auto* payload = static_cast<const ALScenePublicationNative::Payload*>(owner.get());
+        return !state->dirty() && payload->producer_revision == state->revision() &&
+               ALScenePublicationNative::findWorld(*payload, flavor.key());
+    }
+    const auto& table = probeRecipes();
+    if (!table) return false;
+    const auto key = probeProducer(info, flavor);
+    const auto& entry = (*table)[key.bucket()];
+    if (!entry || entry->from != key) return false;
+    // No raw pointer is accessed. A dead alias cannot prove that the
+    // current backing was protected by this publication.
+    for (const auto& owner : entry->inputs)
+        if (owner.expired()) return false;
+    return true;
 }
 
 void storeProbeRecipe(const ALProbePreparation::Producer& from,

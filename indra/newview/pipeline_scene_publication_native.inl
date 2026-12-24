@@ -726,6 +726,31 @@ try
 }
 catch (const std::bad_alloc&) { ++animated_source_fallbacks; }
 
+// Register sensitive uses while every image in this producer revision
+// has a strong typed owner. All wrappers of an allocation share one slot.
+// Recovery only accepts this exact revision, so protection survives eviction.
+inline void protectProbeImages(const ALMetalWorldSimpleBatch& b)
+{
+    const auto protect=[](const ALMetalTexture* t) { if (t) t->protectProbeSource(); };
+    const bool guarded=ALProbeMips::sensitive(b);
+    if (guarded)
+    {
+        for (unsigned i=0;i<b.texture_count;++i) protect(b.diffuse_textures[i]);
+        protect(b.normal_texture);
+        for (unsigned i=0;i<b.material_slot_count;++i)
+        {
+            protect(b.materialSlots()[i].normal_texture);
+            protect(b.materialSlots()[i].specular_texture);
+        }
+    }
+    for (unsigned i=0;i<b.pbr_slot_count;++i)
+    {
+        const auto& m=b.pbrSlots()[i];
+        protect(m.emissive_texture);
+        if (guarded) { protect(m.normal_texture); protect(m.orm_texture); }
+    }
+}
+
 inline WorldLease world(const LLDrawInfo& info, WorldFlavor flavor,
                         ALNativeSourceWorkingSet& working_set, U64& serial, U32 frame,
                         ALNativeFrameBudget* compilation_budget=nullptr)
@@ -870,6 +895,7 @@ inline WorldLease world(const LLDrawInfo& info, WorldFlavor flavor,
         variant.key = key;
         if (!buildWorld(info, flavor, *value, variant.prototype))
             return {{}, nullptr, "Native scene world material/layout is incomplete"};
+        if (ALProbeMips::enabled) protectProbeImages(variant.prototype);
         if (flavor.visibility_bounds || flavor.cohort_bounds) qualifyBounds(info, variant.prototype, *value);
         if (!flavor.native_materials) variant.cpu_slots_frozen = variant.prototype.freezeCpuSlots();
         if (flavor.native_materials && flavor.family != WorldFamily::simple)

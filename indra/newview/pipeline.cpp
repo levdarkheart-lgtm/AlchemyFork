@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobemips.h"
 #include "../almetal/almetalprobepreparation.h"
 
 #include "pipeline.h"

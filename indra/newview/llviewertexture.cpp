@@ -26,6 +26,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobemips.h"
 
 #include "llviewertexture.h"
 
@@ -552,6 +553,18 @@ void LLViewerTexture::updateClass()
 
     bool is_sys_low = isSystemMemoryLow();
     bool is_low = is_sys_low || over_pct > 0.f;
+    if (ALProbeMips::enabled)
+    {
+        // Image policy, process headroom and the Metal working set are
+        // independent limits. Fail closed for the rest of this session.
+        const auto free = LLMemory::getMemoryBudgetSnapshot().effective_available_kb.value();
+        const auto spare = std::clamp<double>(target - used, 0., 1048576.);
+        if (is_low || !free || !std::isfinite(spare))
+            ALProbeMips::release();
+        else
+            ALProbeMips::headroom = std::min<std::uint64_t>(
+                std::uint64_t(spare * 1048576.), std::uint64_t(free) * 1024);
+    }
 
     // Keep the independently scoped operands observable without per-frame
     // logging or assuming that a high discard bias identifies its cause.

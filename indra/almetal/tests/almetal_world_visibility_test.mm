@@ -88,3 +88,158 @@ struct RetainedVisibilityFixture : Fixture
 
 #include "almetal_world_published_cpu_visibility_test.inl"
 #include "almetal_world_cpu_bound_intervals_test.inl"
+
+#include "../almetalprobemips.h"
+TEST_CASE("Guarded allocations reserve primary working set and viewer headroom", "[probe-guarded]")
+{
+    using namespace ALProbeMips;
+    constexpr U GiB = 1ULL << 30;
+    for (const U ram : {8, 16, 24, 32, 48, 64, 96, 128})
+    {
+        const U recommended = ram * GiB * 3 / 4;
+        const U limit = budget(recommended, GiB, ram * GiB / 4);
+        CHECK(limit <= (768ULL << 20));
+        CHECK(limit <= recommended / 64);
+        CHECK(budget(recommended, recommended, GiB) == 0);
+        CHECK(budget(recommended, 0, 0) == 0);
+        CHECK(budget(recommended, 0, 8 * 1024) <= 1024);
+        CHECK((ram == 8 ? !limit : !!limit));
+    }
+    CHECK(budget(UINT64_MAX, UINT64_MAX, UINT64_MAX) == 0);
+    CHECK(budget(0, 0, UINT64_MAX) == 0);
+}
+
+TEST_CASE("almetal: guarded secondary backing is generation scoped and preserves cutouts",
+          "[almetal][probe-guarded]")
+{
+    using namespace PublishedCpuVisibilityTest;
+    namespace M=ALProbeMips;
+    static_assert(M::guardedLevel(1024,512,11)==2);
+    static_assert(M::guardedLevel(512,1,10)==1);
+    static_assert(!M::guardedLevel(1024,512,10));
+    static_assert(!M::guardedLevel(768,256,10));
+    static_assert(!M::guardedLevel(256,256,9));
+    @autoreleasepool
+    {
+        Fixture f;
+        if (f.device->resourcePlanningMode()==ALMetalResourcePlanMode::disabled)
+            SKIP("Requires the owned resource plan");
+        struct Cleanup { ~Cleanup() { M::release(); } } cleanup;
+        const auto initial=M::stats.live.load();
+        CHECK_FALSE(M::reserve(1,initial));
+        CHECK_FALSE(M::reserve(65,64));
+        M::headroom = 2ULL << 30;
+        M::enabled=true;
+        const auto created=M::stats.created.load();
+        ALMetalTextureDescriptor d;
+        d.width=1024;
+        d.height=512;
+        d.format=ALMetalPixelFormat::rgba8_unorm_srgb;
+        d.mipmap_level_count=11;
+        d.image_source=true;
+        auto src=ALMetalTexture::create(*f.device,d,&f.error);
+        REQUIRE(src);
+        std::vector<std::uint8_t> data(1024*512*4);
+        for (unsigned y=0;y<512;++y)
+        for (unsigned x=0;x<1024;++x)
+        {
+            auto* p=&data[4*(1024*y+x)];
+            p[0]=x/4; p[1]=y/2; p[2]=(x^y)&32 ? 240 : 12;
+            p[3]=(x+3*y)%13<5 ? 255 : 0;
+        }
+        auto publish=[&](bool commit)
+        {
+            auto producer=f.device->makeCommandBuffer("Guarded producer",&f.error);
+            REQUIRE(producer);
+            REQUIRE(src->upload(*producer,0,0,{},data.data(),4096,&f.error));
+            REQUIRE(src->generateMipmaps(*producer,&f.error));
+            src->prepareProbeMips(*f.device,*producer);
+            CHECK(M::stats.pending>0);
+            if (commit) REQUIRE(producer->commitAndWait(&f.error));
+        };
+        publish(false);
+        CHECK(M::stats.live==initial);
+        CHECK(M::stats.pending==0);
+        publish(true);
+        CHECK(M::stats.created==created+2);
+        auto cmd=f.device->makeCommandBuffer("Guarded reader",&f.error);
+        REQUIRE(cmd);
+        auto alias=ALMetalTexture::retainSharedBacking(*src,&f.error);
+        REQUIRE(alias);
+        { ALMetalTexture::ProbePins excluded(*cmd);
+          CHECK(excluded.resolve(src.get()) == src.get()); }
+        ALMetalTexture::ProbePins pins = [&] {
+            M::Scope ordinary(true);
+            return ALMetalTexture::ProbePins(*cmd);
+        }();
+        pins.protect = false;
+        const auto* copy = pins.resolve(src.get());
+        REQUIRE(copy != src.get());
+        CHECK(pins.resolve(alias.get()) == copy);
+        CHECK(copy->width()==256);
+        CHECK(copy->height()==128);
+        CHECK(copy->resourceView().identity()!=src->resourceView().identity());
+        CHECK(copy->estimatedAllocationBytes()<src->estimatedAllocationBytes());
+        CHECK(copy->nativeLinearHandle()!=nullptr);
+        for (unsigned i=0;i<256;++i) CHECK(pins.resolve(alias.get())==copy);
+        CHECK(std::count_if(pins.owners->begin(),pins.owners->end(),[](const auto& t){ return bool(t); })==1);
+        for (unsigned level=0;level<9;++level)
+        {
+            const unsigned w=256>>level,h=std::max(1u,128u>>level);
+            std::vector<unsigned char> original(w*h*4),small(w*h*4);
+            REQUIRE(src->readback(*f.device,level+2,0,{},original.data(),w*4,&f.error));
+            REQUIRE(copy->readback(*f.device,level,0,{},small.data(),w*4,&f.error));
+            CHECK(original==small);
+        }
+
+        auto batch=f.batch(0);
+        batch.diffuse_textures[0]=src.get();
+        auto scene=f.scene();
+        scene.source_owner=f.resources;
+        scene.batches=&batch;
+        scene.batch_count=1;
+        const auto main=render(f,scene);
+        for (int repeat=0; repeat<2; ++repeat)
+        {
+            M::Scope ordinary(true);
+            const auto after=render(f,scene);
+            CHECK(after.pixels.depth==main.pixels.depth);
+            CHECK(after.pixels.stencil==main.pixels.stencil);
+        }
+        CHECK(render(f,scene)==main);
+        for (auto flag:{&ALMetalWorldSimpleBatch::alpha_mask,&ALMetalWorldSimpleBatch::pre_water_alpha,
+                        &ALMetalWorldSimpleBatch::post_water_alpha,&ALMetalWorldSimpleBatch::post_water_glow,
+                        &ALMetalWorldSimpleBatch::legacy_glow,&ALMetalWorldSimpleBatch::pbr_glow,
+                        &ALMetalWorldSimpleBatch::temporal_animated_alpha_filtering})
+        {
+            batch.*flag=true;
+            CHECK(M::sensitive(batch));
+            batch.*flag=false;
+        }
+        batch.alpha_mask=true;
+        batch.alpha_cutoff=.5f;
+        batch.alpha_cutoff_bias=false;
+        batch.diffuse_textures[0]=alias.get();
+        f.geometry.uv[1][0]=.05f;
+        f.geometry.uv[2][1]=.05f;
+        f.vertices=f.buffer(&f.geometry,sizeof(f.geometry));
+        batch.vertices=f.vertices;
+        const auto masked=render(f,scene);
+        for (int repeat=0; repeat<2; ++repeat)
+        {
+            M::Scope ordinary(true);
+            CHECK(render(f,scene)==masked);
+        }
+        CHECK(pins.resolve(src.get())==src.get());
+        CHECK(M::stats.retiring>0);
+        CHECK(copy->width()==256);
+        M::release();
+        pins.owners.reset();
+        REQUIRE(cmd->commitAndWait(&f.error));
+        cmd.reset();
+        REQUIRE(f.device->waitUntilIdle(&f.error));
+        CHECK(M::stats.live==initial);
+        CHECK(M::stats.pending==0);
+        CHECK(M::stats.retiring==0);
+    }
+}

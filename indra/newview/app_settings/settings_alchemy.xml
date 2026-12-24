@@ -13,6 +13,17 @@
             <key>Value</key>
             <integer>0</integer>
         </map>
+        <key>RenderMetalGuardedProbeTextures</key>
+        <map>
+            <key>Comment</key>
+            <string>Permit bounded secondary image copies in ordinary reflection probes. Disabled on memory pressure. Requires a viewer restart.</string>
+            <key>Persist</key>
+            <integer>1</integer>
+            <key>Type</key>
+            <string>Boolean</string>
+            <key>Value</key>
+            <integer>0</integer>
+        </map>
         <key>AlchemyCinematicModeHideHoverText</key>
         <map>
             <key>Comment</key>

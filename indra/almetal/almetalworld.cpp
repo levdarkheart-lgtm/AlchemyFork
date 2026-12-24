@@ -12,6 +12,7 @@
 
 #include "almetalworld.h"
 #include "almetalprobepreparation.h"
+#include "almetalprobemips.h"
 #include "almetalwaterclip.h"
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
@@ -11860,6 +11861,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     std::shared_ptr<const void> previous_terrain_texture_owner;
     std::uint64_t terrain_source_draws=0,terrain_source_fallback_draws=0;
     std::uint64_t cohort_draws=0;
+    ALMetalTexture::ProbePins probe_pins(*command);
     for (std::size_t index = 0; encoded && index < draw_count; ++index,draw_cursor.advance())
     {
         encoded = encode_visibility_at(index);
@@ -11934,6 +11936,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         if(!animated_reference)
         {scalar_common_animated=nullptr;private_pose_record=nullptr;}
         const ALMetalWorldSimpleBatch& batch = draw.source();
+        if (probe_pins.owners) probe_pins.protect = ALProbeMips::sensitive(batch);
         if (batch.impostor)
         {
             if (batch.impostor_texture_owner &&
@@ -12057,9 +12060,9 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             {
                 encoded = batch.terrain_diffuse_srgb[texture]
                     ? encoder->setFragmentTexture(
-                          texture, batch.diffuse_textures[texture], error)
+                          texture, probe_pins.resolve(batch.diffuse_textures[texture]), error)
                     : encoder->setFragmentTextureLinear(
-                          texture, batch.diffuse_textures[texture], error);
+                          texture, probe_pins.resolve(batch.diffuse_textures[texture]), error);
             }
             if (encoded && batch.terrain_pbr)
             {
@@ -12073,9 +12076,9 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                         batch.pbrSlots()[slot];
                     encoded =
                         encoder->setFragmentTextureLinear(
-                            4 + slot, pbr_slot.normal_texture, error) &&
+                            4 + slot, probe_pins.resolve(pbr_slot.normal_texture), error) &&
                         encoder->setFragmentTextureLinear(
-                            8 + slot, pbr_slot.orm_texture, error) &&
+                            8 + slot, probe_pins.resolve(pbr_slot.orm_texture), error) &&
                         (batch.terrain_emissive_srgb[slot]
                             ? encoder->setFragmentTexture(
                                   12 + slot, pbr_slot.emissive_texture, error)
@@ -12287,7 +12290,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                 // normals with raw AnisoWrap; an sRGB asset declaration must
                 // not color-decode this tangent-space data.
                 encoder->setFragmentTextureLinear(
-                    32, batch.normal_texture, error);
+                    32, probe_pins.resolve(batch.normal_texture), error);
         }
         if (encoded && material)
         {
@@ -12345,10 +12348,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
             encoded = avatar && !batch.avatar_diffuse_srgb
                 ? encoder->setFragmentTextureLinear(
                       static_cast<std::uint32_t>(texture_index),
-                      batch.diffuse_textures[texture_index], error)
+                      probe_pins.resolve(batch.diffuse_textures[texture_index]), error)
                 : encoder->setFragmentTexture(
                       static_cast<std::uint32_t>(texture_index),
-                      batch.diffuse_textures[texture_index], error);
+                      probe_pins.resolve(batch.diffuse_textures[texture_index]), error);
         }
         if (encoded && material)
         {
@@ -12370,10 +12373,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                     // when the shared asset texture carries an sRGB format.
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(8 + slot),
-                        normal_texture, error) &&
+                        probe_pins.resolve(normal_texture), error) &&
                     encoder->setFragmentTexture(
                         static_cast<std::uint32_t>(16 + slot),
-                        specular_texture, error);
+                        probe_pins.resolve(specular_texture), error);
             }
         }
         if (encoded && pbr)
@@ -12389,10 +12392,10 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
                 encoded =
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(8 + slot),
-                        pbr_slot.normal_texture, error) &&
+                        probe_pins.resolve(pbr_slot.normal_texture), error) &&
                     encoder->setFragmentTextureLinear(
                         static_cast<std::uint32_t>(16 + slot),
-                        pbr_slot.orm_texture, error) &&
+                        probe_pins.resolve(pbr_slot.orm_texture), error) &&
                     encoder->setFragmentTexture(
                         static_cast<std::uint32_t>(24 + slot),
                         pbr_slot.emissive_texture, error);
@@ -21737,11 +21740,13 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             encoder->setFragmentSampler(0, mImpl->diffuse_sampler.get(), error) &&
             bind_forward_resources(*encoder);
     };
+    ALMetalTexture::ProbePins probe_pins(*command);
     bool animated_sampling_adjusted = false;
     for (std::size_t index = 0;
          encoded && index < scene.batch_count; ++index)
     {
         const ALMetalWorldSimpleBatch& batch = scene.batches[index];
+        if (probe_pins.owners) probe_pins.protect = ALProbeMips::sensitive(batch);
         if (!reconstruction_opaque_captured &&
             (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha))
             if (!capture_reconstruction_opaque()) return fail_command();
@@ -22980,13 +22985,13 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                     encoded =
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(slot),
-                            batch.diffuse_textures[source], error) &&
+                            probe_pins.resolve(batch.diffuse_textures[source]), error) &&
                         encoder->setFragmentTextureLinear(
                             static_cast<std::uint32_t>(8 + slot),
-                            normal_texture, error) &&
+                            probe_pins.resolve(normal_texture), error) &&
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(16 + slot),
-                            specular_texture, error);
+                            probe_pins.resolve(specular_texture), error);
                 }
             }
             else if (encoded && batch.pre_water_pbr)
@@ -23042,18 +23047,18 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                     encoded =
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(slot),
-                            batch.diffuse_textures[source], error) &&
+                            probe_pins.resolve(batch.diffuse_textures[source]), error) &&
                         // GLTF_DATA_SAMPLER reads these maps as raw
                         // measurements even when a shared asset image is
                         // sRGB-backed. Match the opaque PBR owner instead
                         // of inheriting the image's colour decode here.
                         encoder->setFragmentTextureLinear(
                             static_cast<std::uint32_t>(8 + slot),
-                            batch.pbrSlots()[source].normal_texture,
+                            probe_pins.resolve(batch.pbrSlots()[source].normal_texture),
                             error) &&
                         encoder->setFragmentTextureLinear(
                             static_cast<std::uint32_t>(16 + slot),
-                            batch.pbrSlots()[source].orm_texture,
+                            probe_pins.resolve(batch.pbrSlots()[source].orm_texture),
                             error) &&
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(24 + slot),
@@ -23119,10 +23124,10 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 encoded = batch.avatar_alpha && !batch.avatar_diffuse_srgb
                     ? encoder->setFragmentTextureLinear(
                           static_cast<std::uint32_t>(texture),
-                          batch.diffuse_textures[texture], error)
+                          probe_pins.resolve(batch.diffuse_textures[texture]), error)
                     : encoder->setFragmentTexture(
                           static_cast<std::uint32_t>(texture),
-                          batch.diffuse_textures[texture], error);
+                          probe_pins.resolve(batch.diffuse_textures[texture]), error);
             }
             encoded = encoded && encoder->drawIndexed(
                 ALMetalPrimitiveType::triangle, batch.index_count,
@@ -23368,7 +23373,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                     encoded =
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(slot),
-                            batch.diffuse_textures[source], error) &&
+                            probe_pins.resolve(batch.diffuse_textures[source]), error) &&
                         encoder->setFragmentTexture(
                             static_cast<std::uint32_t>(8 + slot),
                             batch.pbrSlots()[source].emissive_texture, error);
@@ -23385,7 +23390,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                         texture, batch.texture_count - 1);
                     encoded = encoder->setFragmentTexture(
                         static_cast<std::uint32_t>(texture),
-                        batch.diffuse_textures[source], error);
+                        probe_pins.resolve(batch.diffuse_textures[source]), error);
                 }
             }
             encoded = encoded && encoder->drawIndexed(
@@ -23526,7 +23531,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         {
             encoded = encoder->setFragmentTexture(
                 static_cast<std::uint32_t>(texture),
-                batch.diffuse_textures[texture], error);
+                probe_pins.resolve(batch.diffuse_textures[texture]), error);
         }
         encoded = encoded && encoder->drawIndexed(
             ALMetalPrimitiveType::triangle, batch.index_count,

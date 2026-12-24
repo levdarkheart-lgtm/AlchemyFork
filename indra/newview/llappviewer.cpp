@@ -25,6 +25,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobemips.h"
 #include "../almetal/almetalprobepreparation.h"
 #include "alnativeimtranslation.h"
 
@@ -829,6 +830,8 @@ bool LLAppViewer::init()
     ALProbePreparation::configure(gSavedSettings.getBOOL("RenderMetalProbePreparation"));
     LL_INFOS("Metal") << "Ordinary probe preparation " << ALProbePreparation::enabled << LL_ENDL;
 
+    ALProbeMips::enabled = gSavedSettings.getBOOL("RenderMetalGuardedProbeTextures");
+    LL_INFOS("Metal") << "Guarded probe images " << ALProbeMips::enabled.load() << LL_ENDL;
     // Seed streaming admission before any startup workers can acquire credit.
     settings_setup_native_upload_budget();
 
@@ -2044,6 +2047,7 @@ void LLAppViewer::flushLFSIO()
 
 bool LLAppViewer::cleanup()
 {
+    ALProbeMips::release();
     // Suppress native translation callbacks before any viewer/UI teardown.
     al_native_im_translation_shutdown();
 #if LL_DARWIN
