@@ -5,18 +5,18 @@
         <key>RenderMetalProbePreparation</key>
         <map>
             <key>Comment</key>
-            <string>Reuse validated scalar draw inputs and skip off-face opaque geometry for ordinary reflection probes. Requires a viewer restart.</string>
+            <string>Reduce reflection probe CPU work by skipping geometry proven outside the current view and reusing validated transforms. Requires a viewer restart.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>
             <string>Boolean</string>
             <key>Value</key>
-            <integer>0</integer>
+            <integer>1</integer>
         </map>
         <key>RenderMetalGuardedProbeTextures</key>
         <map>
             <key>Comment</key>
-            <string>Permit bounded secondary image copies in ordinary reflection probes. Disabled on memory pressure. Requires a viewer restart.</string>
+            <string>Experimental. Use smaller texture copies for reflection probes to reduce severe hitches in texture-heavy scenes. May reduce reflection detail and use additional GPU memory. Turns off under memory pressure. Requires a viewer restart.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>

@@ -1,48 +1,31 @@
-Alchemy Metal Alpha 26 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 30 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 25
+## Metal rendering and performance
 
-- Uses **pnj2k 0.3.0** as the required texture pixel decoder, with no experimental
-  switch or automatic decoder fallback. OpenJPEG continues header parsing and
-  encoding; the compressed texture cache remains compatible.
-- Keeps decoded previews in a separate, UUID-validated cache. Legacy previews
-  are preserved before shared cache slots can change.
-- In a Home comparison on M1 Max, decode-call wall time fell about **46%** and
-  decoder admission wait fell about **83%**. The sampled loading queues settled
-  at roughly 33–35 seconds with either decoder: no end-to-end loading-time or FPS
-  gain is claimed. Decoded images still waited for downstream creation/upload.
+- Reflection probe updates now skip geometry outside the probe view and reuse validated calculations. This reduces CPU work and can improve frame pacing and camera responsiveness in complex scenes.
+- An optional texture optimization can reduce severe hitches in texture-heavy scenes. It uses additional GPU memory and may soften fine details in reflections.
 
-Group and conference IM translation from Alpha 25 is retained, including per-chat
-language choices and continuity when adding participants to a direct IM.
+## Reflection probe settings
 
-## Rendering and installation
+In **Debug Settings**, set the values below and restart the viewer for changes to take effect. Guarded textures are experimental and off by default.
 
-Frame interpolation requires **macOS 27 or later** and remains an opt-in
-experiment, disabled by default. **Frame interpolation (Experimental)** is in
-**Preferences → Graphics → Advanced** and is available only when the effective
-rendering path and device support it. MetalFX Spatial interpolation supports
-50%, 67% and 75%; changing to an unsupported mode safely deactivates it.
+| Mode | `RenderMetalProbePreparation` | `RenderMetalGuardedProbeTextures` |
+|---|---|---|
+| Default | TRUE | FALSE |
+| Experimental texture optimization | TRUE | TRUE |
+| Original rendering | FALSE | FALSE |
 
-Eligible opaque PBR reflections use evenly distributed four-ray SSR sampling
-automatically. Broader SSR motion/material quality and interpolation pacing and
-latency qualification remain open; no general FPS or input-latency improvement
-is claimed.
+## Other changes since Alpha 29
 
-**Standard rendering and SDR output remain the defaults.** To try HDR on a capable
-screen, use Advanced Graphics → Display output → Automatic HDR (EDR) and check
-the reported headroom. Snapshots and exports retain their SDR representation.
+- Corrected the Highlights control's response to bright whites and HDR content.
+- Restored Tab navigation through Lightbox settings.
 
-Optional world-resolution modes include 50% Linear and 50%, 67% and 75% MetalFX
-Spatial or Temporal. Scaled modes keep the interface at native resolution and
-retain full-size shadow budgets. Experimental 67% Aurora Temporal has its own
-sharpening control. Unsupported views report their effective fallback.
+## Installation
 
-This preview uses native Metal rendering and pnj2k for texture pixel decoding.
-Parcel music, WebRTC and media functionality are retained. Hosted packages use
-Xcode 27.2 and verify SDK 27 or later; the minimum runtime remains macOS 26.
+Download the ARM64 application ZIP, extract it and copy the app to Applications.
+The release also includes a SHA-256 checksum and build provenance. The preview
+uses an ad-hoc signature. Developer ID signing and notarization are unavailable
+for this package.
 
-The download is an **ad-hoc-signed ARM64 application ZIP** with a SHA-256 checksum
-and build-provenance JSON. Developer ID signing and notarization are unavailable
-for this package. Extract the ZIP and copy the app to Applications. The hosted
-workflow builds and verifies the package. Local GPU qualification is recorded
-separately.
+Frame interpolation remains an opt-in experiment for supported configurations
+on macOS 27 or later. Standard rendering and SDR output remain the defaults.
