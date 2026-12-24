@@ -2724,6 +2724,7 @@ if(AL_BUILD_TESTS)
       tests/llviewerassetstats_test.cpp
       tests/llviewercontrollistener_test.cpp
       tests/llvocache_test.cpp
+      tests/alimpostorangle_test.cpp
       tests/llvoavatar_attachment_visibility_test.cpp
       tests/lutcube_test.cpp
       tests/noise_test.cpp
