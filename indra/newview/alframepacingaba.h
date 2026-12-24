@@ -143,6 +143,14 @@ struct Controller
 };
 // Only enabled by the private working-set trial on the main owner.
 inline float cameraYaw = 0.f;
+// Isolated probe recordings may replay the same local eye after login.
+// Set and cleared only by the main-thread session. Never move the agent.
+struct ReferenceEye
+{
+    float values[7]{};
+    const void* region = nullptr;
+};
+inline ReferenceEye referenceEye;
 inline bool accountingTrial = false;
 void configureAccounting(bool active, bool fast) noexcept;
 void recordAccounting(Ns transaction = 0, Ns boundary = 0) noexcept;

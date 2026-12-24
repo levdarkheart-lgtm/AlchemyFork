@@ -158,6 +158,14 @@ bool LLViewerCamera::updateCameraLocation(const LLVector3 &center, const LLVecto
 
     // A view-only sweep around the original eye, with no avatar input,
     // agent camera state changes or accumulation across frames.
+    const auto& bookmark=ALFramePacingABA::referenceEye;
+    if (bookmark.region && bookmark.region==gAgent.getRegion() &&
+        gAgent.getTeleportState()==LLAgent::TELEPORT_NONE)
+    {
+        const auto& v=bookmark.values;
+        origin.setVec(v[0],v[1],v[2]);
+        at.setVec(v[3],v[4],v[5]);
+    }
     if (ALFramePacingABA::cameraYaw != 0.f)
         at.rotVec(ALFramePacingABA::cameraYaw, up_direction);
     LLVector3 left(up_direction % at);

@@ -237,6 +237,7 @@ struct Session
                 }
             }
             cameraYaw = 0.f;
+            referenceEye = {};
             configureAccounting(false, false);
             ALTextureTrial::measuring.store(false);
             ALResidencyCensus::closeStream();
@@ -329,6 +330,29 @@ struct Session
             if (!gFocusMgr.getAppHasFocus() || !gViewerWindow || !gAgent.getRegion() || gTeleportDisplay ||
                 !gViewerWindow->getWindow() || gViewerWindow->getWindow()->getMinimized() ||
                 LLStartUp::getStartupState() < STATE_STARTED) return;
+            if (isolated() && ::access((dir+"/eye.bin").c_str(),F_OK)==0)
+            {
+                ReferenceEye bookmark;
+                auto* file=std::fopen((dir+"/eye.bin").c_str(),"rb");
+                bool valid=file && std::fread(bookmark.values,sizeof(float),7,file)==7 &&
+                    std::fgetc(file)==EOF && !std::ferror(file);
+                if (file) std::fclose(file);
+                const auto& v=bookmark.values;
+                for (auto value:v) valid=valid && std::isfinite(value);
+                const auto& eye=LLViewerCamera::instance();
+                const auto delta=eye.getOrigin()-LLVector3(v[0],v[1],v[2]);
+                if (!valid || !delta.isFinite() || delta.lengthSquared()>48.f*48.f ||
+                    std::abs(LLVector3(v[3],v[4],v[5]).lengthSquared()-1.f)>1.e-5f ||
+                    std::abs(v[5])>.999f || std::abs(v[6]-eye.getView())>.0001f)
+                {
+                    LL_WARNS("Metal") << "Invalid or distant probe review eye" << LL_ENDL;
+                    finish();
+                    return;
+                }
+                bookmark.region=gAgent.getRegion();
+                referenceEye=bookmark;
+                LL_INFOS("Metal") << "Probe review eye armed" << LL_ENDL;
+            }
             if (!beginCapture(true)) finish();
             return;
         }
@@ -461,7 +485,7 @@ struct Session
                 D::recordMetrics(tag,"fx3_mip_cost",{m.attempts.load(),m.bytes.load(),m.create_ns.load(),
                     m.qualified.load(),m.geometry_ns.load(),unsigned(c.phase),ALProbeMips::enabled.load(),
                     std::bit_cast<U32>(cameraYaw)});
-                if (ALProbeReview::review.on())
+                if (ALProbeReview::review.on() || referenceEye.region)
                 {
                     D::recordMetrics(tag,"fx3_camera",{ALProbeReview::review.bookmark,
                         std::bit_cast<U32>(current[0]),std::bit_cast<U32>(current[1]),std::bit_cast<U32>(current[2]),
