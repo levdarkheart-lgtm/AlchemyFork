@@ -176,11 +176,11 @@ protected:
 
     void    genBuffer(U32 size);
     void    genIndices(U32 size);
-    bool    createGLBuffer(U32 size);
+    bool    createGLBuffer(U32 size, bool volume_fill = false);
     bool    createGLIndices(U32 size);
     void    destroyGLBuffer();
     void    destroyGLIndices();
-    bool    updateNumVerts(U32 nverts);
+    bool    updateNumVerts(U32 nverts, bool volume_fill = false);
     bool    updateNumIndices(U32 nindices);
 
 public:
@@ -188,6 +188,9 @@ public:
 
     // allocate buffer
     bool    allocateBuffer(U32 nverts, U32 nindices);
+    // A new volume batch fills every consumed attribute before publication.
+    // Later edits fall back to the ordinary CPU shadow and generation rules.
+    bool allocateVolumeBuffer(U32 nverts, U32 nindices);
     // Fresh, nonindexed immediate/UI producer only. Its normal CPU layout is
     // written directly into shared native storage. Small backing stores are
     // reused only after CPU leases, frames and actual native uses retire;
@@ -375,6 +378,9 @@ protected:
     ALNativePublication::Signal mNativePublication;
     U64 mMetalVertexPublicationRevision = 0;
     U64 mMetalIndexPublicationRevision = 0;
+    // Reserved CPU shadow while a fresh volume aliases its Metal store.
+    // No remap may depend on allocating memory after handing out striders.
+    U8* mVolumeShadow = nullptr;
     bool mNativeSharedVertexStorage = false;
     U64 mImmediatePoolEpoch = 0;
     // Failure bookkeeping must not allocate while recording an OOM. If many

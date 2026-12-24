@@ -7193,7 +7193,7 @@ U32 LLVolumeGeometryManager::genDrawInfo(LLSpatialGroup* group, U32 mask, LLFace
         {
             LL_PROFILE_ZONE_NAMED("genDrawInfo - allocate");
             buffer = new LLVertexBuffer(mask);
-            if(!buffer->allocateBuffer(geom_count, index_count))
+            if (!buffer->allocateVolumeBuffer(geom_count, index_count))
             {
                 LL_WARNS() << "Failed to allocate group Vertex Buffer to "
                     << geom_count << " vertices and "

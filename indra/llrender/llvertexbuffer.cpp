@@ -772,7 +772,8 @@ std::shared_ptr<const ALMetalBuffer> LLVertexBuffer::getMetalIndexBufferLease() 
     return mMetalIndices;
 }
 
-static std::shared_ptr<ALMetalBuffer> allocate_metal_buffer(U32 size, const char* label)
+static std::shared_ptr<ALMetalBuffer> allocate_metal_buffer(
+    U32 size, const char* label, ALMetalCpuCacheMode cache = ALMetalCpuCacheMode::write_combined)
 {
     if (!sMetalDevice || size == 0)
     {
@@ -782,7 +783,7 @@ static std::shared_ptr<ALMetalBuffer> allocate_metal_buffer(U32 size, const char
     ALMetalBufferDescriptor descriptor;
     descriptor.length = size;
     descriptor.storage = ALMetalStorageMode::shared;
-    descriptor.cpu_cache = ALMetalCpuCacheMode::write_combined;
+    descriptor.cpu_cache = cache;
     descriptor.label = label;
     std::string error;
     auto buffer = ALMetalBuffer::create(*sMetalDevice, descriptor, &error);
@@ -1013,7 +1014,7 @@ void LLVertexBuffer::genIndices(U32 size)
     }
 }
 
-bool LLVertexBuffer::createGLBuffer(U32 size)
+bool LLVertexBuffer::createGLBuffer(U32 size, bool volume_fill)
 {
     if (mMappedData)
     {
@@ -1030,7 +1031,26 @@ bool LLVertexBuffer::createGLBuffer(U32 size)
     genBuffer(size);
 
 #if LL_DARWIN
-    mMetalBuffer = allocate_metal_buffer(size, bufferLabel(mLabel, " vertex data").c_str());
+    // Volume writers revisit planes, and bounds/selection can read them on
+    // the CPU. Keep the existing write-combined policy for other producers.
+    const auto label = bufferLabel(mLabel, " vertex data");
+    const bool direct = volume_fill && mMappedData && isMetalBufferAuthority();
+    if (direct)
+    {
+        mMetalBuffer = allocate_metal_buffer(size, label.c_str(), ALMetalCpuCacheMode::default_cache);
+        auto* mapped = mMetalBuffer ? static_cast<U8*>(mMetalBuffer->mappedBytes()) : nullptr;
+        if (mapped && reinterpret_cast<std::uintptr_t>(mapped) % 16 == 0)
+        {
+            mVolumeShadow = mMappedData;
+            mMappedData = mapped;
+            mNativeSharedVertexStorage = true;
+            ++sMetalUploadStats.direct_shared_allocations;
+        }
+    }
+    if (!direct || !mMetalBuffer)
+    {
+        mMetalBuffer = allocate_metal_buffer(size, label.c_str());
+    }
     mMetalBufferInitialized = false;
     mMetalBufferLastReadFrame = 0;
     mMetalVertexDirtyRanges.clear();
@@ -1084,10 +1104,16 @@ bool LLVertexBuffer::createGLIndices(U32 size)
 void LLVertexBuffer::destroyGLBuffer()
 {
 #if LL_DARWIN
-    const bool native_shared_store = mNativeSharedVertexStorage;
-    mNativeSharedVertexStorage = false;
     const bool had_native_buffer = static_cast<bool>(mMetalBuffer);
     if (had_native_buffer) mNativePublication.willWrite();
+    if (mVolumeShadow)
+    {
+        // Only the reserved CPU allocation belongs to NativeVertexStorage.
+        mMappedData = std::exchange(mVolumeShadow, nullptr);
+        mNativeSharedVertexStorage = false;
+    }
+    const bool native_shared_store = mNativeSharedVertexStorage;
+    mNativeSharedVertexStorage = false;
     collect_retired_metal_buffers();
     for (MetalBufferGeneration& generation : mRetiredMetalBuffers)
     {
@@ -1166,7 +1192,7 @@ void LLVertexBuffer::destroyGLIndices()
     }
 }
 
-bool LLVertexBuffer::updateNumVerts(U32 nverts)
+bool LLVertexBuffer::updateNumVerts(U32 nverts, bool volume_fill)
 {
     llassert(nverts >= 0);
 
@@ -1176,7 +1202,7 @@ bool LLVertexBuffer::updateNumVerts(U32 nverts)
 
     if (needed_size != mSize)
     {
-        success &= createGLBuffer(needed_size);
+        success &= createGLBuffer(needed_size, volume_fill);
     }
 
     llassert(mSize == needed_size);
@@ -1215,6 +1241,18 @@ bool LLVertexBuffer::allocateBuffer(U32 nverts, U32 nindices)
     success &= updateNumIndices(nindices);
     touchContents();
 
+    return success;
+}
+
+bool LLVertexBuffer::allocateVolumeBuffer(U32 nverts, U32 nindices)
+{
+    if (mMappedData || mMappedIndexData || mNumVerts || mNumIndices ||
+        !nverts || !nindices || !(mTypeMask & MAP_VERTEX))
+        return allocateBuffer(nverts, nindices);
+
+    bool success = updateNumVerts(nverts, true);
+    success &= updateNumIndices(nindices);
+    touchContents();
     return success;
 }
 
@@ -1330,6 +1368,18 @@ void LLVertexBuffer::completeNativeVertexWrite(U32 begin, U32 end) noexcept
 bool LLVertexBuffer::prepareNativeSharedWrite()
 {
     if (!mNativeSharedVertexStorage || !mMetalBufferInitialized) return true;
+    if (mVolumeShadow)
+    {
+        // Preserve untouched lanes before the first post-publication edit.
+        // Subsequent flushes use the original lease and frame-fence checks.
+        // The ordinary shadow was reserved before the initial fill, so a
+        // partial write cannot fail here or overwrite an earlier reader.
+        std::memcpy(mVolumeShadow, mMappedData, mSize);
+        mMappedData = std::exchange(mVolumeShadow, nullptr);
+        mNativeSharedVertexStorage = false;
+        sMetalUploadStats.direct_shared_preserved_bytes += mSize;
+        return true;
+    }
     if (mMetalBuffer.use_count() == 1 &&
         gGL.frameFences().isComplete(mMetalBufferLastReadFrame)) return true;
 
@@ -1492,7 +1542,8 @@ void LLVertexBuffer::_unmapBuffer()
         {
             // CPU setters already wrote the exact native SoA planes. Seal
             // publication instead of copying the store into itself again.
-            vertices_uploaded = mMetalBuffer && mMetalBuffer->mappedBytes() == mMappedData;
+            vertices_uploaded = (!mVolumeShadow || sMetalDevice) &&
+                mMetalBuffer && mMetalBuffer->mappedBytes() == mMappedData;
             if (vertices_uploaded)
             {
                 mMetalBufferInitialized = true;
