@@ -348,11 +348,12 @@ struct Publication : ll_test::NativeFontUI
         Inputs::LLViewerFetchedTexture::sDefaultImagep.value=nullptr;
         Inputs::LLViewerFetchedTexture::sFlatNormalImagep.value=nullptr;
     }
-    LLPointer<LLVertexBuffer> buffer(bool require_published=true,U32 extra=0,bool indices32=false)
+    LLPointer<LLVertexBuffer> buffer(bool require_published=true,U32 extra=0,bool indices32=false,bool volume=false)
     {
         LLPointer<LLVertexBuffer> result=new LLVertexBuffer(LLVertexBuffer::MAP_VERTEX |
             LLVertexBuffer::MAP_NORMAL | LLVertexBuffer::MAP_TEXCOORD0 | LLVertexBuffer::MAP_COLOR | extra);
-        REQUIRE(result->allocateBuffer(3,indices32?6:3));
+        if (volume) { REQUIRE(result->allocateVolumeBuffer(3,indices32?6:3)); }
+        else { REQUIRE(result->allocateBuffer(3,indices32?6:3)); }
         std::memset(result->getMappedData(),0,result->getSize()); // position.w selects texture slot zero.
         positions(*result,false);
         LLStrider<LLVector3> normal;REQUIRE(result->getNormalStrider(normal));
@@ -569,6 +570,49 @@ struct MaterialGroupPublication : GroupPublication
         else pipeline.captureMetalWorldPBRPass(type);
     }
 };
+}
+
+TEST_CASE("Fresh and remapped volume stores match ordinary G-buffer and depth, including delayed draws",
+          "[almetal][pipeline-buffer-publication][volume-fill]")
+{
+    GroupPublication f;
+    auto renderer = ALMetalWorldGBufferRenderer::create(*f.device, &f.error);
+    INFO(f.error);
+    REQUIRE(renderer);
+    auto render = [&](Inputs::LLPipeline& pipeline)
+    {
+        const auto& capture = *pipeline.mMetalWorldSimpleCapture;
+        REQUIRE(capture.complete);
+        REQUIRE(capture.batches.size() == 1);
+        auto target = renderer->render(f.scene(capture), &f.error);
+        INFO(f.error);
+        REQUIRE(target);
+        return f.read(*target);
+    };
+    std::array<GroupPublication::Image, 3> baseline;
+    for (bool volume : {false, true})
+    {
+        Inputs::LLDrawInfo info;
+        info.mTexture.value = &f.image;
+        const auto before = LLVertexBuffer::metalUploadStats();
+        info.mVertexBuffer = f.buffer(true, 0, false, volume);
+        CHECK(LLVertexBuffer::metalUploadStats().direct_shared_publications ==
+              before.direct_shared_publications + volume);
+        Inputs::LLPipeline first, edited;
+        first.captureMetalWorldGBufferBatch(info, false);
+        const auto left = render(first);
+        f.positions(*info.mVertexBuffer, true);
+        info.mVertexBuffer->unmapBuffer();
+        edited.captureMetalWorldGBufferBatch(info, false);
+        const auto right = render(edited);
+        const auto retained = render(first);
+        CHECK(left.colors[0] != right.colors[0]);
+        CHECK(left.depth != right.depth);
+        CHECK(left == retained);
+        const std::array images{left, right, retained};
+        if (!volume) baseline = images;
+        else CHECK(images == baseline);
+    }
 }
 
 TEST_CASE("Actual opaque capture prepares before copying a handle that later setBuffer replaces",

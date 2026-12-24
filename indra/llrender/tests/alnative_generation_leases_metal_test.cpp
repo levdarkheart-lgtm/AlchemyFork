@@ -615,3 +615,120 @@ TEST_CASE("Native upload scopes attach admitted work to image commands without d
     CHECK(budget.snapshot().uploads_in_flight == 0);
     CHECK(budget.snapshot().retired == 1);
 }
+
+TEST_CASE("Volume fills omit only the initial vertex copy and preserve outstanding generations",
+          "[almetal][native-generation-leases][volume-fill]")
+{
+    Fixture f;
+    using VB = LLVertexBuffer;
+    constexpr U32 simple = VB::MAP_VERTEX | VB::MAP_COLOR;
+    constexpr U32 textured = simple | VB::MAP_NORMAL | VB::MAP_TEXCOORD0 | VB::MAP_TEXTURE_INDEX;
+    constexpr U32 rigged = textured | VB::MAP_TANGENT | VB::MAP_TEXCOORD1 |
+                           VB::MAP_TEXCOORD2 | VB::MAP_EMISSIVE | VB::MAP_WEIGHT4;
+    for (U32 mask : {simple, textured, rigged})
+    for (U32 count : {3u, 4u, 63u, 1024u, 8191u})
+    {
+        CAPTURE(mask, count);
+        LLPointer<VB> reference = new VB(mask), volume = new VB(mask);
+        REQUIRE(reference->allocateBuffer(count, 3));
+        REQUIRE(volume->allocateVolumeBuffer(count, 3));
+        REQUIRE(reference->getSize() == volume->getSize());
+        const U32 size = volume->getSize();
+        const U16 indices[] = {0, 1, static_cast<U16>(count - 1)};
+        for (auto* vb : {reference.get(), volume.get()})
+        {
+            REQUIRE_FALSE(vb->getMetalVertexBufferLease());
+            // Initialize padding too. Include non-finite bit patterns without
+            // interpreting them or asking the renderer to draw invalid data.
+            for (U32 i = 0; i < size; ++i) vb->getMappedData()[i] = U8(i * 37);
+            auto* p = vb->mapVertexBuffer(VB::TYPE_VERTEX, 0);
+            REQUIRE(p);
+            const U32 bits[] = {0x7fc00001u, 0xff800000u, 0x80000000u, 0u};
+            std::memcpy(p, bits, sizeof(bits));
+            vb->setColorData(&red, count - 1, 1);
+            vb->setIndexData(indices);
+            std::memset(vb->getMappedIndices() + sizeof(indices), 0, vb->getIndicesSize() - sizeof(indices));
+            const auto before = VB::metalUploadStats();
+            vb->unmapBuffer();
+            const auto after = VB::metalUploadStats();
+            const bool direct = vb == volume.get();
+            CHECK(after.direct_shared_publications == before.direct_shared_publications + direct);
+            CHECK(after.uploaded_bytes - before.uploaded_bytes == vb->getIndicesSize() + (direct ? 0u : size));
+            REQUIRE(vb->hasPublishedMetalVertexBuffer());
+            REQUIRE(vb->hasPublishedMetalIndexBuffer());
+        }
+        auto first = volume->getMetalVertexBufferLease();
+        REQUIRE(first);
+        const auto initial = f.bytes(*first);
+        CHECK(initial == f.bytes(*reference->getMetalVertexBuffer()));
+        CHECK(f.bytes(*volume->getMetalIndexBuffer()) == f.bytes(*reference->getMetalIndexBuffer()));
+        const auto before = VB::metalUploadStats();
+        CHECK(volume->mapVertexBuffer(VB::TYPE_VERTEX, count, 0));
+        CHECK_FALSE(volume->mapVertexBuffer(VB::TYPE_VERTEX, count, 1));
+        const U16 reverse[] = {2, 1, 0};
+        volume->setIndexData(reverse);
+        volume->unmapBuffer();
+        CHECK(first.get() == volume->getMetalVertexBuffer());
+        CHECK(VB::metalUploadStats().direct_shared_preserved_bytes == before.direct_shared_preserved_bytes);
+
+        for (auto* vb : {reference.get(), volume.get()})
+        {
+            vb->setColorData(&green, 1, 1);
+            REQUIRE_FALSE(vb->hasPublishedMetalVertexBuffer());
+            vb->unmapBuffer();
+            REQUIRE(vb->hasPublishedMetalVertexBuffer());
+            auto* last = vb->mapVertexBuffer(VB::TYPE_VERTEX, count - 1, 1);
+            REQUIRE(last);
+            std::memset(last, 0x52, 16);
+            vb->unmapBuffer();
+            REQUIRE(vb->hasPublishedMetalVertexBuffer());
+        }
+        CHECK(VB::metalUploadStats().direct_shared_preserved_bytes == before.direct_shared_preserved_bytes + size);
+        CHECK(first.get() != volume->getMetalVertexBuffer());
+        CHECK(f.bytes(*volume->getMetalVertexBuffer()) == f.bytes(*reference->getMetalVertexBuffer()));
+        REQUIRE(volume->allocateVolumeBuffer(count + 10, 6));
+        volume = nullptr;
+        CHECK(f.bytes(*first) == initial);
+    }
+}
+
+TEST_CASE("Volume stores tolerate missing publication, retries and early teardown",
+          "[almetal][native-generation-leases][volume-fill]")
+{
+    Fixture f;
+    using VB = LLVertexBuffer;
+    const auto mask = VB::MAP_VERTEX | VB::MAP_COLOR;
+    const U16 indices[] = {0, 1, 2};
+    for (bool enabled : {false, true})
+    {
+        VB::setMetalBufferAuthority(enabled);
+        const auto before = VB::metalUploadStats();
+        LLPointer<VB> vb = new VB(mask);
+        REQUIRE(vb->allocateVolumeBuffer(3, 3));
+        CHECK(VB::metalUploadStats().direct_shared_allocations == before.direct_shared_allocations + enabled);
+        std::memset(vb->getMappedData(), 0, vb->getSize());
+        vb->setColorData(&green, 2, 1);
+        vb->setIndexData(indices);
+        VB::setMetalDevice(nullptr);
+        vb->unmapBuffer();
+        CHECK_FALSE(vb->getMetalVertexBufferLease());
+        CHECK_FALSE(vb->getMetalIndexBufferLease());
+        VB::setMetalDevice(f.device.get());
+        VB::flushBuffers();
+        REQUIRE(vb->hasPublishedMetalVertexBuffer());
+        REQUIRE(vb->hasPublishedMetalIndexBuffer());
+        const auto saved = f.bytes(*vb->getMetalVertexBuffer());
+        gGL.frameFences().release();
+        auto* p = vb->mapVertexBuffer(VB::TYPE_VERTEX, 0, 1);
+        REQUIRE(p);
+        p[0] = 77;
+        vb->unmapBuffer();
+        auto expected = saved;
+        expected[0] = 77;
+        REQUIRE(vb->hasPublishedMetalVertexBuffer());
+        CHECK(f.bytes(*vb->getMetalVertexBuffer()) == expected);
+    }
+    LLPointer<VB> early = new VB(mask);
+    REQUIRE(early->allocateVolumeBuffer(3, 3));
+    early = nullptr;
+}
