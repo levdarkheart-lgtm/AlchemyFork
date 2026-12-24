@@ -6,7 +6,8 @@
     bool intervention() const noexcept { return resources != ResourceMode::invalid; }
 
     bool isolated() const noexcept { return resources==ResourceMode::guarded || resources==ResourceMode::clean; }
-    bool pilot=false, nativeWindow=false;
+    unsigned cpuOptions=0;
+    bool cpuStudy=false, cpuTrial=false, pilot=false, nativeWindow=false;
     // Optional pixel comparison only. Never count these observations as
     // clean timing. The producer stays on for the entire guarded process.
     bool comparePixels=false;
@@ -105,7 +106,7 @@
             visual.sample=visual.repeat=visual.take_main=false;
             if (p==reviewOriginal)
             {
-                comparePixels=resources==ResourceMode::guarded && pilot &&
+                comparePixels=(resources==ResourceMode::guarded || cpuOptions) && pilot &&
                     ::access((dir+"/pair-images").c_str(),F_OK)==0;
                 pixelStart=c.start;
                 if (!visual.output) visual.output=openNew("visual.bin");
@@ -153,7 +154,7 @@
             // partial session and let the offline comparison reject it.
             if (probeReset || elapsed>330*second) { c.enter(aborted,now); return; }
             if (p==resourceLead+2)
-                cameraYaw=elapsed<40*second ? float(.1745329252*std::sin(.6283185307*(double(elapsed)/second))) : 0.f;
+                cameraYaw=elapsed<(cpuTrial ? 60 : 40)*second ? float(.1745329252*std::sin(.6283185307*(double(elapsed)/second))) : 0.f;
             if (p==reviewOriginal)
             {
                 auto& v=ALProbeReview::review;
@@ -173,7 +174,11 @@
                     // Ordinary updates latch the choice for all twelve faces.
                     // Keep the same anonymous probe IDs in all three windows.
                     ++v.phase;
-                    ALProbeIntervention::requested=v.phase==87 ? ResourceMode::baseline : ResourceMode::guarded;
+                    ALProbeIntervention::requested=v.phase==87 || resources==ResourceMode::clean ?
+                        ResourceMode::baseline : ResourceMode::guarded;
+                    // Picture-only crossover at a completed transaction.
+                    // Measured windows never change the process policy.
+                    if (cpuTrial) ALProbePreparation::enabled=v.phase==87 ? 0u : cpuOptions;
                     pixelStart=now;
                     v.seen=v.bookmark=0;
                     v.sample=v.take_main=v.repeat=false;
@@ -189,10 +194,20 @@
                 }
             }
             if (!quiescent) return;
+            if (cpuStudy && p==resourceLead+1)
+            {
+                // Optional process exclusively for component attribution.
+                // All intervals produce complete, valid ordinary updates.
+                using namespace ALProbePreparation;
+                enabled=elapsed<35*second ? 0u : elapsed<70*second ? filter :
+                    elapsed<105*second ? reuse : elapsed<140*second ? prefix : cpuOptions;
+                if (elapsed>=140*second) c.enter(Phase(p+1),now);
+                return;
+            }
             if (p==resourceLead && elapsed>=12*second) c.enter(Phase(p+1),now);
             else if (p==resourceLead+1 && elapsed>=(pilot ? 101 : 181)*second) c.enter(Phase(p+1),now);
-            else if (p==resourceLead+2 && elapsed>=40*second) c.enter(Phase(p+1),now);
-            else if (p==resourceLead+3 && elapsed>=10*second)
+            else if (p==resourceLead+2 && elapsed>=(cpuTrial ? 60 : 40)*second) c.enter(Phase(p+1),now);
+            else if (p==resourceLead+3 && elapsed>=(cpuTrial ? 15 : 10)*second)
                 c.enter(nativeWindow ? Phase(resourceNative+(resources==ResourceMode::guarded)) :
                          pilot ? reviewOriginal : resourceRestore,now);
             else if (p==resourceNative || p==resourceNative+1)

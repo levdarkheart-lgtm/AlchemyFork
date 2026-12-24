@@ -8,6 +8,7 @@
  * $/LicenseInfo$
  */
 
+#include "almetalprobepreparation.h"
 #include "almetalpipeline.h"
 #include "almetalprobeintervention.h"
 #include "almetalprobeconsumers.h"
@@ -48,6 +49,7 @@ namespace
     bool graphUse(const std::shared_ptr<RP::Command>& plan, const RP::View& view,
                   RP::Access access, std::string* error)
     {
+        if (auto* p=ALProbePreparation::current) ++p->uses;
         if (!plan) return true;
         try { if (plan->use(view, access)) return true; } catch (...) {}
         plan->invalidate();
@@ -1197,6 +1199,7 @@ std::uint32_t ALMetalRenderEncoder::rasterTileHeight() const noexcept
 
 bool ALMetalRenderEncoder::setPipeline(const ALMetalRenderPipeline& pipeline, std::string* error)
 {
+    if (auto* p=ALProbePreparation::current) ++p->pipelines;
     if (!mImpl || mImpl->ended || !pipeline.mImpl || pipeline.mImpl->device != mImpl->device)
     {
         setError(error, "Metal render pipeline is unavailable or belongs to another device");
@@ -1213,6 +1216,7 @@ bool ALMetalRenderEncoder::setPipeline(const ALMetalRenderPipeline& pipeline, st
     void* handle = pipeline.nativeHandle();
     if (mImpl->pipeline != handle)
     {
+        if (auto* p=ALProbePreparation::current) ++p->changes;
         [mImpl->encoder setRenderPipelineState:pipeline.mImpl->state];
         mImpl->pipeline = handle;
     }
@@ -1286,6 +1290,7 @@ bool ALMetalRenderEncoder::setVertexBuffer(std::uint32_t index, const ALMetalBuf
         return false;
     }
     if (!graphUse(mImpl->resources, buffer.resourceView(), RP::Access::read_write, error)) return false;
+    if (auto* p=ALProbePreparation::current) ++p->buffers;
     [mImpl->encoder setVertexBuffer:native_buffer offset:offset atIndex:index];
     mImpl->vertex_buffers[index] = {handle, offset};
     return true;
@@ -1318,6 +1323,7 @@ bool ALMetalRenderEncoder::setFragmentBuffer(std::uint32_t index, const ALMetalB
         return false;
     }
     if (!graphUse(mImpl->resources, buffer.resourceView(), RP::Access::read_write, error)) return false;
+    if (auto* p=ALProbePreparation::current) ++p->buffers;
     [mImpl->encoder setFragmentBuffer:native_buffer offset:offset atIndex:index];
     mImpl->fragment_buffers[index] = {handle, offset};
     return true;
@@ -1332,6 +1338,7 @@ bool ALMetalRenderEncoder::setVertexBytes(std::uint32_t index, const void* bytes
         if (!bytes || length == 0 || length > 4096) setError(error, "Metal inline vertex data must be 1...4096 bytes");
         return false;
     }
+    if (auto* p=ALProbePreparation::current) ++p->boundConstants;
     [mImpl->encoder setVertexBytes:bytes length:length atIndex:index];
     // Inline bytes and explicit buffers share one Metal argument slot.
     mImpl->vertex_buffers[index] = {};
@@ -1347,6 +1354,7 @@ bool ALMetalRenderEncoder::setFragmentBytes(std::uint32_t index, const void* byt
         if (!bytes || length == 0 || length > 4096) setError(error, "Metal inline fragment data must be 1...4096 bytes");
         return false;
     }
+    if (auto* p=ALProbePreparation::current) ++p->boundConstants;
     [mImpl->encoder setFragmentBytes:bytes length:length atIndex:index];
     mImpl->fragment_buffers[index] = {};
     return true;
@@ -1355,6 +1363,7 @@ bool ALMetalRenderEncoder::setFragmentBytes(std::uint32_t index, const void* byt
 bool ALMetalRenderEncoder::setVertexTexture(std::uint32_t index, const ALMetalTexture* texture,
                                             std::string* error)
 {
+    if (auto* p=ALProbePreparation::current) ++p->requested;
     if (!mImpl || mImpl->ended || !validBindingIndex(index, 128, "vertex texture", error)) return false;
     void* native_handle = texture ? texture->nativeHandle() : nullptr;
     if (mImpl->vertex_textures[index] == native_handle)
@@ -1370,6 +1379,7 @@ bool ALMetalRenderEncoder::setVertexTexture(std::uint32_t index, const ALMetalTe
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
+    if (auto* p=ALProbePreparation::current) ++p->textures;
     [mImpl->encoder setVertexTexture:native_texture atIndex:index];
     mImpl->vertex_textures[index] = native_handle;
     return true;
@@ -1378,6 +1388,7 @@ bool ALMetalRenderEncoder::setVertexTexture(std::uint32_t index, const ALMetalTe
 bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetalTexture* texture,
                                               std::string* error)
 {
+    if (auto* p=ALProbePreparation::current) ++p->requested;
     if (!mImpl || mImpl->ended || !validBindingIndex(index, 128, "fragment texture", error)) return false;
     void* native_handle = texture ? texture->nativeHandle() : nullptr;
     if (mImpl->fragment_textures[index] == native_handle)
@@ -1393,6 +1404,7 @@ bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetal
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
+    if (auto* p=ALProbePreparation::current) ++p->textures;
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
     if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
     {
@@ -1410,6 +1422,7 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
                                                     const ALMetalTexture* texture,
                                                     std::string* error)
 {
+    if (auto* p=ALProbePreparation::current) ++p->requested;
     if (!mImpl || mImpl->ended ||
         !validBindingIndex(index, 128, "fragment texture", error))
     {
@@ -1434,6 +1447,7 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
+    if (auto* p=ALProbePreparation::current) ++p->textures;
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
     if (texture && texture->descriptor().image_source && ALProbeIntervention::audit)
     {
@@ -1719,6 +1733,7 @@ bool ALMetalRenderEncoder::draw(ALMetalPrimitiveType primitive, std::uint32_t ve
         setError(error, "Metal draw requires an active encoder, pipeline, vertices and instances");
         return false;
     }
+    if (auto* p=ALProbePreparation::current) ++p->draws;
     [mImpl->encoder drawPrimitives:primitiveType(primitive)
                        vertexStart:vertex_start
                        vertexCount:vertex_count
@@ -1749,6 +1764,7 @@ bool ALMetalRenderEncoder::drawIndexed(ALMetalPrimitiveType primitive, std::uint
         setError(error, "Metal index buffer belongs to another device");
         return false;
     }
+    if (auto* p=ALProbePreparation::current) ++p->draws;
     [mImpl->encoder drawIndexedPrimitives:primitiveType(primitive)
                                indexCount:index_count
                                 indexType:index_type == ALMetalIndexType::uint16 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
@@ -1782,6 +1798,7 @@ bool ALMetalRenderEncoder::drawIndexedWithBaseInstance(ALMetalPrimitiveType prim
     }
     // Source ID and bank/root identity are shader inputs. Emit this draw at
     // its original boundary.
+    if (auto* p=ALProbePreparation::current) ++p->draws;
     [mImpl->encoder drawIndexedPrimitives:primitiveType(primitive)
                                indexCount:index_count
                                 indexType:index_type == ALMetalIndexType::uint16 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32

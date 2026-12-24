@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Included once by llappviewer.cpp after viewer and frame-clock declarations.
+#include "../almetal/almetalprobepreparation.h"
 #include "alframepacingaba.h"
 #include "../almetal/almetalprobeintervention.h"
 #include "../almetal/almetalprobeconsumers.h"
@@ -139,6 +140,16 @@ struct Session
             pilot=isolated() && ::access((dir+"/pilot").c_str(),F_OK)==0;
             nativeWindow=isolated() && ::access((dir+"/native").c_str(),F_OK)==0;
             ALProbeIntervention::isolation=isolated();
+            const char* cpu=::getenv("ALCHEMY_METAL_PROBE_CPU_EXPERIMENT");
+            cpuTrial=isolated() && cpu && (std::string_view(cpu)=="off" || ALProbePreparation::options(cpu));
+            if (cpuTrial)
+            {
+                ALProbePreparation::configure(true,cpu);
+                cpuOptions=ALProbePreparation::enabled;
+                cpuStudy=pilot && cpuOptions==ALProbePreparation::all &&
+                    ::access((dir+"/cpu-study").c_str(),F_OK)==0;
+                LL_INFOS("Metal") << "Ordinary probe CPU trial " << cpu << LL_ENDL;
+            }
             ALProbeMips::guarded=resources==ResourceMode::guarded;
             ALProbeMips::enabled=resources==ResourceMode::candidate || resources==ResourceMode::feasibility ||
                 resources==ResourceMode::guarded;
@@ -218,6 +229,7 @@ struct Session
                 ALProbeIntervention::requested = ResourceMode::baseline;
                 ALProbeIntervention::recording.store(false);
                 ALProbeIntervention::isolation=false;
+                if (cpuTrial) ALProbePreparation::configure(false,{});
                 if (auto* a = ALProbeIntervention::storage().get(); a && a->output)
                 {
                     if (std::fclose(a->output) || a->errors)

@@ -1,3 +1,4 @@
+#include "../almetal/almetalprobepreparation.h"
 #include "../almetal/almetalprobeconsumers.h"
 /**
  * @file pipeline_scene_publication_native.inl
@@ -296,6 +297,7 @@ inline std::shared_ptr<const Payload> current(const LLDrawInfo& info)
     const auto& metadata = info.mMetalShadowSource;
     if (metadata && metadata->native_scene_revision == state->revision())
     {
+        if (auto* p=ALProbePreparation::current) ++p->weak;
         auto value = std::static_pointer_cast<const Payload>(metadata->native_scene_transient.lock());
         if (!value) ++source_miss_statistics.current_misses[
             static_cast<std::size_t>(CurrentMissReason::same_revision_transient_expired)];

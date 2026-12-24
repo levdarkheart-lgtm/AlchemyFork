@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobepreparation.h"
 #include "alprobeforensics.h"
 
 #include "llreflectionmapmanager.h"
@@ -2476,9 +2477,27 @@ bool LLReflectionMapManager::updateProbeFace(
     const PI::Capture policy(PI::admitted(mirror.resource_mode, probe == mUpdatingProbe && face < 6,
                                           probe == mDefaultProbe, realtime_capture, radiance));
     const PI::Observe observe(pacing ? tx : 0);
+    ALProbePreparation::Face cpu_face(PI::current.pass!=PI::Pass::other && PI::isolation,
+                                      mProbeResolution*mSuperSample);
     const auto generation = mirror.mNativeCaptureGeneration;
     ProbeObservation exposure{[&] {
         if (!PI::audit) return;
+        if (const auto* c=ALProbePreparation::current)
+        {
+            ProbeTrace::recordMetrics(face_tag,"fx5_input",{c->groups,c->accepted,c->infos,c->rejected,
+                c->indices,c->removed,c->opaque,c->outOpaque});
+            ProbeTrace::recordMetrics(face_tag,"fx5_kinds",{c->rigid,c->dynamic,c->rigged,c->masked,
+                c->alpha,c->glow,c->fullbright,c->pbr});
+            ProbeTrace::recordMetrics(face_tag,"fx5_reuse",{c->hits,c->builds,c->invalid,c->deferred,
+                c->collisions,c->transformed,c->shared,c->avoided});
+            ProbeTrace::recordMetrics(face_tag,"fx5_prepare",{c->lookups,c->warm,c->retains,c->constants,
+                c->pipelines,c->changes,c->textures,c->buffers});
+            ProbeTrace::recordMetrics(face_tag,"fx5_encode",{c->uses,c->boundConstants,c->draws,c->requested,
+                c->queried,c->attempted,c->locks,c->weak});
+            ProbeTrace::recordMetrics(face_tag,"fx5_area",{c->mask,c->edge,c->qualified,c->bins[0],
+                c->bins[1],c->bins[2],c->bins[3],c->bins[4]});
+            ProbeTrace::recordMetrics(face_tag,"fx5_cpu",{c->directCPU,c->postCPU,c->gCPU,c->fCPU});
+        }
         const auto& a = *PI::audit;
         const auto& n = a.counts;
         ProbeTrace::recordMetrics(face_tag, "fx3_scope", {tx, unsigned(PI::current.mode),

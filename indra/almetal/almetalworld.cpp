@@ -8,6 +8,7 @@
  * $/LicenseInfo$
  */
 
+#include "almetalprobepreparation.h"
 #include <tuple>
 
 #include "almetalworld.h"
@@ -2708,6 +2709,8 @@ struct ALMetalWorldGBufferRenderer::Impl
             const ALMetalTexture* copy=nullptr;
             // The producer cannot admit a smaller or non-sRGB source.
             // A collision falls through to normal protection / validation.
+            auto* preparation_stats=ALProbePreparation::current;
+            if (preparation_stats) ++preparation_stats->queried;
             const bool possible=desc.format==ALMetalPixelFormat::rgba8_unorm_srgb &&
                 std::max(desc.width,desc.height)>=512 && !pins.blocked(id,generation);
             if (pins.protect || role==Intervention::emissive)
@@ -2718,7 +2721,11 @@ struct ALMetalWorldGBufferRenderer::Impl
             else
             {
                 bool firstPin=false;
-                if (possible) copy=source->probeMips(pins,nullptr,&firstPin);
+                if (possible)
+                {
+                    if (preparation_stats) ++preparation_stats->attempted;
+                    copy=source->probeMips(pins,nullptr,&firstPin);
+                }
                 if (audit)
                 {
                     ++audit->tail_eligible;
@@ -2909,6 +2916,7 @@ struct ALMetalWorldGBufferRenderer::Impl
                        const void* bytes, std::size_t length, std::string* error,
                        bool deduplicate = false)
     {
+        if (auto* p=ALProbePreparation::current) ++p->constants;
         if (!frame_data) return encoder.setVertexBytes(index, bytes, length, error);
         ALMetalWorldDataSlice slice;
         return frame_data->publish(command, bytes, length, slice, error, deduplicate) &&
@@ -2971,6 +2979,7 @@ struct ALMetalWorldGBufferRenderer::Impl
                          const void* bytes, std::size_t length, std::string* error,
                          bool deduplicate = false)
     {
+        if (auto* p=ALProbePreparation::current) ++p->constants;
         if (!frame_data) return encoder.setFragmentBytes(index, bytes, length, error);
         ALMetalWorldDataSlice slice;
         return frame_data->publish(command, bytes, length, slice, error, deduplicate) &&
@@ -2996,6 +3005,7 @@ struct ALMetalWorldGBufferRenderer::Impl
         const void* bytes, std::size_t length, std::string* error,
         bool deduplicate = false)
     {
+        if (auto* p=ALProbePreparation::current) ++p->constants;
         if (!frame_data)
             return encoder.setVertexBytes(vertex_index, bytes, length, error) &&
                 encoder.setFragmentBytes(fragment_index, bytes, length, error);
@@ -12186,6 +12196,8 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
     stage.next("cpu2_g_draws");
+    auto* preparation=ALProbePreparation::current;
+    const auto draw_start_cpu=preparation ? ALResidencyCensus::cpu() : 0;
     for (std::size_t index = 0; encoded && index < draw_count; ++index,draw_cursor.advance())
     {
         encoded = encode_visibility_at(index);
@@ -12905,6 +12917,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         ALResidencyCensus::emit({11,ALResidencyCensus::now(),tag.frame_id,unsigned(tag.view_kind),
             profile.count[2],profile.count[3],material_owners ? material_owners->size() : 0,encoded});
     }
+    if (preparation) preparation->gCPU+=ALResidencyCensus::cpu()-draw_start_cpu;
     stage.next("cpu2_g_end");
     if (profile.active())
     {
@@ -22316,6 +22329,8 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     ALMetalTexture::ProbePins probe_pins(*command);
     if (scene.probe_policy.mode==Intervention::Mode::guarded) probe_pins.prepare();
     stage.next("cpu2_f_draws");
+    auto* preparation=ALProbePreparation::current;
+    const auto draw_start_cpu=preparation ? ALResidencyCensus::cpu() : 0;
     ProbeBatchSample batch_sample;
     bool animated_sampling_adjusted = false;
     for (std::size_t index = 0;
@@ -23950,9 +23965,12 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 encoded =
                     mImpl->setVertexAndFragmentData(*encoder, *command,
                         11, 0, &pbr, sizeof(pbr), error, true);
+                // almetal_world_pbr_glow_varyings clamps the selector to
+                // config.x - 1. Do not select or bind aliases past that end.
+                const auto glow_slots=ALProbePreparation::slots(batch.pbr_slot_count,
+                    ALMetalWorldSimpleBatch::max_material_slots,2);
                 for (std::size_t slot = 0;
-                     encoded && slot <
-                         ALMetalWorldSimpleBatch::max_material_slots; ++slot)
+                     encoded && slot < glow_slots; ++slot)
                 {
                     const std::size_t source = std::min<std::size_t>(
                         slot, batch.pbr_slot_count - 1);
@@ -23967,9 +23985,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             }
             else
             {
+                // Legacy glow samples only when index < texture_count.
+                const auto glow_slots=ALProbePreparation::slots(batch.texture_count,
+                    ALMetalWorldSimpleBatch::max_diffuse_textures,1);
                 for (std::size_t texture = 0;
-                     encoded && texture <
-                         ALMetalWorldSimpleBatch::max_diffuse_textures;
+                     encoded && texture < glow_slots;
                      ++texture)
                 {
                     const std::size_t source = std::min<std::size_t>(
@@ -24130,6 +24150,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
     }
 
+    if (preparation) preparation->fCPU+=ALResidencyCensus::cpu()-draw_start_cpu;
     stage.next("cpu2_f_coverage");
     if (profile.active())
     {

@@ -172,6 +172,7 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* 
             return cached->texture.get();
         }
     }
+    if (auto* p=ALProbePreparation::current) ++p->locks;
     std::lock_guard guard(s.lock);
     if (reason)
     {

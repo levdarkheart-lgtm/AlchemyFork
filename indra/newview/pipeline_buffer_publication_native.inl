@@ -100,6 +100,10 @@ try
     const auto selected = ALSceneSourcePolicyNative::select(params, family, indexed, editable,
         capture);
     const auto& flavor = selected.flavor;
+#ifdef AL_VIEWER_PROBE_PREPARATION
+    if (outsideProbeFace(capture,params,family,false,&flavor)) return;
+    if (auto* p=ALProbePreparation::current) ++p->lookups;
+#endif
     const bool ordinary_animated = selected.ordinary_animated;
     auto source = ALScenePublicationNative::world(params, flavor,
         sNativeSceneSources, sNativeSceneSerial, gFrameCount,capture.animated_compilation_budget);
@@ -111,10 +115,22 @@ try
     }
     if (source.reused) ++capture.scene_source_hits; else ++capture.scene_source_builds;
     LLMatrix4a modelview, inverse_modelview, modelview_projection;
+#ifdef AL_VIEWER_PROBE_PREPARATION
+    if (auto* p=ALProbePreparation::current) p->warm+=source.reused;
+    if (probeTransforms && capture.direct_probe_scene_active && !capture.rigged)
+    {
+        if (!probeTransforms->get(params,modelview,inverse_modelview,modelview_projection))
+        { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
+    }
+    else
+#endif
     if (!buildMetalWorldDrawMatrices(params, modelview, inverse_modelview, modelview_projection))
     { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
     if (!source.owner->native_tuple)
     { capture.markIncomplete(__LINE__); capture.clearDraws(); return; }
+#ifdef AL_VIEWER_PROBE_PREPARATION
+    if (auto* p=ALProbePreparation::current) ++p->retains;
+#endif
     capture.world_resources->retain(source.owner->native_tuple);
     if (ALProbeIntervention::audit) ALScenePublicationNative::observeBatchLeases(*source.prototype);
     ALMetalWorldViewMatrices view;

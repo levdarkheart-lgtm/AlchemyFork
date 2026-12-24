@@ -424,6 +424,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_probe_hdr_publication_test.mm
             tests/almetal_pbr_probe_formats_test.mm
             tests/almetal_probe_candidates_test.cpp
+            tests/almetal_probe_preparation_test.cpp
             tests/almetal_probe_candidate_publication_test.mm
             tests/almetal_probe_candidate_lighting_test.mm
             tests/almetal_probe_candidate_transparency_test.mm

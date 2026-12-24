@@ -28,6 +28,7 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "../almetal/almetalprobepreparation.h"
 #include "alprobeforensics.h"
 #include <bit>
 
@@ -12556,9 +12557,13 @@ void LLPipeline::invalidateMetalReflectionProbeScene()
     capture.direct_avatar_alpha_state_active = false;
 }
 
+#include "pipeline_probe_preparation_native.inl"
+
 void LLPipeline::captureMetalReflectionProbeScene()
 {
     ALProbeForensics::Scope stage("cpu2_direct_simple_and_masks");
+    ProbeCaptureTimer timer(false);
+    ProbeTransformScope transforms;
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active)
@@ -12904,6 +12909,8 @@ void LLPipeline::captureMetalReflectionProbeAvatarAlpha(U32 pool_type)
 void LLPipeline::captureMetalReflectionProbePostDeferred()
 {
     ALProbeForensics::Scope stage("cpu2_post_exclusion");
+    ProbeCaptureTimer timer(true);
+    ProbeTransformScope transforms;
     if (!isMetalProbeFaceCaptureActive() ||
         !mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active ||
@@ -13164,7 +13171,9 @@ void LLPipeline::captureMetalReflectionProbePostDeferred()
     capture.pass_active = false;
 }
 
+#define AL_VIEWER_PROBE_PREPARATION
 #include "pipeline_buffer_publication_native.inl"
+#undef AL_VIEWER_PROBE_PREPARATION
 
 void LLPipeline::captureMetalDebugAlphaBatch(
     const LLDrawInfo& params, LLViewerTexture* texture,
@@ -13470,6 +13479,7 @@ void LLPipeline::captureMetalWorldLegacyGlowBatch(
         return;
     }
     MetalWorldSimpleCapture& capture = *mMetalWorldSimpleCapture;
+    if (capture.complete && outsideProbeFace(capture,params,0,true)) return;
     LLVertexBuffer* buffer = params.mVertexBuffer.get();
     const bool indexed_textures = !indexed_materials &&
         params.mTextureList.size() > 1;
@@ -23433,6 +23443,7 @@ void LLPipeline::postSort(LLCamera &camera)
     for (LLCullResult::sg_iterator i = sCull->beginVisibleGroups(); i != sCull->endVisibleGroups(); ++i)
     {
         LLSpatialGroup *group = *i;
+        if (auto* p=ALProbePreparation::current) ++p->groups;
 
         if (group->isDead())
         {
@@ -23446,6 +23457,7 @@ void LLPipeline::postSort(LLCamera &camera)
             continue;
         }
 
+        if (auto* p=ALProbePreparation::current) ++p->accepted;
         // Probe candidate sample. Exclude local-space bridges and bounds crossing
         // the eye. No mesh/texture request, LOD refresh or visibility mutation.
         if (census_pixels && census_seen < 512 && group->getSpatialPartition() &&

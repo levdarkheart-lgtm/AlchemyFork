@@ -8,6 +8,7 @@
  * $/LicenseInfo$
  */
 
+#include "almetalprobepreparation.h"
 #include "almetalresource.h"
 #include "almetalprobemips.h"
 #include "almetalprobeconsumers.h"
