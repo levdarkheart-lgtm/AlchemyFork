@@ -41,6 +41,23 @@ int main()
     assert(audit.counts[I::partial].n==2 && audit.counts[I::partial].bytes==12288);
     audit.reset(2);
     assert(!audit.counts[I::partial].n);
+    auto* a1=audit.entry(12,1);
+    auto* a2=audit.entry(12+I::Audit::capacity,1);
+    assert(a1 && a2 && a1!=a2);
+    for (unsigned i=0;i<20;++i)
+    {
+        audit.note(a1,1024,i%I::roles);
+        audit.note(a1,1024,I::selected);
+        audit.note(a1,1024,I::substituted);
+        audit.note(a2,2048,I::planned);
+    }
+    for (unsigned i=0;i<I::roles;++i) assert(audit.counts[i].n==1);
+    assert(audit.counts[I::selected].bytes==1024 && !audit.counts[I::partial].n);
+    audit.add(12,1,1024,I::planned);
+    assert(audit.counts[I::partial].bytes==1024 && !audit.overflow);
+    audit.reset(3);
+    audit.note(a1,1024,I::selected);
+    assert(audit.overflow==1 && !audit.counts[I::selected].n);
     assert(!C::active() && !R::active && !C::open(nullptr));
     auto* out=std::tmpfile();
     assert(out);

@@ -2670,14 +2670,18 @@ struct ALMetalWorldGBufferRenderer::Impl
     const ALMetalTexture* materialImage(Intervention::Policy policy, ALMetalTexture::ProbePins& pins, Intervention::Role role,
                                         const ALMetalTexture* source) const noexcept
     {
-        if (policy.pass == Intervention::Pass::other || !source || !source->descriptor().image_source)
-            return source;
+        if (policy.pass == Intervention::Pass::other || !source) return source;
+        const auto& desc=source->descriptor();
+        if (!desc.image_source) return source;
         auto* const audit = Intervention::audit;
         const auto& original = source->resourceView();
+        const auto id=original.identity(), generation=original.generation();
+        auto* const key=audit ? audit->entry(id,generation) : nullptr;
         if (audit)
         {
-            audit->add(original.identity(), original.generation(), original.backingBytes(), role);
-            audit->add(original.identity(), original.generation(), original.backingBytes(), Intervention::selected);
+            const auto bytes=original.backingBytes();
+            audit->note(key, bytes, role);
+            audit->note(key, bytes, Intervention::selected);
         }
         if (audit && audit->detail)
         {
@@ -2702,23 +2706,31 @@ struct ALMetalWorldGBufferRenderer::Impl
             // No per-binding allocation and no command-time generation.
             const auto start=audit && ((++audit->tail_requests & 255)==1) ? ALResidencyCensus::cpu() : 0;
             const ALMetalTexture* copy=nullptr;
+            // The producer cannot admit a smaller or non-sRGB source.
+            // A collision falls through to normal protection / validation.
+            const bool possible=desc.format==ALMetalPixelFormat::rgba8_unorm_srgb &&
+                std::max(desc.width,desc.height)>=512 && !pins.blocked(id,generation);
             if (pins.protect || role==Intervention::emissive)
             {
-                source->protectProbeSource();
+                if (possible && source->protectProbeSource()) pins.remember(id,generation);
                 if (audit) ++audit->shielded;
             }
             else
             {
-                copy=source->probeMips(pins);
+                bool firstPin=false;
+                if (possible) copy=source->probeMips(pins,nullptr,&firstPin);
                 if (audit)
                 {
                     ++audit->tail_eligible;
                     if (copy)
                     {
-                        const auto& v=copy->resourceView();
                         ++audit->tail_hits;
-                        audit->add(original.identity(),original.generation(),original.backingBytes(),Intervention::substituted);
-                        audit->add(v.identity(),v.generation(),v.backingBytes(),Intervention::replacement);
+                        audit->note(key,original.backingBytes(),Intervention::substituted);
+                        if (firstPin)
+                        {
+                            const auto& v=copy->resourceView();
+                            audit->add(v.identity(),v.generation(),v.backingBytes(),Intervention::replacement);
+                        }
                     }
                     else ++audit->tail_misses;
                 }

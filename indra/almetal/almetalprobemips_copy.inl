@@ -116,15 +116,16 @@ void ALMetalTexture::prepareProbeMips(const ALMetalDevice& device, ALMetalComman
     catch (...) { ++stats.failed; }
 }
 
-void ALMetalTexture::protectProbeSource() const noexcept
+bool ALMetalTexture::protectProbeSource() const noexcept
 {
-    if (!mImpl || !mImpl->probe_slot || !ALProbeMips::guarded) return;
+    if (!mImpl || !mImpl->probe_slot || !ALProbeMips::guarded) return false;
     auto& slot=*mImpl->probe_slot;
     if (!slot.blocked.load(std::memory_order_acquire) && !slot.blocked.exchange(true))
     {
         ++ALProbeMips::stats.protected_slots;
         slot.invalidate();
     }
+    return true;
 }
 
 void ALMetalTexture::ProbePins::prepare() noexcept
@@ -139,13 +140,19 @@ void ALMetalTexture::ProbePins::prepare() noexcept
     try
     {
         auto table=std::make_shared<Table>();
-        if (command.retainUntilCompletion(table)) owners=std::move(table);
+        if (command.retainUntilCompletion(table))
+        {
+            owners=std::move(table);
+            denied=std::make_unique<Denials>(); // optional lookup acceleration
+        }
     }
     catch (...) {} // allocation failure preserves the original
 }
 
-const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* reason) const noexcept
+const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* reason,
+                                              bool* firstPin) const noexcept
 {
+    if (firstPin) *firstPin=false;
     namespace FC=ALProbeConsumers;
     if (reason) *reason=mImpl && mImpl->slot_refused ? FC::capacity : FC::no_slot;
     if (!mImpl || !mImpl->probe_slot || !ALProbeMips::enabled || pins.command.isCommitted() ||
@@ -178,6 +185,7 @@ const ALMetalTexture* ALMetalTexture::probeMips(ProbePins& pins, std::uint64_t* 
     {
         if (s.blocked || s.copy->source!=resourceView().identity()) return nullptr;
         (*pins.owners)[s.index]=s.copy;
+        if (firstPin) *firstPin=true;
         if (reason) *reason=0;
         return s.copy->texture.get();
     }

@@ -110,33 +110,40 @@ struct Audit
         tail_requests=tail_eligible=tail_hits=tail_misses=tail_unsupported=0;
         fallbacks = overflow = 0;
     }
-    void add(N id, N generation, N bytes, unsigned step) noexcept
+    Key* entry(N id, N generation) noexcept
     {
-        if (!id || !generation || step >= steps) { ++overflow; return; }
-        unsigned index = unsigned(id * 2654435761u);
+        if (!id || !generation) { ++overflow; return nullptr; }
+        const unsigned index = unsigned(id * 2654435761u);
         for (unsigned i = 0; i < 128; ++i)
         {
             auto& key = slots[(index+i) & (capacity-1)];
             if (key.epoch != epoch) key = {id, generation, epoch, 0};
-            if (key.id != id || key.generation != generation) continue;
-            const auto mask = 1u << step;
-            if (!(key.seen & mask))
-            {
-                // Each physical key is counted once per face, even when a
-                // later forward pass restores an original selected earlier.
-                if ((step==planned && (key.seen & (1u<<substituted))) ||
-                    (step==substituted && (key.seen & (1u<<planned))))
-                {
-                    ++counts[partial].n;
-                    counts[partial].bytes+=bytes;
-                }
-                key.seen |= mask;
-                ++counts[step].n;
-                counts[step].bytes += bytes;
-            }
-            return;
+            if (key.id == id && key.generation == generation) return &key;
         }
         ++overflow;
+        return nullptr;
+    }
+    // Entries stay in place until the next reset. A binding can update
+    // several counters without repeating the same physical lookup.
+    void note(Key* key, N bytes, unsigned step) noexcept
+    {
+        if (!key) return;
+        if (step >= steps || key->epoch != epoch) { ++overflow; return; }
+        const auto mask = 1u << step;
+        if (key->seen & mask) return;
+        if ((step==planned && (key->seen & (1u<<substituted))) ||
+            (step==substituted && (key->seen & (1u<<planned))))
+        {
+            ++counts[partial].n;
+            counts[partial].bytes+=bytes;
+        }
+        key->seen |= mask;
+        ++counts[step].n;
+        counts[step].bytes += bytes;
+    }
+    void add(N id, N generation, N bytes, unsigned step) noexcept
+    {
+        note(entry(id,generation),bytes,step);
     }
 };
 inline std::unique_ptr<Audit>& storage() noexcept

@@ -428,7 +428,7 @@ public:
 
     // Optional, exact suffix prepared by the image upload owner only.
     void prepareProbeMips(const ALMetalDevice&, ALMetalCommandBuffer&) noexcept;
-    void protectProbeSource() const noexcept;
+    bool protectProbeSource() const noexcept;
     struct ProbePins
     {
         explicit ProbePins(ALMetalCommandBuffer& owner) : command(owner) {}
@@ -438,8 +438,24 @@ public:
         std::shared_ptr<std::vector<std::shared_ptr<const void>>> owners;
         bool protect = true;
         void prepare() noexcept;
+
+        // Only remember irreversible denials. No texture pointers or grants.
+        struct Denial { std::uint64_t id, generation; };
+        using Denials = std::array<Denial, 256>;
+        std::unique_ptr<Denials> denied; // encoder-local, never read by the GPU
+        bool blocked(std::uint64_t id, std::uint64_t generation) const noexcept
+        {
+            if (!denied || !id || !generation) return false;
+            const auto& d=(*denied)[id % denied->size()];
+            return d.id==id && d.generation==generation;
+        }
+        void remember(std::uint64_t id, std::uint64_t generation) noexcept
+        {
+            if (denied && id && generation) (*denied)[id % denied->size()]={id,generation};
+        }
     };
-    const ALMetalTexture* probeMips(ProbePins& pins, std::uint64_t* reason=nullptr) const noexcept;
+    const ALMetalTexture* probeMips(ProbePins& pins, std::uint64_t* reason=nullptr,
+                                    bool* firstPin=nullptr) const noexcept;
     // Render-owner-only visual probe. Shares the original allocation.
     const ALMetalTexture* probePreview(unsigned levels) const noexcept;
 
