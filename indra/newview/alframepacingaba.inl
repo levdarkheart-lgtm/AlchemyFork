@@ -459,7 +459,9 @@ struct Session
         // setting change. In a clean diagnostic interval, retain the incomplete
         // window and require a fresh warm-up and a full new window. Never
         // continue over a changed configuration or a native trace boundary.
-        probeReset = intervention() && c.phase >= resourceLead && c.phase < resourceNative && r && r->reset;
+        probeReset = intervention() && r && r->reset &&
+            ((c.phase >= resourceLead && c.phase < resourceNative) ||
+             (comparePixels && c.phase==reviewOriginal));
         const bool rebuilding = intervention() && (probeReset || c.phase == resourceRewarm);
         invalidate = (c.freezing() && !safe) || (c.phase != warmup &&
             (modeChange || region != regionNow || displayChange || (!rebuilding && r && r->reset)));

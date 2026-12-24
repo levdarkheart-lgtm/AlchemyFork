@@ -7,6 +7,10 @@
 
     bool isolated() const noexcept { return resources==ResourceMode::guarded || resources==ResourceMode::clean; }
     bool pilot=false, nativeWindow=false;
+    // Optional pixel comparison only. Never count these observations as
+    // clean timing. The producer stays on for the entire guarded process.
+    bool comparePixels=false;
+    Ns pixelStart=0;
     bool probeReset = false;
     unsigned resets = 0;
     Phase restartLead = resourceLead;
@@ -101,6 +105,9 @@
             visual.sample=visual.repeat=visual.take_main=false;
             if (p==reviewOriginal)
             {
+                comparePixels=resources==ResourceMode::guarded && pilot &&
+                    ::access((dir+"/pair-images").c_str(),F_OK)==0;
+                pixelStart=c.start;
                 if (!visual.output) visual.output=openNew("visual.bin");
                 visual.seen=visual.bookmark=0;
                 visual.transactions={};
@@ -151,6 +158,29 @@
             {
                 auto& v=ALProbeReview::review;
                 if (!v.output) { c.enter(aborted,now); return; }
+                if (comparePixels)
+                {
+                    const auto age=now-pixelStart;
+                    v.sample=age>=8*second;
+                    if (v.seen<2 && age>=(63+v.seen*10)*second)
+                    {
+                        v.bookmark=v.seen;
+                        v.take_main=true;
+                    }
+                    if (age<78*second || !quiescent || !safe) return;
+                    if (v.seen!=2 || v.failures) { c.enter(aborted,now); return; }
+                    if (v.phase==88) { c.enter(resourceRestore,now); return; }
+                    // Ordinary updates latch the choice for all twelve faces.
+                    // Keep the same anonymous probe IDs in all three windows.
+                    ++v.phase;
+                    ALProbeIntervention::requested=v.phase==87 ? ResourceMode::baseline : ResourceMode::guarded;
+                    pixelStart=now;
+                    v.seen=v.bookmark=0;
+                    v.sample=v.take_main=v.repeat=false;
+                    v.transactions={};
+                    v.second={};
+                    return;
+                }
                 v.sample=elapsed>=3*second;
                 if (v.seen<2 && elapsed>=(54+v.seen*10)*second)
                 {

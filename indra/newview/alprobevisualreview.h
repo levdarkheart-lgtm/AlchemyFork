@@ -18,9 +18,9 @@ struct Review
     unsigned phase=0, bookmark=0, seen=0;
     bool take_main=false;
     N failures=0, bytes=0;
-    std::array<N,24> ids{}, transactions{};
+    std::array<N,32> ids{}, transactions{};
     bool curve=false, sample=false, repeat=false;
-    std::array<N,24> second{};
+    std::array<N,32> second{};
     bool on() const { return output && (curve ? sample : phase==86 || phase==87); }
     bool include(N id, N tx)
     {
