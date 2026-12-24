@@ -73,19 +73,23 @@ inline Box measure(const Key& k, const unsigned char* v, N bytes,
 }
 struct Entry { Key key{}; Box box; };
 struct Table { Entry slots[16384][2]; };
-inline thread_local std::unique_ptr<Table> table;
+inline std::unique_ptr<Table>& table() noexcept
+{
+    static thread_local std::unique_ptr<Table> storage;
+    return storage;
+}
 inline thread_local U enabled=0;
 inline thread_local bool trial=false, allocated=false;
 inline void configure(bool isolated, std::string_view name) noexcept
 {
-    if (allocated) table.reset();
+    if (allocated) table().reset();
     allocated=false;
     trial=isolated;
     enabled=isolated ? options(name) : 0u;
     if (enabled&filter)
     {
-        table.reset(new(std::nothrow) Table{});
-        allocated=bool(table);
+        table().reset(new(std::nothrow) Table{});
+        allocated=bool(table());
     }
 }
 struct Result { bool outside=false; double pixels=1e30; };
@@ -136,8 +140,8 @@ struct Stats
     template<class Factory>
     const Box* bounds(const Key& key, Factory make) noexcept
     {
-        if (!table || !key.stamp || !key.id) return nullptr;
-        auto& row=table->slots[key.bucket()];
+        if (!table() || !key.stamp || !key.id) return nullptr;
+        auto& row=table()->slots[key.bucket()];
         for (auto& e:row)
             if (e.key==key) { ++hits; return &e.box; }
         if (key.count>budget) { ++deferred; return nullptr; }

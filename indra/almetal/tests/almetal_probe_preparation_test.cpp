@@ -18,15 +18,15 @@ TEST_CASE("Only admitted ordinary captures may prune bindings and prepare bounds
     Reset reset;
     REQUIRE(P::options("bad")==0);
     P::configure(false,"all");
-    REQUIRE_FALSE(P::table);
+    REQUIRE_FALSE(P::table());
     P::configure(true,"off");
-    REQUIRE_FALSE(P::table);
+    REQUIRE_FALSE(P::table());
     {
         P::Face off(true,256);
         REQUIRE(P::slots(1,32,1)==32);
     }
     P::configure(true,"all");
-    REQUIRE(P::table);
+    REQUIRE(P::table());
     REQUIRE_FALSE(P::current);
     P::Face capture(true,256);
     for (unsigned n=1;n<=32;++n) REQUIRE(P::slots(n,32,1)==n);
