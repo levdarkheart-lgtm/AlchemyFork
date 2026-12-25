@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetalprobecandidates.h"
+#include "almetalfinite.h"
 #include "almetalworld.h"
 
 #include <algorithm>
@@ -21,8 +22,7 @@ ALMetalProbeCandidateRect fullView(const ALMetalProbeCandidateView& view) noexce
 
 bool finiteProjection(const ALMetalProbeCandidateView& view) noexcept
 {
-    return std::all_of(std::begin(view.projection), std::end(view.projection),
-        [](float value) { return std::isfinite(value); });
+    return ALMetalValidation::finiteValues(view.projection);
 }
 
 ALMetalProbeCandidateRect sphereBounds(const ALMetalProbeCandidateSphere& probe,
@@ -30,8 +30,7 @@ ALMetalProbeCandidateRect sphereBounds(const ALMetalProbeCandidateSphere& probe,
 {
     const auto full = fullView(view);
     if (probe.priority != 0) return full;
-    for (float value : probe.center_radius)
-        if (!std::isfinite(value)) return full;
+    if (!ALMetalValidation::finiteValues(probe.center_radius)) return full;
     const double radius = probe.center_radius[3];
     // A negative radius still participates through radius*radius in the
     // original shader. Never convert it to an empty influence volume.

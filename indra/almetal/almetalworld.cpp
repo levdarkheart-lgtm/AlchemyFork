@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "almetalworld.h"
+#include "almetalfinite.h"
 #include "almetalprobepreparation.h"
 #include "almetalprobemips.h"
 #include "almetalwaterclip.h"
@@ -1036,17 +1037,7 @@ namespace
         } pbr_slots[4];
     };
 
-    bool finiteValues(const float* values, std::size_t count)
-    {
-        for (std::size_t index = 0; index < count; ++index)
-        {
-            if (!std::isfinite(values[index]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    using ALMetalValidation::finiteValues;
 
     bool invertibleSSRMatrix(const float* values)
     {
@@ -1128,16 +1119,6 @@ namespace
                 }
             }
         }
-        return true;
-    }
-
-    bool finiteShadowTextureMatrix(const float* values) noexcept
-    {
-        // Dynamic UV is outside source certification. Reject NaN/Inf even
-        // under fast-math before native coverage can use the copied matrix.
-        for (std::size_t at = 0; at < 16; ++at)
-            if ((std::bit_cast<std::uint32_t>(values[at]) & 0x7f800000u) == 0x7f800000u)
-                return false;
         return true;
     }
 
@@ -9224,7 +9205,8 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             static_cast<std::uint32_t>(batch.coverage);
         const bool covered = batch.coverage !=
             ALMetalWorldSpotShadowCoverage::opaque;
-        if (covered && !finiteShadowTextureMatrix(batch.texture_matrix))
+        // Dynamic UVs remain outside source certification.
+        if (covered && !finiteValues(batch.texture_matrix))
         {
             setError(error, "Metal spot-shadow coverage data is invalid");
             return false;

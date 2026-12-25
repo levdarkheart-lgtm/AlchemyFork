@@ -151,6 +151,7 @@ target_sources(
       almetalframeinterpolationbridge.h
       almetalaurora.h
       almetalauroraconventions.h
+      almetalfinite.h
       almetaltemporalworldhistory.h
       almetaldiagnostictelemetry.h
       almetalavatarresources.h
