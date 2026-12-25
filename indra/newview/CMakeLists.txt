@@ -3435,6 +3435,25 @@ if(AL_BUILD_TESTS)
     target_link_options(viewerasset_region_contract_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME newview/viewerasset_region_contract COMMAND viewerasset_region_contract_test)
     set_tests_properties(newview/viewerasset_region_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(rigged_appearance_source "${CMAKE_CURRENT_BINARY_DIR}/rigged_appearance_generated.cpp")
+    add_custom_command(OUTPUT "${rigged_appearance_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/rigged_appearance_test.py"
+        --emit-source "${rigged_appearance_source}"
+      DEPENDS llvovolume.cpp alriggedappearance.h
+        tests/rigged_appearance_test.py tests/rigged_appearance_fixture.cpp
+        tests/seed_capability_grant_contract_test.py
+      VERBATIM)
+    add_executable(rigged_appearance_test "${rigged_appearance_source}")
+    target_compile_features(rigged_appearance_test PRIVATE cxx_std_20)
+    target_include_directories(rigged_appearance_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(rigged_appearance_test PRIVATE al::flags)
+    target_compile_options(rigged_appearance_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(rigged_appearance_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/rigged_appearance COMMAND rigged_appearance_test)
+    set_tests_properties(newview/rigged_appearance PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     set(avatar_attachment_recovery_source "${CMAKE_CURRENT_BINARY_DIR}/avatar_attachment_recovery_generated.cpp")
     add_custom_command(OUTPUT "${avatar_attachment_recovery_source}"
       COMMAND "${Python3_EXECUTABLE}"
