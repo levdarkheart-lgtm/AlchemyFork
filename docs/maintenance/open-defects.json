@@ -3925,6 +3925,12 @@
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
       "status": "ready_for_owner",
       "next_action": "No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch."
+    },
+    {
+      "id": "PPD-875",
+      "title": "Smooth camera turns through signed yaw can invalidate visible avatar impostors together",
+      "status": "ready_for_owner",
+      "next_action": "Monitor for recurrence during camera turns after integration."
     }
   ]
 }
