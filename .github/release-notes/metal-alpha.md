@@ -1,24 +1,11 @@
-Alchemy Metal Alpha 30 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 31 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Metal rendering and performance
+## Smoother camera turns in crowds
 
-- Reflection probe updates now skip geometry outside the probe view and reuse validated calculations. This reduces CPU work and can improve frame pacing and camera responsiveness in complex scenes.
-- An optional texture optimization can reduce severe hitches in texture-heavy scenes. It uses additional GPU memory and may soften fine details in reflections.
-
-## Reflection probe settings
-
-In **Debug Settings**, set the values below and restart the viewer for changes to take effect. Guarded textures are experimental and off by default.
-
-| Mode | `RenderMetalProbePreparation` | `RenderMetalGuardedProbeTextures` |
-|---|---|---|
-| Default | TRUE | FALSE |
-| Experimental texture optimization | TRUE | TRUE |
-| Original rendering | FALSE | FALSE |
-
-## Other changes since Alpha 29
-
-- Corrected the Highlights control's response to bright whites and HDR content.
-- Restored Tab navigation through Lightbox settings.
+The viewer now avoids a severe stutter that could happen when you turned the
+camera in a crowded scene. Crossing one compass heading used to make the viewer
+redraw many distant avatars at once, even during a small turn. The fix is
+automatic and keeps your current graphics and avatar settings.
 
 ## Installation
 

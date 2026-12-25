@@ -1,4 +1,5 @@
 # Current maintenance state
+[Issue 177 · Camera-turn stutter](../work/active/issue-177-impostor-yaw.md) · PPD-875 qualified on clean 084b4bd832 and f831b7789b. The fix preserves legitimate refreshes and removes artificial crossing bursts. See the [issue](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/177) for integration and Alpha receipts.
 
 [Issue171 — Tab merged; Alpha30 queued](../work/active/issue-171-lightbox-tab.md): owner-directed [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed, local main synchronized. Combined3533b97c4f passes canonical build,117UI CTests/no skips,346ARM64/full-source/PNJ/SDK/ad-hoc signature and strict audit. PPD873 retains unreported interactive Tab verification. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued from immutable merge,26.4.0.70304-alpha30/Native Preview/publish=true; package/publication pending, no duplicate dispatch. Highlights PR173 is included. Docs CI passed; optional native CI queued; two prior broader GPU fixture failures stay documented. Owner viewer/profile preserved with existing log follow/startup gap.
 
@@ -154,7 +155,6 @@ No extra owner run, quality/FPS claim or awaited hostedCI was added. Issue28/PR3
 [REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md) retains the source-pinned PR21/package/CPU/analyzer evidence. Current accepted HDR/main state is above; unrun release gates remain open.
 
 ## Main promotion
-
 The owner-authorized promotion `9cd0c904c5d3` retains the accepted fa12 viewer tree. Main is the canonical native checkout and manual-package default. Historic packages retain their actual source identities. [Promotion identities and checks](../../maintenance/MAIN_PROMOTION.md).
 ## Next actions
 Issue94 build/UI checks and personal owner verification are complete; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the authorized publication receipt. Accepted61/92 stay closed. Accepted51/52require no new repair collection. Preserve separate41/42 and parked43. Tests do not establish prolonged stability or strict no-GL runtime qualification. The [release gates](../VALIDATION.md), including independent build/review evidence, remain open; no whole-product completion claim.

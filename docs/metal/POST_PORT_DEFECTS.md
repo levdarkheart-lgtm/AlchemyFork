@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-875 -->
+<!-- next-defect-id: PPD-876 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21310,3 +21310,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-22: Owner acceptance activates scoped publication authority and explicitly grants main merge/push. Running owner-launched PID83539 matches the qualified8b72c4b3 executable/source36898ad418 and normal-profile writer FD; startup identifies sole PNJ2K0.3.0. Read-only watcher attaches23:44UTC after bytezero scan, with23:38startup live-watch gap retained. Current session is preserved. Required protection endpoint is403 through integration; independent branch metadata reports unprotected/no required contexts and repository rulesets list is empty. Known broader fixture failures were disclosed before acceptance; no required CI bypass or all-green assertion.
 
 - 2026-12-22: Owner-authorized [PR173](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/173) merges exact head9465c6a709 into unchanged baseee1586cc0d as3d1fc282774cf8d797189e6967f470d7bb5abfe0. Prospective and final trees equal reviewed head; product/tools inputs equal qualified36898ad418. Documentation/tooling CI51202248061 passed; optional native CI51202248112 queued at merge. Branch unprotected, required contexts empty, applied rulesets empty; no required check bypass. Local main fast-forwarded and Tab product absence verified. No release.
+
+## PPD-875 — Smooth camera turns through signed yaw can invalidate visible avatar impostors together
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Avatar impostor invalidation
+- Discovered: 2026-12-24
+- Original reference: Owner investigation of synchronized refreshes on smooth camera turns.
+- Evidence: [Issue 177](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/177) and [qualification](work/active/issue-177-impostor-yaw.md).
+- Next action: Monitor for recurrence during camera turns after integration.
+- Verification: Independent clean processes, paired decision replay, real animated content, focused GPU and CPU coverage. Existing empty test selection documented in the ledger.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-24 · Identified a signed-angle discontinuity in weighted impostor invalidation. The initial paired comparison left refresh timer carryover and visual freshness open.
+- 2026-12-25 · Verified the correction in 276f4c9f0d with tests in f831b7789b. Independent process runs and animated-content checks completed the scoped qualification. Existing rendering settings and successful-publication semantics are preserved. The owner authorized integration and publication upon passing these checks. No personal retest is claimed.
