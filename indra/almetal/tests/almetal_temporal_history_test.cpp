@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetaltemporalworldhistory.h"
+#include "almetalfinite.h"
 #include "almetalauroraconventions.h"
 #include "alnativepublication.h"
 #include "almetalworldmaterialdata.h"
@@ -11,6 +12,7 @@
 #include <catch2/catch_approx.hpp>
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -45,6 +47,58 @@ ALMetalWorldGBufferScene scene(const ALMetalWorldSimpleBatch* batches, std::size
 }
 }
 
+TEST_CASE("Metal finite validation covers every vector lane and scalar tail", "[almetal][finite-values]")
+{
+    using ALMetalValidation::finiteValues;
+    CHECK(finiteValues(nullptr, 0));
+    // Offset by one float and place a nonfinite sentinel just outside the range.
+    std::array<float, 1326> storage{};
+    float* values = storage.data() + 1;
+    for (unsigned count : {1u, 3u, 4u, 7u, 8u, 12u, 15u, 16u, 17u, 180u, 1324u})
+    {
+        CAPTURE(count);
+        for (auto bits : {0u, 0x80000000u, 1u, 0x807fffffu, 0x7f7fffffu, 0xff7fffffu})
+        {
+            std::fill_n(values, count, std::bit_cast<float>(bits));
+            values[count] = std::numeric_limits<float>::infinity();
+            CHECK(finiteValues(values, count));
+        }
+        for (auto bits : {0x7f800000u, 0xff800000u, 0x7fc00000u, 0xff800001u})
+        {
+            for (unsigned index = 0; index < count; ++index)
+            {
+                values[index] = std::bit_cast<float>(bits);
+                REQUIRE_FALSE(finiteValues(values, count));
+                values[index] = 0.f;
+            }
+        }
+    }
+}
+
+TEST_CASE("Nonfinite copied palettes invalidate temporal history", "[temporal-history][finite-values]")
+{
+    auto draw = batch(42);
+    std::array<float, 4 + 110 * 12> palette{};
+    draw.skin_palette = palette.data();
+    draw.skin_palette_float_count = palette.size();
+    draw.skin_joint_count = 110;
+    const auto opaque = scene(&draw, 1);
+    for (unsigned index : {0u, 7u, 511u, 1323u})
+    {
+        CAPTURE(index);
+        History history;
+        REQUIRE(history.beginFrame(input(1)));
+        REQUIRE(history.stage(opaque, nullptr));
+        REQUIRE(history.commit(1));
+        palette[index] = std::numeric_limits<float>::quiet_NaN();
+        REQUIRE(history.beginFrame(input(2)));
+        REQUIRE_FALSE(history.stage(opaque, nullptr));
+        CHECK_FALSE(history.pending());
+        CHECK(history.committedWorld() == 0);
+        palette[index] = 0.f;
+    }
+}
+
 TEST_CASE("Temporal projection jitter shifts raster pixels with unchanged depth and homogeneous W", "[temporal-history]")
 {
     std::array<float,16> matrix{}; identity(matrix.data());
@@ -68,6 +122,27 @@ TEST_CASE("Temporal projection jitter shifts raster pixels with unchanged depth 
     const auto jittered = matrix;
     alMetalApplyTemporalJitter(matrix.data(), .25f, -.3f, 0, 80);
     CHECK(matrix == jittered);
+}
+
+TEST_CASE("Zero jitter preserves projection bits without skipping one-axis offsets", "[temporal-history]")
+{
+    std::array<float, 16> matrix{};
+    identity(matrix.data());
+    matrix[12] = matrix[13] = -0.f;
+    const auto original = matrix;
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, -0.f, 128, 64);
+    alMetalApplyTemporalJitter(matrix.data(), -0.f, 0.f, 128, 64);
+    CHECK(std::memcmp(matrix.data(), original.data(), 16 * sizeof(float)) == 0);
+
+    alMetalApplyTemporalJitter(matrix.data(), .25f, 0.f, 128, 64);
+    CHECK(matrix[12] == 1.f / 256.f);
+    CHECK(matrix[13] == 0.f);
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, -.25f, 128, 64);
+    CHECK(matrix[12] == 1.f / 256.f);
+    CHECK(matrix[13] == -1.f / 128.f);
+    const auto shifted = matrix;
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, std::numeric_limits<float>::quiet_NaN(), 128, 64);
+    CHECK(matrix == shifted);
 }
 
 TEST_CASE("Temporal culling projection includes the full jitter guard band without changing depth", "[temporal-history]")

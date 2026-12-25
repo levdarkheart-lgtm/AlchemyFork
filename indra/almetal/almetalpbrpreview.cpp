@@ -9,6 +9,7 @@
  */
 
 #include "almetalpbrpreview.h"
+#include "almetalfinite.h"
 
 #include <algorithm>
 #include <array>
@@ -120,17 +121,7 @@ namespace
 
     static_assert(sizeof(PBRPreviewCrossFilterConstants) == 32);
 
-    bool finiteValues(const float* values, std::size_t count)
-    {
-        for (std::size_t index = 0; index < count; ++index)
-        {
-            if (!std::isfinite(values[index]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
+    using ALMetalValidation::finiteValues;
 
     bool rangeFits(std::size_t offset, std::size_t count,
                    std::size_t stride, std::size_t length)

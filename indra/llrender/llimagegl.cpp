@@ -44,7 +44,7 @@
 #include "almetalresource.h"
 #include "almetalprobemips.h"
 #include "almetaltextureops.h"
-#include <arm_neon.h>
+#include "almetalrgb8.h"
 #endif
 
 #include "llmath.h"
@@ -1890,30 +1890,27 @@ bool LLImageGL::uploadMetalTextureRegion(ALMetalCommandBuffer& command_buffer,
 
     const MetalUploadFormat upload_format =
         metal_upload_format(getStorageInternalFormat(), mFormatPrimary, mFormatType);
+    using Source = ALMetalTexture::UploadSource;
+    const bool rgb8 = upload_format.expansion == MetalRgbExpansion::rgb8 && mFormatType == GL_UNSIGNED_BYTE;
+    const bool four_components = mFormatPrimary == GL_RGBA || mFormatPrimary == GL_BGRA;
+    Source source = Source::native;
     const U8* upload_pixels = pixels;
     std::size_t upload_bytes_per_row = source_bytes_per_row;
     std::vector<U8> converted;
-    if (!prepare_metal_upload_pixels(upload_format, mFormatPrimary, mFormatType,
-                                     mFormatSwapBytes, width, height, pixels,
-                                     source_bytes_per_row, upload_pixels,
-                                     upload_bytes_per_row, converted))
+    if (rgb8 && texture->descriptor().storage == ALMetalStorageMode::private_gpu)
+    {
+        // Expand directly into the blit's staging buffer. Byte swapping is a
+        // no-op for unsigned bytes, including four-channel RGB8 media input.
+        source = four_components ? Source::rgbx8 : Source::rgb8;
+    }
+    else if (!prepare_metal_upload_pixels(upload_format, mFormatPrimary, mFormatType,
+                                          mFormatSwapBytes, width, height, pixels,
+                                          source_bytes_per_row, upload_pixels,
+                                          upload_bytes_per_row, converted))
     {
         rollbackMetalTextureWrite();
         LL_WARNS("Metal") << "Byte-swapped RGB expansion is not supported for Metal upload" << LL_ENDL;
         return false;
-    }
-
-    // Completed CPU staging calls include mip/subregion uploads and retries;
-    // they are not unique images or evidence of a later GPU commit. The helper
-    // itself stays pure and its byte-conversion cost remains separately tested.
-    if (upload_format.expansion == MetalRgbExpansion::rgb8 && mFormatType == GL_UNSIGNED_BYTE)
-    {
-        auto& calls = (mFormatPrimary == GL_RGBA || mFormatPrimary == GL_BGRA)
-            ? sMetalPublicationCounters.rgb8_stage_four_component_calls
-            : sMetalPublicationCounters.rgb8_stage_three_component_calls;
-        calls.fetch_add(1, std::memory_order_relaxed);
-        sMetalPublicationCounters.rgb8_stage_pixels.fetch_add(
-            U64(width) * height, std::memory_order_relaxed);
     }
 
     std::string error;
@@ -1932,11 +1929,21 @@ bool LLImageGL::uploadMetalTextureRegion(ALMetalCommandBuffer& command_buffer,
     texture = metalTextureForUpload();
     if (!texture->upload(command_buffer, mip_level, 0,
                          {x, y, width, height}, upload_pixels,
-                         upload_bytes_per_row, &error))
+                         upload_bytes_per_row, source, &error))
     {
         rollbackMetalTextureWrite();
         LL_WARNS("Metal") << "Could not upload LLImageGL Metal texture: " << error << LL_ENDL;
         return false;
+    }
+    // Count staged regions, including mips and retries, before GPU commit.
+    if (rgb8)
+    {
+        auto& calls = four_components
+            ? sMetalPublicationCounters.rgb8_stage_four_component_calls
+            : sMetalPublicationCounters.rgb8_stage_three_component_calls;
+        calls.fetch_add(1, std::memory_order_relaxed);
+        sMetalPublicationCounters.rgb8_stage_pixels.fetch_add(
+            U64(width) * height, std::memory_order_relaxed);
     }
     return true;
 }

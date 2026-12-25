@@ -402,6 +402,18 @@ public:
                 std::size_t bytes_per_row,
                 std::string* error = nullptr);
 
+    // Private texture staging can expand three source channels and discard
+    // an optional fourth. The caller supplies channels in destination order.
+    enum class UploadSource { native, rgb8, rgbx8 };
+    bool upload(ALMetalCommandBuffer& command_buffer,
+                std::uint32_t mip_level,
+                std::uint32_t slice,
+                ALMetalRegion2D region,
+                const void* bytes,
+                std::size_t bytes_per_row,
+                UploadSource source,
+                std::string* error = nullptr);
+
     // GPU-only subresource copy. A zero-sized source region means the complete
     // selected source mip. Source and destination formats must match.
     bool copyFrom(ALMetalCommandBuffer& command_buffer,

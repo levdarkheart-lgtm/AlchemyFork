@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetaltemporalworldhistory.h"
+#include "almetalfinite.h"
 
 #include <algorithm>
 #include <bit>
@@ -25,8 +26,7 @@ bool fail(std::string* error, const char* text) noexcept
     return false;
 }
 
-template<std::size_t N> bool finite(const float (&values)[N]) noexcept
-{ return std::all_of(values, values + N, [](float x) { return std::isfinite(x); }); }
+using ALMetalValidation::finiteValues;
 
 std::array<float,16> identity() noexcept
 {
@@ -248,10 +248,10 @@ bool snapshot(const ALMetalWorldDraw& draw, Pose& pose, std::string* error)
         (!palette_size && pose.skin_joint_count))
         return fail(error, "Temporal previous-pose palette is missing or exceeds the bounded pose layout");
     if (palette_size) pose.skin_palette.assign(draw.skinPalette(), draw.skinPalette() + palette_size);
-    if (!finite(pose.modelview_projection) || !finite(pose.texture_matrix) ||
-        !finite(pose.avatar_wind) || !finite(pose.avatar_sin_wave) ||
-        !finite(pose.avatar_gravity) || !finite(pose.avatar_cloth_depth) ||
-        !std::all_of(pose.skin_palette.begin(), pose.skin_palette.end(), [](float x) { return std::isfinite(x); }))
+    if (!finiteValues(pose.modelview_projection) || !finiteValues(pose.texture_matrix) ||
+        !finiteValues(pose.avatar_wind) || !finiteValues(pose.avatar_sin_wave) ||
+        !finiteValues(pose.avatar_gravity) || !finiteValues(pose.avatar_cloth_depth) ||
+        !finiteValues(pose.skin_palette.data(), pose.skin_palette.size()))
         return fail(error, "Temporal instance matrices or deformation palette contain non-finite values");
     pose.valid = true;
     // Deforming/animated UVs cannot be represented by a position vector alone.
@@ -264,6 +264,8 @@ bool snapshot(const ALMetalWorldDraw& draw, Pose& pose, std::string* error)
 void alMetalApplyTemporalJitter(float matrix[16], float x, float y,
     std::uint32_t width, std::uint32_t height) noexcept
 {
+    // Spatial history uses unjittered projections. Leave every matrix bit intact.
+    if (x == 0.f && y == 0.f) return;
     if (!matrix || !width || !height || !std::isfinite(x) || !std::isfinite(y)) return;
     const float clip_x = 2.f * x / static_cast<float>(width);
     const float clip_y = 2.f * y / static_cast<float>(height);
@@ -340,7 +342,7 @@ bool ALMetalTemporalWorldHistory::beginFrame(const FrameInput& in, std::string* 
     if (state.pending) return fail(error, "A Temporal world history transaction is already pending");
     if (!in.world_id || (state.committed && in.world_id == state.committed->input.world_id) ||
         !in.input_width || !in.input_height || in.output_width < in.input_width ||
-        in.output_height < in.input_height || !finite(in.camera_mvp) ||
+        in.output_height < in.input_height || !finiteValues(in.camera_mvp) ||
         !std::all_of(in.origin.begin(), in.origin.end(), [](double x) { return std::isfinite(x); }))
         return fail(error, "Temporal history requires a new world identity, valid dimensions and finite camera/origin");
     auto clip = identity();
