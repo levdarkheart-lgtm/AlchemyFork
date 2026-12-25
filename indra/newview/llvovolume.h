@@ -43,6 +43,7 @@ class LLTextureAnim;
 class LLDrawPool;
 class LLMaterialID;
 class LLSelectNode;
+class LLSpatialGroup;
 class LLObjectMediaDataClient;
 class LLObjectMediaNavigateClient;
 class LLVOAvatar;
@@ -474,7 +475,10 @@ private:
     friend class LLFace;
     friend class LLViewerFetchedTexture;
 
+    bool canRefreshRiggedGlow(LLDrawable* drawable, LLSpatialGroup* group) const;
+
     bool        mFaceMappingChanged;
+    bool        mRiggedGlowChanged = false;
     LLFrameTimer mTextureUpdateTimer;
     S32         mLOD;
     bool        mLODChanged;

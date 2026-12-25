@@ -29,6 +29,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "alhudtextureinputs.h"
+#include "alriggedappearance.h"
 
 #include "llvovolume.h"
 #include "alsculptcopy.h"
@@ -361,7 +362,7 @@ U32 LLVOVolume::processUpdateMessage(LLMessageSystem *mesgsys,
     LLColor4U color;
     const S32 teDirtyBits = (TEM_CHANGE_TEXTURE|TEM_CHANGE_COLOR|TEM_CHANGE_MEDIA);
     const bool previously_volume_changed = mVolumeChanged;
-    const bool previously_face_mapping_changed = mFaceMappingChanged;
+    const bool previously_face_mapping_changed = mFaceMappingChanged || mRiggedGlowChanged;
     const bool previously_color_changed = mColorChanged;
 
     // Do base class updates...
@@ -545,7 +546,7 @@ U32 LLVOVolume::processUpdateMessage(LLMessageSystem *mesgsys,
 
     if ((
             (mVolumeChanged && !previously_volume_changed) ||
-            (mFaceMappingChanged && !previously_face_mapping_changed) ||
+            ((mFaceMappingChanged || mRiggedGlowChanged) && !previously_face_mapping_changed) ||
             (mColorChanged && !previously_color_changed)
         )
         && !mLODChanged) {
@@ -2230,11 +2231,62 @@ bool LLVOVolume::lodOrSculptChanged(LLDrawable *drawable, bool &compiled, bool &
     return regen_faces;
 }
 
+// Positive glow intensity changes only affect vertex attributes. Check
+// the whole drawable because rebuildMesh visits all its faces, including
+// unchanged ones. A pending layout, pose or ownership change takes priority.
+bool LLVOVolume::canRefreshRiggedGlow(LLDrawable* drawable, LLSpatialGroup* group) const
+{
+    if (mVolumeChanged || mFaceMappingChanged || mLODChanged || mSculptChanged ||
+        !group || group->isDead() || group->hasState(LLSpatialGroup::GEOM_DIRTY | LLSpatialGroup::ALPHA_DIRTY) ||
+        !drawable->isState(LLDrawable::RIGGED) || drawable->isNew() || drawable->isDead() ||
+        drawable->isState(LLDrawable::REBUILD_VOLUME | LLDrawable::REBUILD_POSITION | LLDrawable::REBUILD_RIGGED) ||
+        !isAttachment() || !isMesh() || isAnimatedObject() || isSelected() || mRiggedVolume.notNull() ||
+        isNoLOD() || mTextureAnimp)
+    {
+        return false;
+    }
+
+    const LLVolume* volume = getVolume();
+    const LLMeshSkinInfo* skin = getSkinInfo();
+    const LLVOAvatar* avatar = getAvatar();
+    const S32 count = drawable->getNumFaces();
+    if (!volume || !volume->isMeshAssetLoaded() || !skin || !avatar || !gMeshRepo.meshRezEnabled() ||
+        count <= 0 || count != getNumTEs() || count != mNumFaces || count != volume->getNumVolumeFaces())
+    {
+        return false;
+    }
+
+    for (S32 i = 0; i < count; ++i)
+    {
+        const LLTextureEntry* te = getTE(i);
+        const LLFace* face = drawable->getFace(i);
+        const LLVertexBuffer* buffer = face ? face->getVertexBuffer() : nullptr;
+        if (!te || te->isSelected() || te->getGLTFRenderMaterial() || te->getMediaFlags() ||
+            !buffer || !buffer->hasPublishedMetalVertexBuffer() || !buffer->hasPublishedMetalIndexBuffer() ||
+            !face->isState(LLFace::RIGGED) || face->getTEOffset() != i ||
+            face->mAvatar != avatar || face->mSkinInfo != skin || face->mTextureMatrix ||
+            !buffer->hasDataType(LLVertexBuffer::TYPE_COLOR) ||
+            (te->getGlow() > 0.f && !buffer->hasDataType(LLVertexBuffer::TYPE_EMISSIVE)))
+        {
+            return false;
+        }
+        const LLVolumeFace& source = volume->getVolumeFace(i);
+        if (!ALRiggedAppearance::fitsFace(source.mNumVertices, source.mNumIndices,
+                {face->getGeomIndex(), face->getGeomCount(), buffer->getNumVerts()},
+                {static_cast<U32>(face->getIndicesStart()), face->getIndicesCount(), buffer->getNumIndices()}))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool LLVOVolume::updateGeometry(LLDrawable *drawable)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_VOLUME;
 
-    if (mDrawable->isState(LLDrawable::REBUILD_RIGGED))
+    const bool rigged_rebuild = mDrawable->isState(LLDrawable::REBUILD_RIGGED);
+    if (rigged_rebuild)
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_VOLUME("rebuild rigged");
         updateRiggedVolume(false);
@@ -2244,6 +2296,8 @@ bool LLVOVolume::updateGeometry(LLDrawable *drawable)
 
     if (mVolumeImpl != NULL)
     {
+        mFaceMappingChanged |= mRiggedGlowChanged;
+        mRiggedGlowChanged = false;
         bool res;
         {
             res = mVolumeImpl->doUpdateGeometry(drawable);
@@ -2253,6 +2307,13 @@ bool LLVOVolume::updateGeometry(LLDrawable *drawable)
     }
 
     LLSpatialGroup* group = drawable->getSpatialGroup();
+    const bool glow_only = mRiggedGlowChanged && !mColorChanged && !rigged_rebuild &&
+                           canRefreshRiggedGlow(drawable, group);
+    // Preserve the usual face refresh and bounding box work. Colour
+    // changes retain the original drawable and spatial rebuild flags.
+    mFaceMappingChanged |= mRiggedGlowChanged;
+    mRiggedGlowChanged = false;
+
     if (group)
     {
         group->dirtyMesh();
@@ -2272,7 +2333,17 @@ bool LLVOVolume::updateGeometry(LLDrawable *drawable)
 
     if (mVolumeChanged || mFaceMappingChanged)
     {
-        dirtySpatialGroup();
+        if (glow_only)
+        {
+            // Keep the same first consumer. The geometry manager honours
+            // any stronger group requests before choosing the mesh path.
+            drawable->setState(LLDrawable::REBUILD_COLOR);
+            gPipeline.markRebuild(group);
+        }
+        else
+        {
+            dirtySpatialGroup();
+        }
 
         bool was_regen_faces = false;
         should_update_octree_bounds = true;
@@ -2569,6 +2640,8 @@ S32 LLVOVolume::setTEMediaFlags(const U8 te, const U8 media_flags)
 
 S32 LLVOVolume::setTEGlow(const U8 te, const F32 glow)
 {
+    const LLTextureEntry* entry = getTE(te);
+    const F32 old_glow = entry ? entry->getGlow() : 0.f;
     S32 res = LLViewerObject::setTEGlow(te, glow);
     if (res)
     {
@@ -2577,7 +2650,15 @@ S32 LLVOVolume::setTEGlow(const U8 te, const F32 glow)
             gPipeline.markTextured(mDrawable);
             shrinkWrap();
         }
-        mFaceMappingChanged = true;
+        if (!mVolumeImpl && mDrawable && mDrawable->isState(LLDrawable::RIGGED) && isAttachment() &&
+            ALRiggedAppearance::intensityOnly(old_glow, glow))
+        {
+            mRiggedGlowChanged = true;
+        }
+        else
+        {
+            mFaceMappingChanged = true;
+        }
     }
     return  res;
 }

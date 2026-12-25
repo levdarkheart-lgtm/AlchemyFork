@@ -1011,6 +1011,7 @@ if(AL_BUILD_VIEWER)
     alassetblocklist.h
     alprobeupdateadmission.h
     alimpostorangle.h
+    alriggedappearance.h
     alnativeframeplan.h
     alavatarpose.h
     alavataractions.h
