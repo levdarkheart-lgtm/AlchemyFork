@@ -166,6 +166,7 @@ target_sources(
       almetalprobepublication.h
       almetalprobeworkload.h
       almetalresource.h
+      almetalrgb8.h
       almetalretainedbackground.h
       almetalscenemonitor.h
       almetalshadowcache.h

@@ -20,7 +20,7 @@
 #include "llevents.h"
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
-#include <arm_neon.h>
+#include "almetalrgb8.h"
 #include <array>
 #include <atomic>
 #include <bit>

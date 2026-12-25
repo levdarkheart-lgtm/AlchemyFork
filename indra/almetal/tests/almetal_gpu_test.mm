@@ -1530,6 +1530,78 @@ TEST_CASE("almetal: typed shared and private buffers preserve staged ranges", "[
     }
 }
 
+TEST_CASE("almetal: RGB staging owns the converted mip region and preserves borders", "[almetal][rgb8-staging]")
+{
+    @autoreleasepool
+    {
+        using Source = ALMetalTexture::UploadSource;
+        std::string error;
+        auto device = ALMetalDevice::create(&error);
+        INFO(error);
+        REQUIRE(device);
+        constexpr ALMetalRegion2D patch{1, 1, 17, 3};
+        constexpr std::size_t pitch = 19 * 4;
+        ALMetalTextureDescriptor desc;
+        desc.width = 38;
+        desc.height = 10;
+        desc.mipmap_level_count = 2;
+        for (auto format : {ALMetalPixelFormat::rgba8_unorm, ALMetalPixelFormat::bgra8_unorm,
+                            ALMetalPixelFormat::rgba8_unorm_srgb, ALMetalPixelFormat::bgra8_unorm_srgb})
+        {
+            desc.format = format;
+            auto texture = ALMetalTexture::create(*device, desc, &error);
+            REQUIRE(texture);
+            for (auto source : {Source::rgb8, Source::rgbx8})
+            {
+                CAPTURE(format, source);
+                const std::size_t channels = source == Source::rgb8 ? 3 : 4;
+                const std::size_t row = patch.width * channels;
+                const std::size_t stride = row + 7;
+                std::vector<std::uint8_t> pixels(stride * (patch.height - 1) + row, 0x51);
+                std::vector<std::uint8_t> expected(pitch * 5, 0xa5);
+                auto command = device->makeCommandBuffer("RGB mip patch", &error);
+                REQUIRE(command);
+                REQUIRE(texture->upload(*command, 1, 0, {}, expected.data(), pitch, &error));
+                for (unsigned y = 0; y < patch.height; ++y)
+                {
+                    for (unsigned x = 0; x < patch.width; ++x)
+                    {
+                        auto* src = pixels.data() + y * stride + x * channels;
+                        auto* dst = expected.data() + (patch.y + y) * pitch + (patch.x + x) * 4;
+                        dst[0] = src[0] = x + 7;
+                        dst[1] = src[1] = y + 31;
+                        dst[2] = src[2] = 90 + x + y;
+                        dst[3] = 255;
+                    }
+                }
+                CHECK_FALSE(texture->upload(*command, 1, 0, patch, pixels.data(), row - 1, source));
+                CHECK_FALSE(texture->upload(*command, 1, 0, patch, pixels.data(),
+                                            std::numeric_limits<std::size_t>::max(), source));
+                REQUIRE(texture->upload(*command, 1, 0, patch, pixels.data(), stride, source, &error));
+                std::fill(pixels.begin(), pixels.end(), 0);
+                REQUIRE(command->commitAndWait(&error));
+                CHECK_FALSE(texture->upload(*command, 1, 0, patch, pixels.data(), stride, source));
+                std::vector<std::uint8_t> actual(expected.size());
+                REQUIRE(texture->readback(*device, 1, 0, {}, actual.data(), pitch, &error));
+                CHECK(actual == expected);
+            }
+        }
+
+        auto command = device->makeCommandBuffer("Invalid RGB destinations", &error);
+        REQUIRE(command);
+        std::vector<std::uint8_t> pixels(pitch * 5);
+        for (auto storage : {ALMetalStorageMode::shared, ALMetalStorageMode::private_gpu})
+        {
+            desc.storage = storage;
+            desc.format = storage == ALMetalStorageMode::shared ? ALMetalPixelFormat::rgba8_unorm
+                                                               : ALMetalPixelFormat::r8_unorm;
+            auto texture = ALMetalTexture::create(*device, desc, &error);
+            REQUIRE(texture);
+            CHECK_FALSE(texture->upload(*command, 1, 0, {}, pixels.data(), pitch, Source::rgb8));
+        }
+    }
+}
+
 TEST_CASE("almetal: private texture transfer handles unaligned CPU row pitches", "[almetal]")
 {
     @autoreleasepool

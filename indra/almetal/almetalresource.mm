@@ -9,6 +9,7 @@
  */
 
 #include "almetalresource.h"
+#include "almetalrgb8.h"
 #include "almetalprobemips.h"
 
 #import <Foundation/Foundation.h>
@@ -1605,6 +1606,19 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
                             std::size_t bytes_per_row,
                             std::string* error)
 {
+    return upload(command_buffer, mip_level, slice, region, bytes, bytes_per_row,
+                  UploadSource::native, error);
+}
+
+bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
+                            std::uint32_t mip_level,
+                            std::uint32_t slice,
+                            ALMetalRegion2D region,
+                            const void* bytes,
+                            std::size_t bytes_per_row,
+                            UploadSource source_format,
+                            std::string* error)
+{
     if (mImpl && mImpl->probe_slot) mImpl->probe_slot->invalidate();
     if (!bytes)
     {
@@ -1634,9 +1648,24 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
     {
         return false;
     }
-    if (bytes_per_row < layout.tight_row)
+    std::size_t source_row = layout.tight_row;
+    if (source_format != UploadSource::native)
     {
-        setError(error, "Metal texture upload row pitch is too small");
+        const auto format = mDescriptor.format;
+        if ((source_format != UploadSource::rgb8 && source_format != UploadSource::rgbx8) ||
+            mDescriptor.storage != ALMetalStorageMode::private_gpu ||
+            (format != ALMetalPixelFormat::rgba8_unorm && format != ALMetalPixelFormat::rgba8_unorm_srgb &&
+             format != ALMetalPixelFormat::bgra8_unorm && format != ALMetalPixelFormat::bgra8_unorm_srgb))
+        {
+            setError(error, "RGB8 expansion requires private RGBA8 or BGRA8 storage");
+            return false;
+        }
+        source_row = std::size_t(region.width) * (source_format == UploadSource::rgb8 ? 3 : 4);
+    }
+    if (bytes_per_row < source_row ||
+        bytes_per_row > std::numeric_limits<std::size_t>::max() / layout.rows)
+    {
+        setError(error, "Metal texture upload row pitch is invalid");
         return false;
     }
     if (command_buffer.isCommitted() ||
@@ -1679,9 +1708,14 @@ bool ALMetalTexture::upload(ALMetalCommandBuffer& command_buffer,
         const auto* source = static_cast<const std::uint8_t*>(bytes);
         for (std::uint32_t row = 0; row < layout.rows; ++row)
         {
-            std::memcpy(destination + row * aligned_row,
-                        source + row * bytes_per_row,
-                        layout.tight_row);
+            const auto* src = source + row * bytes_per_row;
+            auto* dst = destination + row * aligned_row;
+            if (source_format == UploadSource::rgb8)
+                ALMetalRGB8::expandRow<3>(src, dst, region.width);
+            else if (source_format == UploadSource::rgbx8)
+                ALMetalRGB8::expandRow<4>(src, dst, region.width);
+            else
+                std::memcpy(dst, src, layout.tight_row);
         }
 
         RP::View staging_view;
