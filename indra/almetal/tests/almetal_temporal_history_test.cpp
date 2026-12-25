@@ -124,6 +124,27 @@ TEST_CASE("Temporal projection jitter shifts raster pixels with unchanged depth 
     CHECK(matrix == jittered);
 }
 
+TEST_CASE("Zero jitter preserves projection bits without skipping one-axis offsets", "[temporal-history]")
+{
+    std::array<float, 16> matrix{};
+    identity(matrix.data());
+    matrix[12] = matrix[13] = -0.f;
+    const auto original = matrix;
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, -0.f, 128, 64);
+    alMetalApplyTemporalJitter(matrix.data(), -0.f, 0.f, 128, 64);
+    CHECK(std::memcmp(matrix.data(), original.data(), 16 * sizeof(float)) == 0);
+
+    alMetalApplyTemporalJitter(matrix.data(), .25f, 0.f, 128, 64);
+    CHECK(matrix[12] == 1.f / 256.f);
+    CHECK(matrix[13] == 0.f);
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, -.25f, 128, 64);
+    CHECK(matrix[12] == 1.f / 256.f);
+    CHECK(matrix[13] == -1.f / 128.f);
+    const auto shifted = matrix;
+    alMetalApplyTemporalJitter(matrix.data(), 0.f, std::numeric_limits<float>::quiet_NaN(), 128, 64);
+    CHECK(matrix == shifted);
+}
+
 TEST_CASE("Temporal culling projection includes the full jitter guard band without changing depth", "[temporal-history]")
 {
     std::array<float,16> projection{}; identity(projection.data());

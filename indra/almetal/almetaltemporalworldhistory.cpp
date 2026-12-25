@@ -264,6 +264,8 @@ bool snapshot(const ALMetalWorldDraw& draw, Pose& pose, std::string* error)
 void alMetalApplyTemporalJitter(float matrix[16], float x, float y,
     std::uint32_t width, std::uint32_t height) noexcept
 {
+    // Spatial history uses unjittered projections. Leave every matrix bit intact.
+    if (x == 0.f && y == 0.f) return;
     if (!matrix || !width || !height || !std::isfinite(x) || !std::isfinite(y)) return;
     const float clip_x = 2.f * x / static_cast<float>(width);
     const float clip_y = 2.f * y / static_cast<float>(height);
