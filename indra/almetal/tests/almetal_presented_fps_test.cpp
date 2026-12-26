@@ -128,6 +128,10 @@ TEST_CASE("Presented FPS ring pressure estimates the retained cadence and recove
     CHECK(normal.samples == 30);
     CHECK(normal.fps == 30.);
     CHECK_FALSE(normal.clipped);
+    const auto details = counter.snapshot(103., true);
+    CHECK(details.intervals_valid);
+    CHECK(std::isnan(details.frame_p95)); // Five-second history still truncated.
+    CHECK(std::isfinite(counter.snapshot(106.5, true).frame_p95));
 
     ALMetalPresentedFPS coincident;
     coincident.setEnabled(true, 100.);

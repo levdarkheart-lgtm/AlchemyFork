@@ -300,6 +300,7 @@ struct LLViewerStats::Timing
             switch (completion->status())
             {
                 case ALMetalCommandStatus::completed: return Originals::Result::completed;
+                case ALMetalCommandStatus::enqueued:
                 case ALMetalCommandStatus::committed:
                 case ALMetalCommandStatus::scheduled: return Originals::Result::pending;
                 default: return Originals::Result::failed;
@@ -408,7 +409,8 @@ F64 LLViewerStats::takeTuningInterval() noexcept
 F64 LLViewerStats::originalLagMS() const noexcept
 {
     const auto& t = *mTiming;
-    if (t.original.latest && !t.original.intervals_valid)
+    if (t.original.latest && !t.original.intervals_valid &&
+        t.now - t.original.latest >= ALMetalFrameTiming::window_seconds)
         return (t.now - t.original.latest) * 1000.;
     return t.original.meanMS();
 }
