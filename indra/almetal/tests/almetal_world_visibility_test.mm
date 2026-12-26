@@ -243,3 +243,70 @@ TEST_CASE("almetal: guarded secondary backing is generation scoped and preserves
         CHECK(M::stats.retiring==0);
     }
 }
+
+TEST_CASE("Guarded probe images require continuous independent headroom after pressure",
+          "[probe-guarded][probe-recovery]")
+{
+    namespace M = ALProbeMips;
+    struct Cleanup { ~Cleanup() { M::release(); } } cleanup;
+    constexpr M::U second = 1000000;
+    constexpr M::Memory good{800, 1000, 10000, 20000, 2048 * 1024, 512, false};
+    M::U now = second;
+    auto tick = [&](M::Memory memory) { return M::update(now += second, memory); };
+    M::configure(false);
+    CHECK_FALSE(tick(good));
+    CHECK_FALSE(M::tracking());
+    CHECK(M::headroom == 0);
+
+    M::configure(true);
+    CHECK_FALSE(tick(good));
+    CHECK(M::headroom == (200ULL << 20));
+    auto bad = good;
+    SECTION("texture budget") { bad.image_mib = 1001; }
+    SECTION("device overcommit") { bad.device_mib = 20001; }
+    SECTION("low process or system memory") { bad.system_low = true; }
+    SECTION("zero headroom") { bad.free_kib = 0; }
+    SECTION("unknown headroom") { bad.free_kib = UINT32_MAX; }
+    SECTION("invalid sample") { bad.target_mib = NAN; }
+    CHECK_FALSE(tick(bad));
+    CHECK(M::phase == M::Phase::paused);
+    CHECK(M::status().reason != M::Reason::none);
+    CHECK(M::headroom == 0);
+    CHECK_FALSE(M::enabled());
+    REQUIRE(M::tracking());
+
+    for (unsigned i = 0; i < 30; ++i) tick(good);
+    CHECK(M::status().seconds_remaining == 1);
+    // Sampling gaps, marginal recovery in *any* scope and renewed pressure
+    // restart the interval. No catch-up after sleep.
+    now += 60 * second;
+    tick(good);
+    CHECK(M::status().seconds_remaining == 30);
+    auto marginal = good;
+    marginal.image_mib = 901;
+    tick(marginal);
+    CHECK(M::status().seconds_remaining == 0);
+    tick(good);
+    marginal = good;
+    marginal.device_mib = 14001;
+    tick(marginal);
+    CHECK(M::status().seconds_remaining == 0);
+    tick(good);
+    marginal = good;
+    marginal.free_kib = 1024 * 1024 - 1;
+    tick(marginal);
+    CHECK(M::status().seconds_remaining == 0);
+    tick(good);
+    tick(bad);
+    CHECK(M::status().seconds_remaining == 0);
+    for (unsigned i = 0; i < 30; ++i) tick(good);
+    CHECK_FALSE(M::enabled());
+    CHECK_FALSE(tick(good)); // Nothing queued.
+    CHECK(M::phase == M::Phase::active);
+    CHECK(M::headroom == (200ULL << 20));
+    tick(bad);
+    M::release();
+    for (unsigned i = 0; i < 35; ++i) tick(good);
+    CHECK_FALSE(M::tracking());
+    CHECK(M::headroom == 0);
+}
