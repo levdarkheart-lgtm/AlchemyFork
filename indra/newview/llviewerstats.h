@@ -283,7 +283,7 @@ public:
     F64 getOriginalFPS() const noexcept { return originals().rate(); }
     F64 applicationHz() const noexcept;
     F64 originalLagMS() const noexcept;
-    F64 tuningInterval() const noexcept;
+    F64 takeTuningInterval() noexcept;
 
     enum class Metric : U32
     {

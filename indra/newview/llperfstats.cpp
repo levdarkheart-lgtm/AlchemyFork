@@ -26,6 +26,7 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "llperfstats.h"
+#include "llviewerstats.h"
 #include "llcontrol.h"
 #include "pipeline.h"
 #include "llagentcamera.h"
@@ -342,9 +343,6 @@ namespace LLPerfStats
         //auto tot_limit_time_raw = LLPerfStats::StatsRecorder::getSceneStat(LLPerfStats::StatType_t::RENDER_FPSLIMIT);
 
 
-        // the time spent this frame on the "doFrame" call. Treated as "tot time for frame"
-        auto tot_frame_time_raw = LLPerfStats::StatsRecorder::getSceneStat(LLPerfStats::StatType_t::RENDER_FRAME);
-
         if( tot_sleep_time_raw != 0 )
         {
             // Note: we do not average sleep
@@ -369,6 +367,11 @@ namespace LLPerfStats
                 return;
             }
         }
+        // RENDER_FRAME still describes doFrame(), including application-only
+        // ticks. Those ticks cannot advance the 50-original median or tune.
+        const auto seconds = LLViewerStats::instance().takeTuningInterval();
+        if (!(seconds > 0.)) return;
+        const auto tot_frame_time_raw = ms_to_raw(1000. * seconds);
         updateMeanFrameTime(tot_frame_time_raw);
 
         if(tunables.userImpostorDistanceTuningEnabled)

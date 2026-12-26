@@ -68,6 +68,7 @@
 #include "llviewernetwork.h"
 #include "llmeshrepository.h" //for LLMeshRepository::sBytesReceived
 #include "llperfstats.h"
+#include "aloriginalcadence.h"
 #include "llsdserialize.h"
 #include "llsdutil.h"
 #include "llcorehttputil.h"
@@ -267,8 +268,8 @@ struct LLViewerStats::Timing
     U64 generation = 0;
     S32 resolution = -1;
     bool active = false, interpolation = false, fresh = false;
-    bool previous_foreground = false;
-    F64 next_refresh = 0., now = 0., tuning = 0.;
+    ALOriginalCadence tuning;
+    F64 next_refresh = 0., now = 0.;
     // History for derived graphs is sampled at the same bounded cadence as
     // the UI. Raw interval graphs retain every observed adjacency instead.
     struct Series
@@ -305,14 +306,12 @@ struct LLViewerStats::Timing
             }
         }, [&](double time, bool foreground)
         {
-            const double last = production.latest();
             if (!production.observe(time, threshold())) return;
             add(LLStatViewer::FPS, 1);
             if (foreground) ++gForegroundFrameCount;
             const double fps = production.currentRate();
             if (std::isfinite(fps)) sample(LLStatViewer::FPS_SAMPLE, fps);
-            tuning = last && foreground && previous_foreground ? time - last : 0.;
-            previous_foreground = foreground;
+            tuning.confirm(time, foreground, LLPerfStats::SMOOTHING_PERIODS);
         });
     }
 };
@@ -363,8 +362,8 @@ void LLViewerStats::beginTimingIteration(bool in_world, bool interpolation, bool
     t.pending = {};
     t.production.discontinuity();
     t.original = t.displayed = {};
-    t.tuning = t.next_refresh = 0.;
-    t.previous_foreground = false;
+    t.tuning = {};
+    t.next_refresh = 0.;
     t.original_history.clear();
     t.display_history.clear();
     for (auto& series : t.plots)
@@ -400,6 +399,11 @@ bool LLViewerStats::claimWorldDisplay(U32 source, U64 background)
 const LLViewerStats::TimingSnapshot& LLViewerStats::originals() const noexcept { return mTiming->original; }
 const LLViewerStats::TimingSnapshot& LLViewerStats::displayed() const noexcept { return mTiming->displayed; }
 F64 LLViewerStats::applicationHz() const noexcept { return mTiming->application.rate(); }
+
+F64 LLViewerStats::takeTuningInterval() noexcept
+{
+    return mTiming->tuning.consume(mTiming->fresh && gFocusMgr.getAppHasFocus());
+}
 
 F64 LLViewerStats::originalLagMS() const noexcept
 {
