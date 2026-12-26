@@ -137,7 +137,6 @@ constexpr F32 TELEPORT_EXPIRY = 15.0f;
 // Additional time (in seconds) to wait per attachment
 constexpr F32 TELEPORT_EXPIRY_PER_ATTACHMENT = 3.f;
 
-U32 gRecentFrameCount = 0; // number of 'recent' frames
 LLFrameTimer gRecentFPSTime;
 LLFrameTimer gRecentMemoryTime;
 LLFrameTimer gRecentVOCacheTime;
@@ -322,12 +321,15 @@ void display_stats()
     if (gRecentFPSTime.getElapsedTimeF32() >= FPS_LOG_FREQUENCY)
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("DS - FPS");
-        LLTrace::Recording& recording = LLTrace::get_frame_recording().getLastRecording();
-        F64 normalized_session_jitter = recording.getLastValue(LLStatViewer::NOTRMALIZED_FRAMETIME_JITTER_SESSION);
-        F64 normalized_period_jitter = recording.getLastValue(LLStatViewer::NORMALIZED_FRAMTIME_JITTER_PERIOD);
-        F32 fps = gRecentFrameCount / FPS_LOG_FREQUENCY;
-        LL_INFOS() << llformat("FPS: %.02f SESSION JITTER: %.4f PERIOD JITTER: %.4f", fps, normalized_session_jitter, normalized_period_jitter) << LL_ENDL;
-        gRecentFrameCount = 0;
+        const auto& stats = LLViewerStats::instance();
+        const auto format = [](F64 value, int digits = 2) {
+            return std::isfinite(value) ? llformat("%.*f", digits, value) : std::string("n/a");
+        };
+        LL_INFOS() << "Original FPS=" << format(stats.getOriginalFPS())
+                   << " Displayed FPS=" << format(stats.getPresentedFPS())
+                   << " Application Hz=" << format(stats.applicationHz())
+                   << " Displayed session jitter=" << format(stats.displayed().normalized_session, 4)
+                   << " Displayed period jitter=" << format(stats.displayed().normalized_period, 4) << LL_ENDL;
         gRecentFPSTime.reset();
     }
     static LLCachedControl<F32> mem_log_freq(gSavedSettings, "MemoryLogFrequency", 600.f);
@@ -1798,7 +1800,6 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
         sMetalFrameCaptureEligibleFrame = gFrameCount;
     begin_metal_stage_timing_main(metal_normal_display);
 #endif
-    gRecentFrameCount++;
 
     //////////////////////////////////////////////////////////
     //

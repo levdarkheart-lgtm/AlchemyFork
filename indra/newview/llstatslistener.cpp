@@ -30,6 +30,7 @@
 #include "llinventorymodelbackgroundfetch.h"
 #include "llimagegl.h"
 #include "llviewerstats.h"
+#include "alframetimingreport.h"
 
 namespace
 {
@@ -95,65 +96,60 @@ void LLStatsListener::getPerfData(LLSD const & evt)
 
     LLSD frametime;
 
-    setPeriodArray(frametime, "fps", last, recording, num_periods, LLStatViewer::FPS,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getPerSec(stat); });
-
-    setPeriodArray(frametime, "frame_time_ms", last, recording, num_periods, LLStatViewer::FRAMETIME,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-
-    setPeriodArray(frametime, "do_frame_time_us", last, recording, num_periods, LLStatViewer::DOFRAME_TIME_US,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-
-    setPeriodArray(frametime, "frame_time_jitter_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-
-    // Normalized jitter - scalar samples updated per frame
-    // report the current (last) value since they are session/period rolling stats
-    if (last.hasValue(LLStatViewer::NOTRMALIZED_FRAMETIME_JITTER_SESSION))
+    // Keep legacy array keys and newest-first LLTrace period ordering.
+    // These are held graphical readings, never a count of application ticks.
+    // A period without a valid observation does not fabricate a zero.
+    using Metric = LLViewerStats::Metric;
+    using namespace LLStatViewer;
+    auto series = [&](const char* key, Metric metric, const auto& handle)
     {
-        frametime["normalized_jitter_session"] = last.getLastValue(LLStatViewer::NOTRMALIZED_FRAMETIME_JITTER_SESSION);
-    }
-    if (last.hasValue(LLStatViewer::NORMALIZED_FRAMTIME_JITTER_PERIOD))
-    {
-        frametime["normalized_jitter_period"] = last.getLastValue(LLStatViewer::NORMALIZED_FRAMTIME_JITTER_PERIOD);
-    }
-    if (last.hasValue(LLStatViewer::NFTV))
-    {
-        frametime["normalized_frametime_variation"] = last.getLastValue(LLStatViewer::NFTV);
-    }
+        LLSD values = LLSD::emptyArray();
+        const U32 bit = 1u << static_cast<U32>(metric);
+        for (size_t i = 1; i <= num_periods; ++i)
+        {
+            auto& period = recording.getPrevRecording(i);
+            if (!period.hasValue(TIMING_VALIDITY) || !period.hasValue(handle) ||
+                !(period.getLastValue(TIMING_VALIDITY) & bit)) continue;
+            const F64 value = (F64)period.getLastValue(handle);
+            if (std::isfinite(value)) values.append(value);
+        }
+        frametime[key] = values;
+    };
+    series("fps", Metric::Displayed, PRESENTED_FPS);
+    frametime["displayed_fps"] = frametime["fps"];
+    series("original_fps", Metric::Original, ORIGINAL_FPS);
+    series("generated_fps", Metric::Generated, GENERATED_FPS);
+    series("frame_time_ms", Metric::Mean, FRAMETIME);
+    series("frame_time_jitter_ms", Metric::Jitter, FRAMETIME_JITTER);
+    series("jitter_cumulative_ms", Metric::Cumulative, FRAMETIME_JITTER_CUMULATIVE);
+    series("jitter_99th_ms", Metric::Jitter99, FRAMETIME_JITTER_99TH);
+    series("jitter_95th_ms", Metric::Jitter95, FRAMETIME_JITTER_95TH);
+    series("jitter_stddev_ms", Metric::JitterDeviation, FRAMETIME_JITTER_STDDEV);
+    series("frametime_99th_ms", Metric::Frame99, FRAMETIME_99TH);
+    series("frametime_95th_ms", Metric::Frame95, FRAMETIME_95TH);
+    series("frametime_stddev_ms", Metric::FrameDeviation, FRAMETIME_STDDEV);
+    series("frametime_jitter_events", Metric::Events, FRAMETIME_JITTER_EVENTS);
+    series("original_frame_time_ms", Metric::OriginalMean, ORIGINAL_MEAN);
+    series("original_frame_time_jitter_ms", Metric::OriginalJitter, ORIGINAL_JITTER);
+    setPeriodArray(frametime, "do_frame_time_us", last, recording, num_periods, DOFRAME_TIME_US,
+        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
+    setPeriodArray(frametime, "application_tick_interval_ms", last, recording, num_periods, APPLICATION_INTERVAL,
+        [](LLTrace::Recording& period, const auto& stat) { return period.getLastValue(stat); });
 
-    // Jitter event minute counters: running avg per minute and count in last completed minute
-    // These are already minute-window aggregates, so sending single value, not arrays
-    if (last.hasValue(LLStatViewer::FRAMETIME_JITTER_EVENTS_PER_MINUTE))
+    const auto& viewer = LLViewerStats::instance();
+    const auto& d = viewer.displayed();
+    auto scalar = [&](const char* name, F64 value)
     {
-        frametime["frame_time_jitter_events_per_minute"] = (F64)last.getLastValue(LLStatViewer::FRAMETIME_JITTER_EVENTS_PER_MINUTE);
-    }
-    if (last.hasValue(LLStatViewer::FRAMETIME_JITTER_EVENTS_LAST_MINUTE))
-    {
-        frametime["frame_time_jitter_events_last_minute"] = (F64)last.getLastValue(LLStatViewer::FRAMETIME_JITTER_EVENTS_LAST_MINUTE);
-    }
-
-    // Jitter percentiles / cumulative
-    setPeriodArray(frametime, "jitter_cumulative_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER_CUMULATIVE,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-    setPeriodArray(frametime, "jitter_99th_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER_99TH,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-    setPeriodArray(frametime, "jitter_95th_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER_95TH,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-    setPeriodArray(frametime, "jitter_stddev_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER_STDDEV,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-
-    // Frame time percentiles
-    setPeriodArray(frametime, "frametime_99th_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_99TH,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-    setPeriodArray(frametime, "frametime_95th_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_95TH,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-    setPeriodArray(frametime, "frametime_stddev_ms", last, recording, num_periods, LLStatViewer::FRAMETIME_STDDEV,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
-
-    // Frametime jitter event count
-    setPeriodArray(frametime, "frametime_jitter_events", last, recording, num_periods, LLStatViewer::FRAMETIME_JITTER_EVENTS,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
+        if (std::isfinite(value)) frametime[name] = value;
+    };
+    scalar("application_tick_hz", viewer.applicationHz());
+    scalar("normalized_jitter_session", d.normalized_session);
+    scalar("normalized_jitter_period", d.normalized_period);
+    scalar("normalized_frametime_variation", d.normalized_variation);
+    scalar("frame_time_jitter_events_per_minute", d.events_per_minute);
+    scalar("frame_time_jitter_events_last_minute", d.events_last_minute);
+    frametime["displayed"] = frameTimingReport(d);
+    frametime["original"] = frameTimingReport(viewer.originals());
 
     stats["frametime"] = frametime;
 
