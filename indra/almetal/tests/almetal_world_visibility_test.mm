@@ -129,7 +129,7 @@ TEST_CASE("almetal: guarded secondary backing is generation scoped and preserves
         CHECK_FALSE(M::reserve(1,initial));
         CHECK_FALSE(M::reserve(65,64));
         M::headroom = 2ULL << 30;
-        M::enabled=true;
+        M::configure(true);
         const auto created=M::stats.created.load();
         ALMetalTextureDescriptor d;
         d.width=1024;

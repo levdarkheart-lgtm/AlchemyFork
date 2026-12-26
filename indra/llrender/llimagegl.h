@@ -628,6 +628,8 @@ public:
 #if LL_DARWIN
     static void setMetalDevice(ALMetalDevice* device);
     static ALMetalDevice* getMetalDevice() noexcept;
+    // At most one deferred probe copy per main-thread recovery tick.
+    static void restoreProbeImage(ALNativeFrameBudget& budget);
 
     // Select the production texture owner independently of the legacy global
     // "renderer disabled" state. The native viewer keeps rendering enabled

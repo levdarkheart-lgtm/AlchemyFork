@@ -895,7 +895,7 @@ inline WorldLease world(const LLDrawInfo& info, WorldFlavor flavor,
         variant.key = key;
         if (!buildWorld(info, flavor, *value, variant.prototype))
             return {{}, nullptr, "Native scene world material/layout is incomplete"};
-        if (ALProbeMips::enabled) protectProbeImages(variant.prototype);
+        if (ALProbeMips::tracking()) protectProbeImages(variant.prototype);
         if (flavor.visibility_bounds || flavor.cohort_bounds) qualifyBounds(info, variant.prototype, *value);
         if (!flavor.native_materials) variant.cpu_slots_frozen = variant.prototype.freezeCpuSlots();
         if (flavor.native_materials && flavor.family != WorldFamily::simple)

@@ -38,6 +38,7 @@
 #include "llrender.h"
 #include "llsliderctrl.h"
 #include "lltextbox.h"
+#include "../almetal/almetalprobemips.h"
 #include "lltrans.h"
 #include "llviewercontrol.h"
 #include "llviewertexturelist.h"
@@ -112,6 +113,32 @@ void LLFloaterPreferenceGraphicsAdvanced::draw()
     if (output.edr)
         display_status += llformat("\nEffective HDR headroom: %.2fx; UI white unchanged", output.headroom);
     getChild<LLTextBox>("display output status")->setValue(display_status);
+
+    namespace M = ALProbeMips;
+    const auto phase = M::phase.load();
+    const auto ready = M::stats.ready.load();
+    const auto status = M::status();
+    const char* message = "probe_copies_off";
+    if (phase == M::Phase::paused)
+    {
+        if (status.seconds_remaining) message = "probe_copies_countdown";
+        else switch (status.reason)
+        {
+            case M::Reason::system: message = "probe_copies_system"; break;
+            case M::Reason::image: message = "probe_copies_image"; break;
+            case M::Reason::device: message = "probe_copies_device"; break;
+            default: message = "probe_copies_unknown"; break;
+        }
+    }
+    else if (phase == M::Phase::recovering)
+        message = ready && status.recently_used ? "probe_copies_restoring_active" : "probe_copies_restoring";
+    else if (phase == M::Phase::active)
+        message = !ready ? "probe_copies_waiting" :
+            status.recently_used ? "probe_copies_active" : "probe_copies_ready";
+    LLStringUtil::format_map_t args;
+    args["[COUNT]"] = std::to_string(ready);
+    args["[SECONDS]"] = std::to_string(status.seconds_remaining);
+    getChild<LLTextBox>("probe copy status")->setValue(getString(message, args));
 
     LLFloater::draw();
 }

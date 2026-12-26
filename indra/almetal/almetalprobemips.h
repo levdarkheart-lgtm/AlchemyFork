@@ -10,13 +10,24 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <memory>
+
+class ALMetalTexture;
 
 // Opt-in only. A complete unmodified suffix of the image mip chain is
-// copied on the existing upload command, never on a probe capture.
+// copied on upload or paced texture maintenance, never on a probe capture.
 namespace ALProbeMips
 {
 using U = std::uint64_t;
-inline std::atomic<bool> enabled{false};
+enum class Phase { off, active, paused, recovering };
+inline std::atomic<Phase> phase{Phase::off};
+inline bool tracking() noexcept { return phase.load() != Phase::off; }
+inline bool enabled() noexcept
+{
+    const auto p = phase.load();
+    return p == Phase::active || p == Phase::recovering;
+}
+inline constexpr U copyReservation = 524288;
 inline constexpr unsigned slotCount = 8192;
 // Do not compete for the last quarter of the recommended device budget.
 // Reservation includes pending and retiring allocations. The viewer publishes
@@ -32,12 +43,15 @@ inline thread_local bool ordinary = false;
 struct Scope
 {
     const bool previous = ordinary;
-    explicit Scope(bool eligible) { ordinary = eligible && enabled.load(std::memory_order_relaxed); }
+    // Keep material discovery active across a pause, even though no
+    // reduced textures may be allocated or bound until recovery.
+    explicit Scope(bool eligible) { ordinary = eligible && tracking(); }
     ~Scope() { ordinary = previous; }
     Scope(const Scope&) = delete;
 };
 struct Counters
 {
+    std::atomic<U> ready{}, deferred{}, encoders_using_copies{};
     std::atomic<U> pending{}, retiring{}, slots{}, tables{}, protected_slots{};
     std::atomic<U> live{}, high{}, created{}, refused{}, retired{}, invalidated{}, evicted{}, failed{};
 };
@@ -85,5 +99,27 @@ inline bool sensitive(const Batch& b) noexcept
     return false;
 }
 
+// Only the viewer main thread advances the policy and reads the status.
+// Upload workers and Metal callbacks observe phase and headroom atomically.
+enum class Reason { none, system, image, device, unavailable };
+struct Memory
+{
+    double image_mib, target_mib, device_mib, recommended_mib;
+    U free_kib, minimum_mib;
+    bool system_low;
+};
+struct Status
+{
+    Reason reason = Reason::none;
+    unsigned seconds_remaining = 0;
+    bool recently_used = false;
+};
+inline constexpr U stableSeconds = 30;
+inline constexpr U refillIntervalUs = 50000;
+void configure(bool requested) noexcept;
+Status status() noexcept;
+// Returns true only for a paced attempt to restore one eligible image.
+bool update(U now_us, const Memory& sample) noexcept;
+std::shared_ptr<ALMetalTexture> nextDeferred() noexcept;
 void release() noexcept;
 }

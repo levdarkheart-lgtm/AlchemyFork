@@ -438,7 +438,7 @@ TEST_CASE("almetal: guarded forward samples the same alias and restores original
             SKIP("Requires the owned resource plan");
         struct Cleanup { ~Cleanup() { M::release(); } } cleanup;
         M::headroom = 2ULL << 30;
-        M::enabled = true;
+        M::configure(true);
         const auto initial=M::stats.live.load();
         ALMetalTextureDescriptor d;
         d.width=d.height=512;

@@ -492,6 +492,54 @@ void LLViewerTexture::initClass()
     LLImageGL::sDefaultGLTexture = LLViewerFetchedTexture::sDefaultImagep->getGLTexture();
 }
 
+namespace
+{
+const char* probePressureReason(ALProbeMips::Reason reason)
+{
+    using Reason = ALProbeMips::Reason;
+    switch (reason)
+    {
+        case Reason::system: return "low system or process memory";
+        case Reason::image: return "texture target exceeded";
+        case Reason::device: return "Metal working set exceeded";
+        case Reason::unavailable: return "memory reading unavailable";
+        case Reason::none: return "none";
+    }
+    return "unknown";
+}
+
+void updateProbeImages(const ALProbeMips::Memory& memory)
+{
+    namespace M = ALProbeMips;
+    const auto before = M::phase.load();
+    const bool restore = M::update(LLFrameTimer::getTotalTime(), memory);
+    const auto after = M::phase.load();
+    if (after != before)
+    {
+        const bool paused = after == M::Phase::paused;
+        const bool recovering = after == M::Phase::recovering;
+        const auto snapshot = LLMemory::getMemoryBudgetSnapshot();
+        const char* reason = paused ? probePressureReason(M::status().reason) :
+            before == M::Phase::paused ? "sustained headroom" :
+            recovering ? "deferred upload" : "recovery queue drained";
+        LL_INFOS("MetalMemory") << "Guarded probe images "
+            << (paused ? "paused" : recovering ? "recovering" : "enabled")
+            << ", reason=" << reason
+            << ", image_mib=" << memory.image_mib << ", target_mib=" << memory.target_mib
+            << ", device_mib=" << memory.device_mib << ", budget_mib=" << memory.recommended_mib
+            << ", available_mib=" << memory.free_kib / 1024.0
+            << ", minimum_mib=" << memory.minimum_mib
+            << ", os_available_kib=" << snapshot.os_available_kb.value()
+            << ", process_headroom_kib=" << snapshot.process_headroom_kb.value()
+            << ", ready=" << M::stats.ready.load() << ", deferred=" << M::stats.deferred.load()
+            << ", retiring_bytes=" << M::stats.retiring.load()
+            << ", refused_total=" << M::stats.refused.load()
+            << ", failed_total=" << M::stats.failed.load() << LL_ENDL;
+    }
+    if (restore) LLImageGL::restoreProbeImage(ALNativeFrameBudget::instance());
+}
+}
+
 //static
 void LLViewerTexture::updateClass()
 {
@@ -553,17 +601,11 @@ void LLViewerTexture::updateClass()
 
     bool is_sys_low = isSystemMemoryLow();
     bool is_low = is_sys_low || over_pct > 0.f;
-    if (ALProbeMips::enabled)
+    if (ALProbeMips::tracking())
     {
-        // Image policy, process headroom and the Metal working set are
-        // independent limits. Fail closed for the rest of this session.
         const auto free = LLMemory::getMemoryBudgetSnapshot().effective_available_kb.value();
-        const auto spare = std::clamp<double>(target - used, 0., 1048576.);
-        if (is_low || !free || !std::isfinite(spare))
-            ALProbeMips::release();
-        else
-            ALProbeMips::headroom = std::min<std::uint64_t>(
-                std::uint64_t(spare * 1048576.), std::uint64_t(free) * 1024);
+        updateProbeImages({used, target, usage.global_pressure_mb, usage.global_budget_mb,
+                           free, min_free_main_memory(), is_sys_low});
     }
 
     // Keep the independently scoped operands observable without per-frame
@@ -602,6 +644,10 @@ void LLViewerTexture::updateClass()
             << ", process_headroom_mib=" << memory.process_headroom_kb.value() / 1024.0
             << ", effective_free_mib=" << memory.effective_available_kb.value() / 1024.0
             << ", low_threshold_mib=" << low_threshold.value()
+            << ", probe_enabled=" << ALProbeMips::enabled()
+            << ", probe_ready=" << ALProbeMips::stats.ready.load()
+            << ", probe_deferred=" << ALProbeMips::stats.deferred.load()
+            << ", probe_encoders_using_copies=" << ALProbeMips::stats.encoders_using_copies.load()
             << ", discard_bias_before=" << sDesiredDiscardBias
             << LL_ENDL;
     }

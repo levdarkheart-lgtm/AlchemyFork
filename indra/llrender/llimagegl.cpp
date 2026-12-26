@@ -1948,6 +1948,36 @@ bool LLImageGL::uploadMetalTextureRegion(ALMetalCommandBuffer& command_buffer,
     return true;
 }
 
+void LLImageGL::restoreProbeImage(ALNativeFrameBudget& budget)
+{
+    auto* device = LLImageGL::getMetalDevice();
+    if (!device) return;
+    const auto plan = budget.snapshot();
+    // Maintenance can normally force progress to *reduce* pressure. Refilling
+    // is optional and must not consume that escape hatch.
+    if (!plan.initialized || plan.draining || plan.memory_pressure || plan.maintenance_in_flight)
+        return;
+    auto source = ALProbeMips::nextDeferred();
+    if (!source || source->nativeDevice() != device->nativeHandle()) return;
+    try
+    {
+        auto credit = budget.tryAcquire(ALNativeFrameBudget::Work::native_maintenance,
+                                        ALProbeMips::copyReservation).credit;
+        if (!credit) return;
+        auto command = device->makeCommandBuffer("Alchemy guarded probe recovery");
+        if (!command || !command->retainUntilCompletion(credit) ||
+            !command->retainUntilCompletion(source))
+        {
+            ++ALProbeMips::stats.failed;
+            return;
+        }
+        if (source->prepareProbeMips(*device, *command, source, ALMetalTexture::ProbeWork::restore) &&
+            !command->commit())
+            ++ALProbeMips::stats.failed;
+    }
+    catch (const std::bad_alloc&) { ++ALProbeMips::stats.failed; }
+}
+
 bool LLImageGL::generateMetalMipmaps(ALMetalCommandBuffer& command_buffer)
 {
     ALMetalTexture* texture = metalTextureForUpload();
@@ -1969,8 +1999,9 @@ bool LLImageGL::generateMetalMipmaps(ALMetalCommandBuffer& command_buffer)
         LL_WARNS("Metal") << "Could not generate LLImageGL Metal mipmaps: " << error << LL_ENDL;
         return false;
     }
-    if (ALProbeMips::enabled && sImageMetalDevice)
-        texture->prepareProbeMips(*sImageMetalDevice, command_buffer);
+    if (ALProbeMips::tracking() && sImageMetalDevice)
+        texture->prepareProbeMips(*sImageMetalDevice, command_buffer,
+                                  mUploadInFlight ? mPendingMetalTexture : mMetalTexture);
     return true;
 }
 
