@@ -1,6 +1,6 @@
 # Issue 104 — conservative behind-eye light rejection
 
-[Issue 104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) implements
+[Issue 104](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/104) implements
 the first owner-selected performance repair from PPD-833. The owner authorizes
 starting on 12 December 2026 after the completed Main69883 profile and independent
 review. This scope removes proven noncontributing lights; wider eye-crossing

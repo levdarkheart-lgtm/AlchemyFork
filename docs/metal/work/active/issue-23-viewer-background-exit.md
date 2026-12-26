@@ -1,7 +1,7 @@
 # Issue 23 — viewer remains in background after exit
 
 - State: complete for the reported shutdown incident; owner-verified on 69675.
-- Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23
+- Tracker: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/23
 - Defects: PPD-653 recurrence; PPD-684/685 source repairs; PPD-686 diagnostic label.
 - Base: main `09e84e3d4cf7363d5903145bdf47ed96b5b69c81`.
 - Current runtime source: `1ef9e0e83a1464bf37b38ea02d055d60c7b3bf55`; failed 69672 source b0abdf394e retained below.

@@ -8,8 +8,8 @@ same project previously distributed as Alchemy Metal. Your existing settings
 and saved logins use the same local profile. Quit the old viewer before
 opening Rezium Viewer.
 
-Downloads, source code and issue reports remain at
-[AlchemyFork](https://github.com/levdarkheart-lgtm/AlchemyFork).
+Find downloads, source code and issue reports in the
+[ReziumViewer repository](https://github.com/levdarkheart-lgtm/ReziumViewer).
 
 ## Installation
 

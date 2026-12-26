@@ -1,7 +1,7 @@
 # Issue76 — Voice channel lifetime, dispatch and P2P calls
 
 Status: combined native integration passed; owner voice acceptance pending.
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/76. Register:
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/76. Register:
 PPD-784, maintained by the batch integrator; automated results do not close it.
 
 Base: main `985b21e751137411656837959a3af9ec63f6c948`;

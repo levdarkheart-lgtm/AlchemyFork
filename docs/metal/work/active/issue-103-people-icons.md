@@ -1,6 +1,6 @@
 # Issue #103 — People icons stay on the placeholder
 
-[Issue #103](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/103) and PPD-832 track the owner report from 2026-12-11. The investigation branch starts at main `1dd825427fa5bec5f3b6495d7de671218fa0e3be`.
+[Issue #103](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/103) and PPD-832 track the owner report from 2026-12-11. The investigation branch starts at main `1dd825427fa5bec5f3b6495d7de671218fa0e3be`.
 
 ## Live observation
 

@@ -21,7 +21,7 @@ or product/release completion is claimed.
 
 ## Excluded scope
 
-The immutable [review checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/tree/a6089d691c113b9e6bc66a09f6b65b020e70960f)
+The immutable [review checkpoint](https://github.com/levdarkheart-lgtm/ReziumViewer/tree/a6089d691c113b9e6bc66a09f6b65b020e70960f)
 retains all research evidence and failed attempts. Its newly added native frame,
 command, input, presentation, memory and admission diagnostics, extended quiet
 capture limits, HTTP age histogram/timestamps, metric manifest and Python analysis
@@ -31,7 +31,7 @@ adoption-order experiment is introduced. Research-only scripts are not future ta
 on the production queue.
 
 The [audit](register-truth-audit-20261122.md) preserves original reconciliation counts
-and individual evidence gaps. The [full review report](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md)
+and individual evidence gaps. The [full review report](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md)
 is evidence, not the current production feature map. The actual HTTP comparisons
 show lower publication→handler age under unequal live populations; they do not
 establish whole-loading/FPS improvement. Increasing the main-group limit worsened

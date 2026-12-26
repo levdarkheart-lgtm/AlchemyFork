@@ -1,7 +1,7 @@
 # Issue #78 — bound glTF helper references
 
-[Issue #78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78), parent
-[intake #74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74), PPD-786.
+[Issue #78](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/78), parent
+[intake #74](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/74), PPD-786.
 Status: locally implemented; fixed-source ASan/UBSan verification passed;
 canonical native build/app qualification passed; owner acceptance remains pending.
 

@@ -4,7 +4,7 @@
 Deliver Rezium Viewer as a usable, performant Second Life viewer that users can
 build from source on **ARM64 macOS with native Metal rendering**. Preserve the
 functionality of upstream Alchemy Viewer’s **open-source** macOS build.
-Keep the source in `levdarkheart-lgtm/AlchemyFork`. Use Codex and frontier
+Keep the source in `levdarkheart-lgtm/ReziumViewer`. Use Codex and frontier
 models as the principal engineering resource without requiring the owner to
 direct each subsystem or approve a sequence of experimental phases.
 

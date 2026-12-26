@@ -61,8 +61,8 @@ native viewer branch:
 
 ```sh
 git clone --branch main --recurse-submodules \
-  https://github.com/levdarkheart-lgtm/AlchemyFork.git
-cd AlchemyFork
+  https://github.com/levdarkheart-lgtm/ReziumViewer.git
+cd ReziumViewer
 git rev-parse HEAD
 ```
 

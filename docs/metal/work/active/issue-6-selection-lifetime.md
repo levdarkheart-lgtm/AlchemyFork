@@ -1,6 +1,6 @@
 # Issue #6 — Deferred selection-node reclamation
 
-[GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6) · PPD-649.
+[GitHub #6](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/6) · PPD-649.
 Application source `45cc38fbe0911245e7986fa4294c7bfdf68156bb` includes the
 initial adaptation `6ee197107a` of
 [Second Life fba3e9b0d04e](https://github.com/secondlife/viewer/commit/fba3e9b0d04e5f57b0df964bd22948d0ef17f5a1)

@@ -193,7 +193,7 @@ No tutorial is currently available.
    icon="alertmodal.tga"
    name="BadInstallation"
    type="alertmodal">
- An error occurred while updating [APP_NAME].  Please [https://github.com/levdarkheart-lgtm/AlchemyFork/releases download the latest version] of the Viewer.
+ An error occurred while updating [APP_NAME].  Please [https://github.com/levdarkheart-lgtm/ReziumViewer/releases download the latest version] of the Viewer.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"
@@ -4434,7 +4434,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 You can either check your Internet connection and try again in a few minutes, click Help to view the [SUPPORT_SITE], or click Teleport to attempt to teleport home.
     <url option="1" name="url">
 
-			https://github.com/levdarkheart-lgtm/AlchemyFork/issues
+			https://github.com/levdarkheart-lgtm/ReziumViewer/issues
     </url>
     <form name="form">
       <button
@@ -4462,7 +4462,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 
 You can either check your Internet connection and try again in a few minutes or click Help to view the [SUPPORT_SITE].
     <url option="1" name="url">
-			https://github.com/levdarkheart-lgtm/AlchemyFork/issues
+			https://github.com/levdarkheart-lgtm/ReziumViewer/issues
     </url>
     <form name="form">
       <button
@@ -4955,7 +4955,7 @@ Finished download of raw terrain file to:
    name="RequiredUpdate"
    type="alertmodal">
 Version [VERSION] is required for login.
-Please download the latest version from https://github.com/levdarkheart-lgtm/AlchemyFork/releases
+Please download the latest version from https://github.com/levdarkheart-lgtm/ReziumViewer/releases
     <tag>confirm</tag>
     <usetemplate
      name="okbutton"

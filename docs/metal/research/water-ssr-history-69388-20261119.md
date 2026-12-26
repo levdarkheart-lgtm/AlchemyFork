@@ -212,7 +212,7 @@ final indra tree326ad879fe933432fc6e03f0e1e1437345098d3e, exactly candidate69390
 ## Publication observed
 
 Normal push to codex/apple-silicon-metal exits0, advancing af72868396 to
-[a58725784148412bacab1b218da79a8c04ea5fe2](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/a58725784148412bacab1b218da79a8c04ea5fe2).
+[a58725784148412bacab1b218da79a8c04ea5fe2](https://github.com/levdarkheart-lgtm/ReziumViewer/commit/a58725784148412bacab1b218da79a8c04ea5fe2).
 Independent git ls-remote returns that exact head; main remains65c39b7bad.
 The normal merge retains published560bdf checkpoint ancestry, all six historical
 research notes and its completion-ledger addendum. Only current-state documents

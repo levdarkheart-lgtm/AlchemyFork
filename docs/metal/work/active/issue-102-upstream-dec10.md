@@ -1,6 +1,6 @@
 # Issue #102 — Selected upstream viewer fixes
 
-- [Tracker](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102)
+- [Tracker](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102)
 - Baseline `935d2e71358f389d3a9fd18e9cdf64a8809c002a`
 - Integration branch `codex/issue-102-upstream-dec10`
 - Apple M1 Max, ARM64 macOS 27.2.1

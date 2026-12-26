@@ -11,7 +11,7 @@ Authenticated actor levdarkheart-lgtm dispatches tag-release.yaml on main at
 alpha_number12, channelAlchemy Native Preview, publishtrue. release_tag is empty
 so the workflow derives the versioned alpha tag from the selected source.
 
-The CLI exits0 and returns [run47313243600](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/47313243600).
+The CLI exits0 and returns [run47313243600](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/47313243600).
 Private dispatch.json retains exact argv and result. This proves dispatch
 acceptance, not build/package/publication success. No subsequent run monitoring
 or release-completion claim is assigned.

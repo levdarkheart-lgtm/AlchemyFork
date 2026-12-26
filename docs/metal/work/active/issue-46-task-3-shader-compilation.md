@@ -119,7 +119,7 @@ underartifacts/metal/issue-46-mirror-cache-20261203.
 
 **Historical owner stop — 2026-12-02:** paused at that time. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
 
-Historical status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+Historical status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/46).
 This task is independently updateable; Task 2 is the current investigation priority.
 
 ## Qualified local candidate69825

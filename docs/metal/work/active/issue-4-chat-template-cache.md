@@ -1,6 +1,6 @@
 # Issue #4 — Layered chat templates and ordered XML copies
 
-[GitHub #4](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/4) · PPD-647.
+[GitHub #4](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/4) · PPD-647.
 Integration base `748fd4c0b2` and shared defect checkpoint `b61996b812`.
 Application source `43b926cf6a495126f2dcf16d139ddb0f69a77603`.
 

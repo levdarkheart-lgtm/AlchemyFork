@@ -1,6 +1,6 @@
 # Issue171 — Lightbox Tab traversal
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171. PPD873.
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/171. PPD873.
 Baseline fetched origin/main ee1586cc0da7b6923556e6504ec311fee95cb066; isolated
 branch codex/issue-171-lightbox-tab. Existing accepted main behavior is preserved;
 the failed quit-policy candidate and unrelated sky investigation are excluded.
@@ -168,7 +168,7 @@ independently verified as levdarkheart-lgtm for that authorized workflow action.
 
 ## Main merge and Alpha30 dispatch completed
 
-Owner-authorized [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merges exact headaa38933a4e4e63dd6e2a4253a9bab1b889031912
+Owner-authorized [PR174](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/174) merges exact headaa38933a4e4e63dd6e2a4253a9bab1b889031912
 into unchanged based7f74850b8 as a5e0d361edfd88a826139146518ca54bc15970af.
 The expected-head guard was used. Prospectivef4807b9a0f and final merge trees equal
 reviewed head39441e4a691648073b0350c2c8bbb0328e52261f. Final cleanup retains
@@ -182,7 +182,7 @@ check is called passed and no required protection is bypassed. Issue171 closes
 for the shipped scope; PPD873 retains unreported owner interactive verification.
 
 One explicitly owner-authorized manual release dispatch succeeds at00:31:04UTC:
-[Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088), status queued. Inputs: immutable
+[Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/51208942088), status queued. Inputs: immutable
 source_ref=a5e0d361edfd88a826139146518ca54bc15970af, alpha_number=30,
 release_tag=26.4.0.70304-alpha30, channel=Alchemy Native Preview, publish=true;
 workflow refmain resolves to the same SHA. CLI actor is levdarkheart-lgtm. Existing

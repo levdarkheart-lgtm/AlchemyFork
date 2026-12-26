@@ -1,6 +1,6 @@
 # Issue141 — combined club CPU candidate
 
-Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/141
+Tracking: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/141
 
 Owner requests one grouped implementation and one subsequent club CPU/GPU comparison, rather than separate live measurements. Local commits only; no code push, PR, merge or release is authorized. The existing Shadow View Overlap switch remains default OFF.
 
@@ -484,7 +484,7 @@ acceptance state differ. Owner approval is scoped to this tested stack, not a
 claim of whole-product release qualification or causal FPS improvement.
 
 Newer unbuilt CPU preparation work is preserved separately and tracked by
-[Issue142](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/142). It is not in
+[Issue142](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/142). It is not in
 this promotion. Preparation branches/local source remain intact for continuation.
 The canonical21 focused/API/GPU and app gates pass; the full838run's12baseline
 failures/1skip remain explicit. No raw captures/private evidence are uploaded.

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
 - name: Rezium Viewer issues and diagnostic guidance
-  url: https://github.com/levdarkheart-lgtm/AlchemyFork#contributor-map
+  url: https://github.com/levdarkheart-lgtm/ReziumViewer#contributor-map
   about: Check retained issue identities and sanitize evidence before sharing it.
 - name: Upstream Alchemy community
   url: https://discordapp.com/invite/KugCgs6
-  about: For upstream Alchemy discussions. Report Rezium Viewer bugs in AlchemyFork.
+  about: For upstream Alchemy discussions. Report Rezium Viewer bugs in this repository.

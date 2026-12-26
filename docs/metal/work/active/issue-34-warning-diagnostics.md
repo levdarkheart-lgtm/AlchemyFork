@@ -1,6 +1,6 @@
 # Issue34 — bounded startup and scene warning attribution
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/34
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/34
 
 Base: current main `fcb7203506aa344399bf2c9fe9152e38240c5847`.
 Integration branch: `codex/issue-34-tested-fixes`, from current mainfcb7203506.
@@ -408,7 +408,7 @@ instrumentation/debug addition made during this work. Owner explicitly keeps311,
 no additional approval is requested.
 
 Remote main stillfcb7203506; connected actor/repository verified as
-levdarkheart-lgtm/AlchemyFork. New clean integration branch
+levdarkheart-lgtm/ReziumViewer. New clean integration branch
 codex/issue-34-tested-fixes starts directly there, preserving the original private
 diagnostic branch/c68ac578 and all local app/log/symbol/input evidence. No
 investigative commit history is selected for publication. The shipping delta is
@@ -480,7 +480,7 @@ authority. No skill edit is bundled into the native repair PR.
 
 ## Published repairs and direct-main workflow maintenance
 
-PR37 https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37 merged clean head
+PR37 https://github.com/levdarkheart-lgtm/ReziumViewer/pull/37 merged clean head
 9e7a14e39669f8bc1e0f34e1eb51de268d0fc5b2 as main
 d0994ddb37b13aea3f6b1931973af747e984355f. Expected-head guard used. Immediately
 before merge, API main remainedfcb, no required checks/rulesets, prospective
@@ -516,8 +516,8 @@ and remote-head receipts retain the final direct-main identity without another P
 
 Owner explicitly requests PR40 main merge and issue34 closure. Signal691,718
 and qualification730 are owner-verified on69730/e562. Unresolved skin311 is
-carried into open [issue41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41);
-early sound697/719 into open [issue42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
+carried into open [issue41](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/41);
+early sound697/719 into open [issue42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42).
 Their PPD IDs/history and concrete next actions remain open. No missing-content,
 math, sound, logger or broad quality repair is inferred from this tracker split.
 The [signal ledger](issue-34-signal-handler.md) records guarded integration.

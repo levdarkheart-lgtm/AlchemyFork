@@ -579,7 +579,7 @@ added latency/cost and host per-frame allocations remain as recorded above.
 
 Owner explicitly requests this experiment retained with defaultOff and menu
 enable control, combined with the reviewed pool defaults and merged to main.
-[PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126) preserves the
+[PR126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126) preserves the
 fdc5e36d43 implementation/callback repair and separately owned pool/sharpening
 lineage. Root audited shared conflicts and set the one current interpolation
 preferenceOff for the next launch, preserving all unrelated settings. Existing

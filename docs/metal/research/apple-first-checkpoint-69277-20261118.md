@@ -7,7 +7,7 @@ performance, loading and stability acceptance remain partial. It does not author
 publishing a release, merging the default branch or pushing future repairs.
 
 Checkpoint branch: `codex/apple-first-checkpoint-69277-20261118` in
-[levdarkheart-lgtm/AlchemyFork](https://github.com/levdarkheart-lgtm/AlchemyFork).
+[levdarkheart-lgtm/ReziumViewer](https://github.com/levdarkheart-lgtm/ReziumViewer).
 The new branch preserves the integrated local history through
 `d87f9aced63cb8903f0e9abbdef72f7beff5ba8f` and adds the previously untracked dated
 research notes and this recovery record. The actual remote commit ID must be

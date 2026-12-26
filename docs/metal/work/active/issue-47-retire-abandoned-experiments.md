@@ -26,10 +26,10 @@ watch remain mandatory if a live run is needed. Native AA, GTAO and parked43 sta
 separate. Current acceptance and integration receipts supersede historical
 pending-owner/no-merge statements below.
 
-[Issue47](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47) retains the
+[Issue47](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47) retains the
 publication/expected-head PR merge receipt and resulting main SHA.
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47
 Historical completion baseline: `bf9890945b89de3e91004ac4cd9feec8e5e1a9c6` (before accepted51/52).
 Includes accepted PR48 `47937802ee6a1d4c1ee5f79d49afb010a2ccd381` and owner-authorized
 PR50 texture retry repair. Baseline indra: `cbea3e7d43d2c85a40495f50ad945f21b6fe9cf3`.
@@ -297,7 +297,7 @@ pending; PPD610, Native AA, GTAO and parked43 stay separate.
 ## Review handoff
 
 The sanitized inventory, exact baseline/candidate, verification results and
-remaining observations are published in the [issue47 body](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47)
+remaining observations are published in the [issue47 body](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47)
 at2026-12-04 12:34:57UTC. Findings are not restricted to local evidence. No47
 implementation source or private captures/logs are uploaded. Documentation/index
 and diff checks pass after the completed log review; required51-file harness
@@ -423,7 +423,7 @@ Known HTTP warnings remain separate; one entire-texture completion warning is
 registered as reported PPD780 without a decode/visual/cause claim.
 
 The separate [issue51 ledger](issue-51-pipeline-archive-save.md) and public
-[issue51](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/51) retain779's
+[issue51](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/51) retain779's
 negative SDK/actual-archive controls and private uncompiled failure-evidence
 proposal. No speculative cache policy change is included. Source remains local;
 sanitized findings are published to47/51. Required scoped implementation and

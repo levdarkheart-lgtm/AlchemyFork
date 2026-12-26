@@ -1,7 +1,7 @@
 # Issue 29 — reusable Alchemy issue workflow
 
 - State: validated local workflow integrated with published main; owner explicitly authorizes branch push, main merge and issue closure; root publication is next.
-- Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/29
+- Tracker: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/29
 - Base: root-assigned `origin/main` at `7fa2aaf558790bd7a742ee00a28356fa7f87ba05`; both HEAD and remote-tracking ref observed at that SHA before edits.
 - Branch: `codex/issue-29-issue-workflow`.
 - Worktree: `/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-29-issue-workflow`.

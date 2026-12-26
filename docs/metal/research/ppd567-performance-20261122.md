@@ -64,7 +64,7 @@ view/page matrix. Its API/Shader Validation run passes3,805assertions/1case on
 2026-11-22. The first attempt failed the fixture's water-haze ordering contract;
 clearing the water marker only for its alpha-only reference corrects that setup.
 These new results do not retroactively expand the original12-case run's coverage.
-The retained production test correction is separate from added diagnostics and study tools, which remain [review-branch evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md). Current owner/build state is governed by the [canonical ledger](../work/active/metal-port.md).
+The retained production test correction is separate from added diagnostics and study tools, which remain [review-branch evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md). Current owner/build state is governed by the [canonical ledger](../work/active/metal-port.md).
 
 The tool suite passes 185 tests with one optional retained-fixture integration
 skipped. Initial Python environments lacked PyYAML or NumPy; both failed runs are

@@ -16,7 +16,7 @@ The full stationary and motion/stop matrix is collected and coverage-checked:
 Both actual scene transitions also have arrival/loading recordings. No fresh Home
 arrival/loading phase was retained; old pre-crash Home data is excluded. No new
 cold-start or all-possible-workload claim follows. This is the current evidence
-checkpoint for [issue #46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46),
+checkpoint for [issue #46](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/46),
 which remains open for the focused investigations below.
 
 ## Matched configuration and actual coverage

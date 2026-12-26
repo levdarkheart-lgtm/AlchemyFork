@@ -1,6 +1,6 @@
 # Long-session scene loading — 21 December 2026
 
-Source1cbad870fd33588c139da10cbcb08aab41db7549; [Issue157](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/157).
+Source1cbad870fd33588c139da10cbcb08aab41db7549; [Issue157](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/157).
 This is a check of the owner's existing session, not a matched before/after
 performance experiment. No cache or viewer setting was changed.
 

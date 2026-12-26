@@ -8,7 +8,7 @@ The former port and transition branches remain historical source references.
 
 ## Package names
 
-GitHub releases and tags stay in `levdarkheart-lgtm/AlchemyFork`. The manual
+GitHub releases and tags are in `levdarkheart-lgtm/ReziumViewer`. The manual
 workflow defaults to the `Rezium Viewer` channel, producing `Rezium Viewer.app`
 in `Rezium-Viewer-<tag>-macos-arm64.zip`. The examples below use a separate
 `Rezium Viewer Review` channel for local and hosted package checks. The ZIP
@@ -85,7 +85,7 @@ The manual workflow accepts:
 After the owner authorizes the particular remote operation, a package-only run is:
 
 ```sh
-gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork \
+gh workflow run tag-release.yaml --repo levdarkheart-lgtm/ReziumViewer \
   --ref REVIEWED_WORKFLOW_REF -f source_ref=FULL_SOURCE_SHA \
   -f alpha_number=N -f channel='Rezium Viewer Review' -F publish=false
 ```
@@ -102,7 +102,7 @@ format; a new stable-channel scheme needs its own reviewed version policy.
 
 The successful hosted Alpha9 run is historical proof of the preceding release
 workflow, not a result for these changed definitions:
-[run 46081361440](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46081361440),
+[run 46081361440](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46081361440),
 source `63779df8beae1a81b3433b5e9e17ff9082899121`, successful job
 `Build and publish native macOS ARM64`. It built the app and ran Python/source/
 package checks; it did **not** execute C++/GPU regression suites.

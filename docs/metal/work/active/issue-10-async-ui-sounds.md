@@ -1,6 +1,6 @@
 # Issue #10 — Asynchronous decoded sound reads and notification residency
 
-[GitHub #10](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/10) and
+[GitHub #10](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/10) and
 PPD-644. Review branch `codex/issue-10-async-ui-sounds` starts at
 `7d0a05a05d041908722292e13980a57a04ee51d7` on `codex/apple-silicon-metal`.
 

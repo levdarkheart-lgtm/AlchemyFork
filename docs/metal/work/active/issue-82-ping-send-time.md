@@ -1,7 +1,7 @@
 # Issue #82 — simulator ping send timestamp
 
-[Issue #82](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/82), parent
-[intake #74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74), PPD-790.
+[Issue #82](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/82), parent
+[intake #74](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/74), PPD-790.
 Status: focused CPU and combined canonical native build/app checks passed;
 owner acceptance remains pending.
 This corrects RTT measurement. No reduced network latency or FPS claim is made.

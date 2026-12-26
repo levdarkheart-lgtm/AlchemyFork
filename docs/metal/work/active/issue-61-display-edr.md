@@ -8,8 +8,8 @@ Status: local review candidate69818; source/native/live qualification complete a
 
 ## Baseline and ownership
 
-Owner selects the HDR item in [roadmap 57](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/57):
-[issue 61](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/61).
+Owner selects the HDR item in [roadmap 57](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/57):
+[issue 61](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/61).
 Fresh isolated branch `codex/issue-61-display-edr` starts at exact fetched main
 `7101b076afacf38242df26d15cb73d31b70e45ab`, including accepted PR 84. The rejected
 issue-58 consumer is not included. Its separate local report uses PPD-793;

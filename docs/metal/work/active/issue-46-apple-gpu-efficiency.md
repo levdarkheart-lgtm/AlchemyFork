@@ -391,7 +391,7 @@ graphics-source audit scans3660files with0blocking findings/0errors; source
 policy does not establish runtime GPU usage. Final harness and whitespace checks
 pass. No private captures or raw viewer logs are staged.
 
-[PR48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48) publishes the
+[PR48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48) publishes the
 accepted implementation and source-pinned findings. The owner explicitly
 requests this main merge. Remote main e05edc92 remains the qualified base;
 its branch is unprotected and repository rulesets are empty. Hosted native and

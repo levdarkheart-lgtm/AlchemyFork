@@ -1,6 +1,6 @@
 # Issue26 — underwater temporal reconstruction
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/26
 Base: current origin/main `1c9976b6773ffc5609ef8bb95ac23197d68806a2`.
 Branch: `codex/issue-26-underwater-temporal`, isolated sibling worktree.
 
@@ -14,7 +14,7 @@ publication receipts are already merged through PRs 44/45 into main
 `codex/issue-43-underwater-temporal-flicker` branch was created from that main
 baseline with no unmerged implementation.
 
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) stays open
+[Issue 43](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43) stays open
 as parked backlog only. The owner will explicitly return if further work is
 wanted. PPD-733 is deferred; its evidence and possible proof criteria are reference
 material, not an automatic next task. PPD-731/732/734/735/736 are owner-dismissed
@@ -34,8 +34,8 @@ issues are preserved and are not closed by this session cleanup.
 
 The owner accepts the implemented underwater feature and non-Temporal 69783 scene
 rendering, and explicitly authorizes pushing this existing branch, merging its
-implemented source and closing [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
-as implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) is merged: approved
+implemented source and closing [issue 26](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/26)
+as implemented. [PR 44](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/44) is merged: approved
 head f3a13e4b1c352cee482c40386505b5b89648e550 passed the expected-head guard,
 and the actual main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f.
 The API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open.
@@ -43,7 +43,7 @@ The pushed origin/codex/issue-26-underwater-temporal branch is retained.
 Hosted CI was queued/in progress at merge, with no branch protection rules or
 required gates; no hosted CI pass is claimed. Local tests keep their recorded scope.
 
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
+[Issue 43](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43) remains open
 for the residual waterline and underwater Temporal/Aurora flicker under PPD-733.
 Its [short ledger](issue-43-underwater-temporal-flicker.md) is parked reference material;
 there is no active next action unless the owner explicitly returns.
@@ -1828,7 +1828,7 @@ Final local five-doc index/harness/whitespace checks save this coherent conclusi
 ## Owner-approved publication checkpoint and open issue 43
 
 Root's duplicate checks find only issue 26 for the implemented scope and no
-existing matching residual issue. Root creates [issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43),
+existing matching residual issue. Root creates [issue 43](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43),
 which remains open for waterline artifacts and underwater Temporal/Aurora flicker.
 The owner explicitly authorizes pushing the existing issue branch, merging the
 implemented source and closing issue 26 as implemented. That accepts the feature
@@ -1859,7 +1859,7 @@ added. Only canonical documentation/index paths change in this checkpoint.
 
 ## Observed publication receipt — 2026-12-01
 
-Root pushes the retained issue branch and merges [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44)
+Root pushes the retained issue branch and merges [PR 44](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/44)
 using the expected approved-head guard for f3a13e4b1c352cee482c40386505b5b89648e550.
 The actual main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f.
 The API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open.

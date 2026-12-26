@@ -1,6 +1,6 @@
 # Issue38 — configurable Aurora Temporal sharpening
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/38
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/38
 Base: current main94b3b07c893d53ef5521d7ed748ccd6bed6782c0.
 Branch: codex/issue-38-aurora-sharpening, isolated sibling worktree.
 

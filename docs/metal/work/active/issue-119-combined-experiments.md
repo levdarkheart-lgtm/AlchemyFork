@@ -1,6 +1,6 @@
 # Issue119 — combined owner next-run experiment
 
-[Issue119](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/119): owner asks to retain Half SSAO115, projector batching117 and coarse exposure together and enable all three for the next run. This explicitly supersedes individual3ms screening/defaultOFF requirements for this temporary combined run, not production quality/main acceptance. The coarse meter did not previously exist; owner was told it is being added for this run.
+[Issue119](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/119): owner asks to retain Half SSAO115, projector batching117 and coarse exposure together and enable all three for the next run. This explicitly supersedes individual3ms screening/defaultOFF requirements for this temporary combined run, not production quality/main acceptance. The coarse meter did not previously exist; owner was told it is being added for this run.
 
 ## Identity, opportunity and scope before code
 
@@ -33,7 +33,7 @@ Next: final scoped fixture commit/source-pin, affectedHDR/UI checks and final st
 ## Qualified owner review launch
 
 Final code/source d3d37c6263396141ac8fdb2a3aa990022344de6e, build26.4.0.69922,
-channel Alchemy Native Combined Experiments Review; draft[PR120](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/120). Finalsource delta from e83 is the HDRfinite fixture scope and receipt only; production shader/renderer source is unchanged.
+channel Alchemy Native Combined Experiments Review; draft[PR120](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/120). Finalsource delta from e83 is the HDRfinite fixture scope and receipt only; production shader/renderer source is unchanged.
 
 Canonical configure/build passes; final affected CTests pass HDRfinite1355assertions/2cases, mainlighting86371/10, nativegraphics preferences and presetroundtrip231checks. The six successful initial entries remain applicable to unchanged production code; packaged metallib is byte-identical across e83/final. Initial and reference debug-negative failures remain explicitly retained above; no all-ten-pass claim. API/GPU validation reports Enabled, without validation failure. No private performance harness rounds.
 

@@ -1,6 +1,6 @@
 # Issue #8 — ViewerAsset capability ownership
 
-[GitHub #8](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8) and
+[GitHub #8](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/8) and
 PPD-643. Review branch `codex/issue-8-viewerasset-region` starts at
 `7d0a05a05d041908722292e13980a57a04ee51d7` on `codex/apple-silicon-metal`.
 

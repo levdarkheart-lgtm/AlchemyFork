@@ -1,6 +1,6 @@
 # Issue #19 effective antialiasing and sharpening controls
 
-[GitHub #19](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19)
+[GitHub #19](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/19)
 is tracked as PPD-636. Starting point is approved integration
 `a542a70075bef4b8b1323a01907a7a504f30cb92`; the #18 branch and build 69550
 are preserved.

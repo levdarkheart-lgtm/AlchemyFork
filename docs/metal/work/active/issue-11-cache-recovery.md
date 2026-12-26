@@ -1,6 +1,6 @@
 # Issue #11 — Refused object-cache recovery
 
-[GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11) · PPD-638.
+[GitHub #11](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/11) · PPD-638.
 Review branch `codex/issue-11-cache-recovery`, based on
 `ed653715e5a983314798ba85880b5d713821c1a3` from `codex/apple-silicon-metal`.
 This concerns missing objects and cache convergence. There is no FPS claim.

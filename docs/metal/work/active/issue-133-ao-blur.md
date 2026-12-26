@@ -6,7 +6,7 @@ as history and is superseded by the acceptance/qualification records.
 ## Original experiment plan
 
 Baseline: origin/main e73f046e4cc66c7f758cfef659d0b28d0fad3193.
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/133
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/133
 
 Class 1: retain the reference by default, require byte-identical RG8 on
 both axes, including R, sky and screen edges. Optional bool constant 10
@@ -95,7 +95,7 @@ inputs; final prospective main diff is checked before the authorized merge.
 
 ## Authorized main integration
 
-[PR135](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/135) merged by expected
+[PR135](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/135) merged by expected
 head d810546ba8238012552f715c7889fcf42b4a936a as squash eb06d3a985a74890a468b6174389e3d221412f29.
 Before merge: current base e73f046e4c unchanged, prospective merge5de15257db3b
 application/tools tree equals qualified e230e8bb7c, no conflicts, documentation CI

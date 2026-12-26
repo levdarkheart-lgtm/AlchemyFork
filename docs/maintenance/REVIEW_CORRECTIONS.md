@@ -115,7 +115,7 @@ checkout was `84d726ce6bad12b3c6a3fba6dae6dca8875932ea`, with identical whole tr
 `2305074cc6ad86795caf45e2a2555a0f4eed773d`. The accepted native `indra` tree remains
 `f2a6e493bdff89fe3d337a53dee0278e386578f5`; native sources were clean during analysis.
 
-[PR21](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/21) was normally merged
+[PR21](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/21) was normally merged
 into the maintenance transition at `8b5ac17329b9eff65f4efa324da83b9dacecbe28`.
 Its entire tracked tree equals D. The following requested issue-status/evidence
 follow-up changes documentation only; it preserves qualified viewer, tools,
@@ -124,11 +124,11 @@ from PR21. No published review commit was rewritten and no force push is used.
 
 | Actual hosted check | Conclusion and source |
 | --- | --- |
-| [Documentation/tooling 46308165692](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46308165692) | success; PR checkout 84d above; 267 Python tests / five Linux platform/private-input skips, 51-file harness, strict 3659-file owned-source scan with 0 blockers/scan errors |
-| [Workflow lint 46308165724](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46308165724) | success; actionlint on the same final PR |
-| [Native 46308165659](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46308165659) | success; viewer/Metal library/CPU targets compile; 78/78 CTest entries (67 llcommon, 11 llcorehttp), 0 failures / 420.46s; actual checkout 84d |
+| [Documentation/tooling 46308165692](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46308165692) | success; PR checkout 84d above; 267 Python tests / five Linux platform/private-input skips, 51-file harness, strict 3659-file owned-source scan with 0 blockers/scan errors |
+| [Workflow lint 46308165724](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46308165724) | success; actionlint on the same final PR |
+| [Native 46308165659](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46308165659) | success; viewer/Metal library/CPU targets compile; 78/78 CTest entries (67 llcommon, 11 llcorehttp), 0 failures / 420.46s; actual checkout 84d |
 | Native analysis in that run | 149/149 selected initial .cpp TUs; 9 inherited findings, 0 new, 0 failures/unit errors; exact full Homebrew LLVM 23.1.6 banner, source clean, unchanged baseline |
-| [Artifact-only package 46308174280](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46308174280) | success; exact D checkout; Xcode 26.6 / SDK 26.5 / macOS 26 ARM64 runner; package 26.4.0.69666-alpha10; review-artifact retention succeeds and publication step is skipped (`publish=false`) |
+| [Artifact-only package 46308174280](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46308174280) | success; exact D checkout; Xcode 26.6 / SDK 26.5 / macOS 26 ARM64 runner; package 26.4.0.69666-alpha10; review-artifact retention succeeds and publication step is skipped (`publish=false`) |
 
 Passing CTest entries do not establish the execution of source-internal skipped
 cases; nonverbose current output does not expose that count. No historical count
@@ -144,7 +144,7 @@ Cloud was skipped; no dashboard result is claimed.
 
 ## Package artifact identity and independent readback
 
-[Artifact 15333078506](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46308174280/artifacts/15333078506)
+[Artifact 15333078506](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46308174280/artifacts/15333078506)
 is named `native-review-abaf8996997f04b0fcb3de0d34d9323888fde61b`, 319,617,726 bytes,
 retained until 2026-12-06. It contains the ZIP, checksum and hosted provenance.
 
@@ -175,7 +175,7 @@ These remain exact source-pinned evidence, not runtime, GUI, GPU or performance 
 
 ## Probe closure and remaining promotion boundaries
 
-[PR22](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/22) is closed unmerged.
+[PR22](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/22) is closed unmerged.
 Final head `2d41fe4677d889cffa77d4d1a0a5bf7dde864dd5` / merge
 `025b47726f1d1e5fb85557ae22e47eb5c2d61e1a` changes only root `vcpkg`.
 Run 46308184693 actually selected native validation and passed the exact LLVM

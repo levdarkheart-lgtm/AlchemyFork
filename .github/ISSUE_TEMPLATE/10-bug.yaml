@@ -7,7 +7,7 @@ body:
   attributes:
     value: |
       - Write a descriptive bug title above.
-      - Search [open](https://github.com/levdarkheart-lgtm/AlchemyFork/issues?q=is%3Aopen+label%3Abug+is%3Aissue) bugs to ensure that the issue has not already been identified.
+      - Search [open](https://github.com/levdarkheart-lgtm/ReziumViewer/issues?q=is%3Aopen+label%3Abug+is%3Aissue) bugs to ensure that the issue has not already been identified.
 
 - type: textarea
   attributes:

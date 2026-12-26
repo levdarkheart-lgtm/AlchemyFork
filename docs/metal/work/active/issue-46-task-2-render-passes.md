@@ -35,7 +35,7 @@ collection itself is no longer blocked.738/741 attribution remains open.
 
 **Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
 
-Historical status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+Historical status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/46).
 Owner redirects work to the HUD warning and Apple's documented drill-down after
 the Task1 fresh-observer candidate fails to demonstrate a live benefit.
 

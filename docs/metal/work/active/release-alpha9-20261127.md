@@ -89,7 +89,7 @@ workflow refcodex/apple-silicon-metal, source_ref
 entire indra tree matches owner-acceptedf971; source/executable/shader identities
 of69531remain the accepted reference, not relabelled as the hosted build.
 
-Run [46081361440](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46081361440)
+Run [46081361440](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46081361440)
 is created2026-11-27T23:14:27Z. GitHub observes the expected branch, fullSHA,
 workflow_dispatch event and .github/workflows/tag-release.yaml path; it progresses
 fromqueued toin_progress. No duplicate dispatch is sent. Build, package and

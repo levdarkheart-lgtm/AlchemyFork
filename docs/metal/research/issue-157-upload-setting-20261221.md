@@ -72,7 +72,7 @@ open/unfixed. Owner review of this new candidate precedes publication.
 ## Owner acceptance and publication authorization
 
 After the review viewer launch, the owner explicitly requests main merge,
-GitHub push and release. [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160)
+GitHub push and release. [PR160](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/160)
 promotes this accepted scope. The actual owner session confirms default32 and
 PNJ before world entry and later logs Goodbye with noERROR/FATAL; no manual64
 comparison or additional loading-speed result is inferred. An independent

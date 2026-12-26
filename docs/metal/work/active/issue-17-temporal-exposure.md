@@ -1,6 +1,6 @@
 # Issue #17 — Temporal reconstruction exposure
 
-[GitHub #17](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17) is PPD-634.
+[GitHub #17](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/17) is PPD-634.
 The base is `e9d8fa5a5c33a789d569a32f9cc50b29bcd81e4d` after the approved
 #16 merge. The isolated review checkout and Release cache are reused
 sequentially. Build 69542 and its issue branch are preserved.

@@ -1,6 +1,6 @@
 # Rezium Viewer for Apple silicon
 
-[Issue 187](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/187) tracks the new product name and the first icon proposal, a rezzing metallic cube. The repository stays at AlchemyFork.
+[Issue 187](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/187) tracks the new product name and the first icon proposal, a rezzing metallic cube. The repository was subsequently renamed to `ReziumViewer` under [issue 189](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/189).
 
 ## Scope
 
@@ -20,7 +20,7 @@ Version and face-area CTests passed. The staged app passed 30 source asset check
 ## Documentation
 
 The current guides, contributor instructions and GitHub forms use Rezium Viewer
-for the product and AlchemyFork for the repository. The README explains the
+for the product and `ReziumViewer` for the repository. The README explains the
 shared profile. The package guide distinguishes the preview and review channels.
 References to upstream Alchemy, prior build names, license notices, setting keys,
 diagnostic variables, file paths and target names retain their original meaning.

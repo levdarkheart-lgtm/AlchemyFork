@@ -1,6 +1,6 @@
 # Issue107 — ordinary opaque probe traversal
 
-[Issue107](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/107) follows the
+[Issue107](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/107) follows the
 owner's authorization to try the probe-path optimization and compare it through
 Develop → Render Tests → Frame Profile. This is a bounded enhancement; no defect
 or FPS saving is invented from the existence of a generic path.

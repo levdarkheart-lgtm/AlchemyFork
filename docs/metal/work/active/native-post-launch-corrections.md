@@ -152,7 +152,7 @@ No app launch or upload. Owner-passed f254 binary remains unchanged.
 ## GitHub request and manual handoff
 
 Owner explicitly requests pushing fixed source and triggering the release build.
-Configured origin is private levdarkheart-lgtm/AlchemyFork; use the existing
+Configured origin is private levdarkheart-lgtm/ReziumViewer; use the existing
 codex/apple-silicon-metal branch, no force push/default merge/permission changes.
 Existing dedicated Metal action packages native ARM64 open-source dependencies
 and publishes a prerelease in that private fork. Use Tag a Build with Project,

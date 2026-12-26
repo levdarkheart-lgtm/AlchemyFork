@@ -3,7 +3,7 @@
 ## Scope and identity
 
 - Status: owner-verified; authorized publication/PR merge and issue closure.
-- GitHub: [issue94](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/94).
+- GitHub: [issue94](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/94).
 - Defect: PPD-825. IDs811–824 are already allocated on the separately published issue68 branch; do not reuse them from this older main register marker.
 - Base: current fetched `origin/main` `ff3aae2cdc0c6f7733338cefa661bed401197e0b`.
 - Branch: `codex/issue-94-object-tab-divider`, isolated from unrelated dirty root and published issue68 work.
@@ -68,4 +68,4 @@ Build the source-pinned local candidate, run affected existing UI checks, and vi
 
 ## Final boundary
 
-Publication/closure of the verified two-attribute repair are explicitly authorized. [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the final guarded merge/source receipt; do not restart completed build or owner review from historical instructions. Keep unrelated issue68 implementation/PR93 untouched; only its already-public defect histories are preserved to prevent ID reuse. No new debug instrumentation, shipping helper/test framework, shader or preference is included. No release is requested. Preserve the accepted running candidate while the owner is using it; its existing read-only log watcher remains until normal exit.
+Publication/closure of the verified two-attribute repair are explicitly authorized. [PR95](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/95) and GitHub94 retain the final guarded merge/source receipt; do not restart completed build or owner review from historical instructions. Keep unrelated issue68 implementation/PR93 untouched; only its already-public defect histories are preserved to prevent ID reuse. No new debug instrumentation, shipping helper/test framework, shader or preference is included. No release is requested. Preserve the accepted running candidate while the owner is using it; its existing read-only log watcher remains until normal exit.

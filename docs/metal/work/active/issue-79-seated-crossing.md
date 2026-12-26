@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-- Issue: [#79](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/79), coordinated by [#74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74).
+- Issue: [#79](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/79), coordinated by [#74](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/74).
 - Defect: **PPD-787**, registered by the integration owner before repair. The integrator owns the central register, CURRENT, maintenance work and batch-ledger updates.
 - Starting source: `origin/main` **985b21e751137411656837959a3af9ec63f6c948**, clean isolated branch `codex/issue-79-seated-crossing` in `Alchemy-issue-79-seated-crossing`.
 - Upstream: official Second Life viewer **0c5dfdf5a5aed3b38696865d13440601227ceaa7**, Roger Luedecke, 2 December 2026, “Fix vehicle unseating on region crossings by ignoring outgoing sim kills (#6170)”; co-authored by Andrey Kleshchev. Inspected the exact Git object already fetched for this intake.

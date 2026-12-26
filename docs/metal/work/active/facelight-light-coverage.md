@@ -147,7 +147,7 @@ checksum file's own digest. Same release ID442275652 is updated to new tag
 remains exact9f42. Only old assets737189253/737189252 are deleted, after fresh
 verification of both new assets and their old identities. Final release contains
 exactly the two new assets and retains its published prerelease status.
-https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.68841-alpha4
+https://github.com/levdarkheart-lgtm/ReziumViewer/releases/tag/26.4.0.68841-alpha4
 release-replacement.json records commands/metadata/digests; replacement-verified.
 No Actions dispatch, force/tag retargeting, additional release entry, billing
 change or viewer operation. All temporary jobs exited0 and were removed.

@@ -1,6 +1,6 @@
 # Issue #5 — Scaled world-view coordinates
 
-[GitHub #5](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/5) · PPD-648.
+[GitHub #5](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/5) · PPD-648.
 The source starts from integration `748fd4c0b2` with the shared defect
 registration `b61996b812`. Application source `cfe8613b0a21fec3855f84cb33f79765b5485517`
 adapts [Alchemy 00bd8f56c99b](https://github.com/AlchemyViewer/Alchemy/commit/00bd8f56c99baffb86ad4ecc48d718b5982b1528).

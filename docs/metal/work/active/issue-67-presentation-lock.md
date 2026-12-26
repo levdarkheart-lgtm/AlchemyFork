@@ -1,6 +1,6 @@
 # Issue67 — interpolation presentation lockup
 
-[Open issue67](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/67), PPD841.
+[Open issue67](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/67), PPD841.
 The earlier [experiment/lifetime history](issue-67-frame-interpolation-experiment.md)
 remains intact. This is a separate captured hang, not a recurrence of the
 null-owner callback lifetime crash. A local repair is now prepared; owner
@@ -855,10 +855,10 @@ before allthreeproductionpromotions and GitHubrelease are handled.
 
 ## Return after production work — 15 December 2026
 
-The ordered interruption is complete. [PR128](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/128)
-promotes arrays, [PR129](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/129)
+The ordered interruption is complete. [PR128](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/128)
+promotes arrays, [PR129](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/129)
 promotes both pool fixes for all MetalFX Temporal modes except Aurora, and
-[PR131](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/131) removes all three
+[PR131](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/131) removes all three
 performance experiments including Half SSAO. Issues127/125/130 close. Accepted
 main936b9a7715 and exact [Alpha18 dispatch](release-alpha18-main-20261215.md) are
 recorded; package/publication is still pending. No interpolation repair ships.
@@ -1796,7 +1796,7 @@ whole-run clean-scanout claims. Current viewer stays owned by the user.
 ### Scoped publication —16 December
 
 Owner-accepted repair branch codex/issue-67-ui-interpolation is pushed and
-[Draft PR132](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/132) is open
+[Draft PR132](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/132) is open
 against main936b9a7715. The PR explicitly includes the70088 presentation lineage
 and keeps the separate70099 counter/metrics candidate excluded. Issue67 is updated
 with the scoped acceptance, original roadmap/history retained, and stays open.
@@ -1917,7 +1917,7 @@ Owner session remains running with the same PID/watch and continuous monitoring.
 
 ### Main merge verified —16 December
 
-[PR132](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/132) is merged as
+[PR132](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/132) is merged as
 55ccac2add933b465788bb53a4a675f298d3d328, expected head
 eeb689a079ff965993391b1b36fdc82c18276009, base936b9a7715. Both prospective
 and actual trees arebd7080ab425d7a3d62cf34e68c9df2639cfb3857. Exact Git comparison
@@ -2047,7 +2047,7 @@ frame-time UI work is filed in existingissue67 before implementation and will us
 a separate follow-up branch preserving this accepted FPS dependency.
 
 FPS-only branch is pushed after owner acceptance under standing authority:
-[DraftPR136](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/136), initially
+[DraftPR136](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/136), initially
 head0fa55954e77f296f1ad40486d52214e261883584, baseb0b4d69ccb. Verified actor is
 levdarkheart-lgtm for connector and SSH alias. No main merge or release. The owner
 quits70118 normally at17:45:25 and raw watcher exits17:45:27; entire3451-line log
@@ -2153,7 +2153,7 @@ pins source4f27b7adad0637eba4c24c3fa8beff9d33dc835e, alpha_number19,
 release_tag26.4.0.70112-alpha19, channelAlchemy Native Preview and publish=true,
 using workflowrefmain. Version26.4.0/revision70112 derive from that immutable source,
 not the local70131 branch count. Correct Alpha19 release notes are included.
-[Hosted release run](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49920308471)
+[Hosted release run](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/49920308471)
 is dispatched; package verification and publication completion remain pending.
 Subsequent receipt-only documentation does not change the pinned release source.
 

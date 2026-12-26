@@ -1,6 +1,6 @@
 # Issue #2 — Official-host and notification trust
 
-[GitHub #2](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/2) · PPD-645.
+[GitHub #2](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/2) · PPD-645.
 Integration base `748fd4c0b2` and shared defect checkpoint `b61996b812`.
 Application source `e3af0940e4243893d115c164dcc31f77de2d1873`.
 

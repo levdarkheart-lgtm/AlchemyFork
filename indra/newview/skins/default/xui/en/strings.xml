@@ -132,10 +132,10 @@ Voice Server Version: [VOICE_VERSION]
     <string name="AgniGridLabelShort">Agni (production)</string>
     <string name="AditiGridLabelShort">Aditi (beta)</string>
 	
-	<string name="ViewerDownloadURL">https://github.com/levdarkheart-lgtm/AlchemyFork/releases</string>
+	<string name="ViewerDownloadURL">https://github.com/levdarkheart-lgtm/ReziumViewer/releases</string>
 	<string name="LoginFailedViewerNotPermitted">
 The viewer you are using can no longer access Second Life. Please visit the following page to download a new viewer:
-https://github.com/levdarkheart-lgtm/AlchemyFork/releases</string>
+https://github.com/levdarkheart-lgtm/ReziumViewer/releases</string>
 	<string name="LoginFailed">"Login process did not complete due to system issues. Try again in a few minutes.
 If you feel this is an error, please contact Support.</string>
 	<string name="LoginIntermediateOptionalUpdateAvailable">Optional viewer update available: [VERSION]</string>
@@ -1293,7 +1293,7 @@ are allowed.
 
 	<string name="ReleaseNotes">Release Notes</string>
 	<!-- Always mark translate="false" for strings that are nothing but URLs, as they don't need translation. -->
-	<string name="RELEASE_NOTES_BASE_URL" translate="false">https://github.com/levdarkheart-lgtm/AlchemyFork/releases</string>
+	<string name="RELEASE_NOTES_BASE_URL" translate="false">https://github.com/levdarkheart-lgtm/ReziumViewer/releases</string>
 
 	<!-- Indicates something is being loaded. Maybe should be merged with RetrievingData -->
 	<string name="LoadingData">Loading...</string>
@@ -3989,7 +3989,7 @@ Do you wish to continue?
 	<string name="MBWarning">Warning</string>
 	<string name="MBNoAutoUpdate">
 		Automatic updating is not yet implemented for Linux.
-Please download the latest version from https://github.com/levdarkheart-lgtm/AlchemyFork/releases
+Please download the latest version from https://github.com/levdarkheart-lgtm/ReziumViewer/releases
 	</string>
 	<string name="MBRegClassFailed">RegisterClass failed</string>
 	<string name="MBError">Error</string>
@@ -4026,7 +4026,7 @@ If your computer's RAM is low, quit any heavy applications before running Rezium
     <string name="MBMissingFile">
         [APP_NAME] couldn't access or find some of the files it needs and will be closed.
 
-Please reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/releases and contact the Rezium Viewer team if issue persists after reinstall.
+Please reinstall viewer from https://github.com/levdarkheart-lgtm/ReziumViewer/releases and contact the Rezium Viewer team if issue persists after reinstall.
     </string>
 
     <!-- Avatar Shape Information -->
@@ -4640,7 +4640,7 @@ Please reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/re
 	  Failed to download update
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-	  An error occurred while updating [APP_NAME]. Please download the latest version from https://github.com/levdarkheart-lgtm/AlchemyFork/releases
+	  An error occurred while updating [APP_NAME]. Please download the latest version from https://github.com/levdarkheart-lgtm/ReziumViewer/releases
 	</string>
 	<string name="UpdaterFailInstallTitle">
 	  Failed to install update

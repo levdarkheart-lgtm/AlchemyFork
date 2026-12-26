@@ -72,7 +72,7 @@ promotion receipt after publishing the commit containing this note.
 
 ## Reused exact qualified evidence and remaining work
 
-[PR21](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/21) and
+[PR21](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/21) and
 [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md) retain actual source/job/artifact identities:
 
 - Native46308165659: viewer/Metal/CPU compilation,78/78 ordinary CTest entries and149/149 initial analyzer TUs;9 inherited findings,0new/0failures. Nonverbose output does not establish internal skipped-case counts.

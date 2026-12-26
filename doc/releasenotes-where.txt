@@ -1,7 +1,7 @@
 Rezium Viewer releases, checksums and release notes
-https://github.com/levdarkheart-lgtm/AlchemyFork/releases
+https://github.com/levdarkheart-lgtm/ReziumViewer/releases
 
 Earlier releases of this fork used the name Alchemy Metal.
 
 Source history
-https://github.com/levdarkheart-lgtm/AlchemyFork/commits/main/
+https://github.com/levdarkheart-lgtm/ReziumViewer/commits/main/

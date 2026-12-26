@@ -4,7 +4,7 @@
 
 - Integration base `f545f449af1fa64f4a4add1354be7ea6fc8253c1` on `codex/apple-silicon-metal`.
 - Review branch `codex/issue-18-flare-visibility`.
-- [GitHub #18](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18) and PPD-635 are the scope and disposition records.
+- [GitHub #18](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/18) and PPD-635 are the scope and disposition records.
 
 ## Coordinate contract
 

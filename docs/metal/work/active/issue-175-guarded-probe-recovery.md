@@ -1,6 +1,6 @@
 # Guarded reflection probe textures under memory pressure
 
-[Issue 175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · The owner approved integration of the recovery change for the optional texture optimisation from issue 140. The startup setting `RenderMetalGuardedProbeTextures` remains off by default. Changing the setting requires a restart. Automatic recovery does not.
+[Issue 175](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/175) · The owner approved integration of the recovery change for the optional texture optimisation from issue 140. The startup setting `RenderMetalGuardedProbeTextures` remains off by default. Changing the setting requires a restart. Automatic recovery does not.
 
 ## What the viewer shows
 

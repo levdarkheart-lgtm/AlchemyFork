@@ -18,7 +18,7 @@ inputs equal accepted product1821863947. Broader issue67 qualification stays ope
 
 Owner-authorized Alpha23 publication run50476185651 is in_progress against
 immutable99dad9e58b, channel Alchemy Native Preview, publish=true:
-https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50476185651
+https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50476185651
 This records dispatch, not completed packaging/publication. Required branch
 checks were absent (owner API BranchNotProtected404/appliedrules[]); hosted
 documentation/native CI were in_progress with no failures observed at guarded
@@ -134,7 +134,7 @@ Current accepted viewer stays open with its actual log watcher.
 
 ## Publication record
 
-[PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) is the
+[PR154](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/154) is the
 owner-authorized main promotion record for this accepted scope. The complete
 proposed diff passes independent cleanup review: three Spatial admission gates
 and explanatory text, with meaningful CPU/GPU regression coverage. There are no

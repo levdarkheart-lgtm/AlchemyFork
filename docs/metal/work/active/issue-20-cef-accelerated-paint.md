@@ -1,6 +1,6 @@
 # Issue #20 — macOS accelerated CEF frame lifetime and sizing
 
-[GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20)
+[GitHub issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20)
 covers the two findings registered locally as PPD-656 and PPD-657. The
 isolated review branch starts from Apple-first source
 `7f5668579b31c97e573bf9f12f522954b1da53f5`. Accelerated paint stays off by default.

@@ -6,7 +6,7 @@
 
 **Decision:** worth **one isolated, optional native-Metal viewer prototype**, using sharpening OFF. The stationary/detail advantage warrants checking the actual palm/grass view, provided the prototype is budgeted at this measured cost rather than an assumed native-MSL speedup. This does not qualify production quality, default selection or a renderer replacement. No prototype implementation, viewer login or DMG is part of this evaluation.
 
-The owner explicitly superseded the initial no-cost gate. The [original quality checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/c31ffd288bcc555891634fb02070b5d58fd75b34/docs/metal/research/aurora-reconstruction-evaluation-20261126.md), all original scores/bounds and raw evidence remain preserved. PPD610 stays open.
+The owner explicitly superseded the initial no-cost gate. The [original quality checkpoint](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/c31ffd288bcc555891634fb02070b5d58fd75b34/docs/metal/research/aurora-reconstruction-evaluation-20261126.md), all original scores/bounds and raw evidence remain preserved. PPD610 stays open.
 
 ## GPU and host cost at 2304×1446 → 3456×2168
 

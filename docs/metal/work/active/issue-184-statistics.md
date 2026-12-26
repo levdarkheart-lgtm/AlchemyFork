@@ -1,6 +1,6 @@
 # Issue 184 · Viewer frame statistics
 
-[Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184) under [175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · PPD-876 · Owner approved integration and Alpha 32 publication. Base e7192df51e, tested code 7a81612aa5, arm64 Release 26.4.0.70334.
+[Issue 184](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/184) under [175](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/175) · PPD-876 · Owner approved integration and Alpha 32 publication. Base e7192df51e, tested code 7a81612aa5, arm64 Release 26.4.0.70334.
 
 ## Reading the numbers
 

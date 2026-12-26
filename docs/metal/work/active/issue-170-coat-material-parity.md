@@ -1,6 +1,6 @@
 # Issue170 — coat surface detail and outer halo
 
-- Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/170; PPD872.
+- Tracker: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/170; PPD872.
 - Base: fetched origin/main ee1586cc0da7b6923556e6504ec311fee95cb066. Isolated branch codex/issue-170-coat-material-parity in root-owned reusable issue161 worktree. Independent accepted/in-flight branches are retained, including Issue23 at9f708dfcb5 and Alpha29 retry receipts atdb8c3cc387. No source behavior or build change.
 - Owner identifies first pair14:35:32/14:35:22 and subsequent14:37:47/14:41:08/14:41:33 as native Alchemy;14:33/14:34 images/settings are Firestorm. Coat is reported flatter, missing fuzzy/furry appearance; a broad translucent/pale rim follows its silhouette. Raw images/identifiers remain private.
 - Owner has already toggled shadows/SSR without removing the problem; do not repeat those controls. Halo is also shown against an opaque wall, so it does not require the glass fence. Coat-only/opaque background is the primary attribution case; glass overlap is a second composition case. The reference Firestorm images also contain an outer band; its amount/appearance is not a measured matched-image delta.

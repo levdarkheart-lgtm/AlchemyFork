@@ -1,6 +1,6 @@
 # Maintaining Rezium Viewer on Apple silicon
 
-Rezium Viewer is the product maintained in `levdarkheart-lgtm/AlchemyFork`.
+Rezium Viewer is the product maintained in `levdarkheart-lgtm/ReziumViewer`.
 Use Alchemy for the upstream project and keep historical build identities intact.
 
 Work on the user's current task or selected issue. The native viewer is the

@@ -46,7 +46,7 @@ bool LLTransUtil::parseStrings(const std::string& xml_filename, const std::set<s
     {
         const std::string error_string =
             "Rezium Viewer couldn't access some of the files it needs and will be closed."
-            "\n\nPlease reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/releases and "
+            "\n\nPlease reinstall viewer from https://github.com/levdarkheart-lgtm/ReziumViewer/releases and "
             "contact the Rezium Viewer team if the issue persists after reinstall.";
         LLError::LLUserWarningMsg::show(error_string, LLError::LLUserWarningMsg::ERROR_MISSING_FILES);
         gDirUtilp->dumpCurrentDirectories(LLError::LEVEL_WARN);
