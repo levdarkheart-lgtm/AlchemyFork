@@ -420,14 +420,18 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
         });
         if (!visible) SKIP("Ordinary presentation FPS is unproved: contained window is not visible: "
             << platform.surface->presentationVisibility().reason);
-        const double enabled_before = CACurrentMediaTime();
+        // A newly mapped layer can return a zero presentedTime for its
+        // first drawable. Check this warm-up against the independent witness,
+        // then require three actual positive presentations in a fresh epoch.
+        double enabled_before = CACurrentMediaTime();
         CHECK(platform.surface->presentationFPS(true) == 0.);
-        auto times = std::make_shared<std::array<std::atomic<double>, 3>>();
+        auto times = std::make_shared<std::array<std::atomic<double>, 4>>();
         auto observed = std::make_shared<std::atomic<unsigned>>(0);
-        for (unsigned index = 0; index != 3; ++index)
+        for (unsigned index = 0; index != times->size(); ++index)
         {
             auto drawable = platform.acquire(f);
             REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+            CAPTURE(index);
             auto frame = f.scheduler->beginFrame("FPS native witness", 1000, &f.error);
             REQUIRE(frame);
             auto graph = frame->commandBuffer().resourceUsePlan();
@@ -440,7 +444,8 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
             // uses its precreated block and receives no functional observer.
             id<MTLDrawable> native = (__bridge id<MTLDrawable>)drawable->nativeHandle();
             [native addPresentedHandler:^(id<MTLDrawable> value) {
-                if (value.presentedTime > 0.) { (*times)[index].store(value.presentedTime); observed->fetch_add(1); }
+                (*times)[index].store(value.presentedTime);
+                observed->fetch_add(1);
             }];
             REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
             f.completed(*frame, graph);
@@ -448,10 +453,22 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
                 platform.pump();
                 return observed->load() == index + 1;
             }));
+            if (index == 0)
+            {
+                const auto expected = (*times)[index].load() > 0. ? 1u : 0u;
+                REQUIRE(eventually([&] {
+                    const auto warm = platform.surface->presentationStats(true, true);
+                    return warm.samples == expected && !warm.intervals_valid;
+                }));
+                platform.surface->presentationFPS(false);
+                enabled_before = CACurrentMediaTime();
+                REQUIRE(platform.surface->presentationFPS(true) == 0.);
+            }
+            else REQUIRE((*times)[index].load() > 0.);
         }
         REQUIRE(CACurrentMediaTime() - enabled_before < 1.);
         REQUIRE(eventually([&] {
-            const double span = (*times)[2].load() - (*times)[0].load();
+            const double span = (*times)[3].load() - (*times)[1].load();
             const auto stats = platform.surface->presentationStats(true, true);
             return stats.samples == 3 && span > 0. && std::abs(stats.fps - 2. / span) < 1.e-6;
         }));
