@@ -21331,17 +21331,19 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-876 — Advanced rendering statistics include application retries and hide fractional rates
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Viewer statistics and Metal presentation owners
 - Discovered: 2026-12-26
 - Original reference: e7192df51e, LLViewerStats::updateFrameStats, ALMetalPresentedFPS and LLStatsListener.
 - Evidence: [Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184). PPD-850 fixed the primary visible timing rows. Other rows still sample the object update interval, and fixed-window counts and integer formatting hide fractional FPS.
-- Next action: Verify independent production and presentation timing across UI and diagnostic consumers.
-- Verification: Pending deterministic and replay checks.
+- Next action: Review the [statistics change](work/active/issue-184-statistics.md) and check the authenticated UI before integration.
+- Verification: Release 70334 from 7a81612aa5 passed focused CPU, native presentation, reporting, historical replay and package checks. Authenticated UI remains unverified.
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-12-26 · Registered the remaining statistics defects before implementation. Preserve simulation and presentation contracts.
+
+- 2026-12-26 · Separated application, completed original and actual presentation timing. Fixed startup period truncation and the native test’s first-drawable assumption. Review branch publication only.

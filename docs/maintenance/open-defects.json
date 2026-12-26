@@ -3931,6 +3931,12 @@
       "title": "Smooth camera turns through signed yaw can invalidate visible avatar impostors together",
       "status": "ready_for_owner",
       "next_action": "Monitor for recurrence during camera turns after integration."
+    },
+    {
+      "id": "PPD-876",
+      "title": "Advanced rendering statistics include application retries and hide fractional rates",
+      "status": "ready_for_owner",
+      "next_action": "Review the [statistics change](work/active/issue-184-statistics.md) and check the authenticated UI before integration."
     }
   ]
 }
