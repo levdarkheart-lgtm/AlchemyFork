@@ -11918,7 +11918,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         if(!animated_reference)
         {scalar_common_animated=nullptr;private_pose_record=nullptr;}
         const ALMetalWorldSimpleBatch& batch = draw.source();
-        if (probe_pins.owners) probe_pins.protect = ALProbeMips::sensitive(batch);
+        if (probe_pins.track_materials) probe_pins.protect = ALProbeMips::sensitive(batch);
         if (batch.impostor)
         {
             if (batch.impostor_texture_owner &&
@@ -21728,7 +21728,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
          encoded && index < scene.batch_count; ++index)
     {
         const ALMetalWorldSimpleBatch& batch = scene.batches[index];
-        if (probe_pins.owners) probe_pins.protect = ALProbeMips::sensitive(batch);
+        if (probe_pins.track_materials) probe_pins.protect = ALProbeMips::sensitive(batch);
         if (!reconstruction_opaque_captured &&
             (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha))
             if (!capture_reconstruction_opaque()) return fail_command();

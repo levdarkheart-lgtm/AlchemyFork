@@ -1339,7 +1339,7 @@ std::unique_ptr<ALMetalTexture> ALMetalTexture::create(
         allocation.kind = RP::Kind::texture; allocation.declared_bytes = textureAllocationBytes(descriptor);
         allocation.memoryless = descriptor.storage == ALMetalStorageMode::memoryless;
         if (!allocationView(impl->registry, texture, allocation, impl->resource_view, error)) return nullptr;
-        if (descriptor.image_source && ALProbeMips::enabled && impl->resource_view.identity() &&
+        if (descriptor.image_source && ALProbeMips::tracking() && impl->resource_view.identity() &&
             descriptor.type == ALMetalTextureType::texture_2d && descriptor.sample_count == 1 &&
             descriptor.format == ALMetalPixelFormat::rgba8_unorm_srgb && descriptor.array_length == 1 &&
             descriptor.storage == ALMetalStorageMode::private_gpu &&

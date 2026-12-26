@@ -16,7 +16,7 @@
         <key>RenderMetalGuardedProbeTextures</key>
         <map>
             <key>Comment</key>
-            <string>Experimental. Use smaller texture copies for reflection probes to reduce severe hitches in texture-heavy scenes. May reduce reflection detail and use additional GPU memory. Turns off under memory pressure. Requires a viewer restart.</string>
+            <string>Experimental. Use smaller texture copies for reflection probes to reduce severe hitches in texture-heavy scenes. May reduce reflection detail and use additional GPU memory. Pauses under memory pressure and rebuilds gradually after sustained recovery. Changing this setting requires a viewer restart.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>

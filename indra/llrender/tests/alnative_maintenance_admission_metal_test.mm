@@ -209,3 +209,218 @@ TEST_CASE("Native maintenance releases failed and abandoned credits and progress
     }
 }
 }
+
+#include "../../almetal/almetalprobemips.h"
+
+TEST_CASE("Guarded probe recovery restores existing and newly uploaded images one at a time",
+          "[almetal][probe-recovery][native-maintenance-admission]")
+{
+    using namespace NativeMaintenance;
+    namespace M = ALProbeMips;
+    @autoreleasepool
+    {
+        Fixture f;
+        struct Cleanup { ~Cleanup() { M::release(); } } cleanup;
+        ALNativeFrameBudget budget;
+        ALNativeFrameBudget::FrameInputs frame;
+        constexpr M::Memory good{1000, 4000, 8000, 24000, 4096 * 1024, 512, false};
+        auto low = good;
+        low.image_mib = 4001;
+        M::U now = 1000000;
+        M::configure(true);
+        M::update(now, good);
+        auto upload = [&](U8 pattern)
+        {
+            LLPointer<LLImageGL> image = new LLImageGL(512, 512, 4, true);
+            image->setNeedsAlphaAndPickMask(false);
+            image->setExplicitFormat(GL_SRGB8_ALPHA8, GL_RGBA, GL_UNSIGNED_BYTE);
+            std::vector<U8> data(512 * 512 * 4, pattern);
+            REQUIRE(image->createMetalTexture(0, data.data()));
+            f.settled(budget);
+            return image;
+        };
+        auto first = upload(17);
+        REQUIRE(M::stats.ready == 1);
+        auto original = first->getMetalTextureLease();
+        const auto initial = f.pixels(*original);
+        auto reader = f.device->makeCommandBuffer("Hold pre-pressure probe copy");
+        REQUIRE(reader);
+        {
+            M::Scope ordinary(true);
+            ALMetalTexture::ProbePins pins(*reader);
+            pins.protect = false;
+            const auto* old = pins.resolve(original.get());
+            REQUIRE(old != original.get());
+            M::update(++now, good);
+            CHECK(M::status().recently_used);
+            M::update(++now, low);
+            CHECK_FALSE(M::status().recently_used);
+            CHECK(pins.resolve(original.get()) == original.get());
+            CHECK(M::stats.ready == 0);
+            CHECK(M::stats.retiring > 0);
+            for (int i = 0; i < 32; ++i) M::update(now += 1000000, good);
+            CHECK(M::phase == M::Phase::paused);
+            CHECK(old->width() == 256);
+        }
+        REQUIRE(reader->commitAndWait(&f.error));
+        reader.reset();
+        f.settled(budget);
+        REQUIRE(M::stats.live == 0);
+        auto second = upload(29);
+        auto sensitive = upload(42);
+        {
+            // A sensitive role discovered during a pause must remain sticky
+            // across aliases, without allocating even a consumer pin table.
+            auto alias = ALMetalTexture::retainSharedBacking(*sensitive->getMetalTexture(), &f.error);
+            REQUIRE(alias);
+            auto cmd = f.device->makeCommandBuffer("Discover sensitive use during pause");
+            REQUIRE(cmd);
+            M::Scope ordinary(true);
+            ALMetalTexture::ProbePins pins(*cmd);
+            CHECK(pins.track_materials);
+            CHECK_FALSE(pins.owners);
+            pins.protect = true;
+            CHECK(pins.resolve(alias.get()) == alias.get());
+        }
+        auto removed = upload(84);
+        removed = nullptr;
+        REQUIRE(M::stats.deferred == 2);
+        REQUIRE(M::stats.live == 0);
+        auto recover = [&]
+        {
+            for (int i = 0; i < 30; ++i) CHECK_FALSE(M::update(now += 1000000, good));
+            REQUIRE(M::update(now += 1000000, good));
+            REQUIRE(M::phase == M::Phase::recovering);
+        };
+        recover();
+        // Another maintenance client owns the lane. Do not lose the work.
+        frame.frame = 1;
+        budget.beginFrame(frame);
+        auto held = budget.tryAcquire(ALNativeFrameBudget::Work::native_maintenance, 64);
+        REQUIRE(held);
+        LLImageGL::restoreProbeImage(budget);
+        CHECK(M::stats.deferred == 2);
+        CHECK(M::stats.live == 0);
+        held.credit.reset();
+        auto attempt = [&]
+        {
+            CHECK_FALSE(M::update(now + M::refillIntervalUs - 1, good));
+            REQUIRE(M::update(now += M::refillIntervalUs, good));
+            ++frame.frame;
+            budget.beginFrame(frame);
+            LLImageGL::restoreProbeImage(budget);
+        };
+        SECTION("paced refill and ordinary use")
+        {
+            for (unsigned wanted : {1u, 2u})
+            {
+                for (int i = 0; i < 130 && M::stats.ready < wanted; ++i)
+                {
+                    attempt();
+                    f.settled(budget);
+                }
+                REQUIRE(M::stats.ready == wanted);
+                CHECK(M::stats.deferred == 2 - wanted);
+                CHECK(budget.snapshot().maintenance_this_frame == 1);
+            }
+            M::update(++now, good);
+            CHECK(M::phase == M::Phase::active);
+            CHECK_FALSE(M::status().recently_used);
+            auto command = f.device->makeCommandBuffer("Read recovered copies");
+            REQUIRE(command);
+            {
+                M::Scope ordinary(true);
+                ALMetalTexture::ProbePins pins(*command);
+                pins.protect = false;
+                for (auto* image : {first.get(), second.get()})
+                {
+                    auto* source = image->getMetalTexture();
+                    auto* copy = pins.resolve(source);
+                    REQUIRE(copy != source);
+                    REQUIRE(copy->width() == 256);
+                    std::vector<U8> expected(256 * 256 * 4);
+                    REQUIRE(source->readback(*f.device, 1, 0, {}, expected.data(), 1024, &f.error));
+                    CHECK(f.pixels(*copy) == expected);
+                }
+                auto* blocked = sensitive->getMetalTexture();
+                CHECK(pins.resolve(blocked) == blocked);
+            }
+            REQUIRE(command->commitAndWait(&f.error));
+            M::update(++now, good);
+            CHECK(M::status().recently_used);
+            M::update(now += 11000000, good);
+            CHECK_FALSE(M::status().recently_used);
+        }
+        SECTION("new writes revoke the old source even when the object survives")
+        {
+            auto* old = second->getMetalTexture();
+            auto write = f.device->makeCommandBuffer("Mutate a queued recovery source");
+            REQUIRE(write);
+            const std::array<U8, 4> red{255, 0, 0, 255};
+            REQUIRE(old->upload(*write, 0, 0, {0, 0, 1, 1}, red.data(), 4, &f.error));
+            REQUIRE(write->commitAndWait(&f.error));
+            REQUIRE(M::stats.deferred == 1);
+            // A write that did not generate replacement mips is not eligible.
+            for (int i = 0; i < 130 && !M::stats.ready; ++i)
+            {
+                attempt();
+                f.settled(budget);
+            }
+            REQUIRE(M::stats.ready == 1);
+            auto cmd = f.device->makeCommandBuffer("Check changed source");
+            REQUIRE(cmd);
+            {
+                M::Scope ordinary(true);
+                ALMetalTexture::ProbePins pins(*cmd);
+                pins.protect = false;
+                CHECK(pins.resolve(old) == old);
+                CHECK(pins.resolve(original.get()) != original.get());
+            }
+            REQUIRE(cmd->commitAndWait(&f.error));
+        }
+        SECTION("maintenance pressure and shutdown cannot be bypassed")
+        {
+            frame.frame = 2;
+            frame.os_available_bytes = 1;
+            budget.beginFrame(frame);
+            REQUIRE(budget.snapshot().memory_pressure);
+            LLImageGL::restoreProbeImage(budget);
+            CHECK(M::stats.deferred == 2);
+            CHECK(budget.snapshot().maintenance_this_frame == 0);
+            frame.frame = 3;
+            frame.os_available_bytes = ALNativeFrameBudget::unknown_bytes;
+            budget.beginFrame(frame);
+            budget.beginDrain();
+            LLImageGL::restoreProbeImage(budget);
+            CHECK(M::stats.deferred == 2);
+            CHECK(budget.snapshot().maintenance_this_frame == 0);
+            M::update(++now, low);
+            M::release();
+            CHECK(M::stats.deferred == 0);
+            CHECK_FALSE(M::tracking());
+        }
+        SECTION("pressure during an actual restore prevents stale publication")
+        {
+            QueueGate gate(f);
+            for (int i = 0; i < 130 && !M::stats.pending; ++i) attempt();
+            REQUIRE(M::stats.pending > 0);
+            CHECK(budget.snapshot().maintenance_in_flight == 1);
+            CHECK_FALSE(M::update(now += M::refillIntervalUs, good));
+            M::update(++now, low);
+            CHECK(M::stats.retiring > 0);
+            CHECK(M::stats.deferred == 2);
+            gate.release();
+            f.settled(budget);
+            CHECK_FALSE(gate.watchdogFired());
+            CHECK(M::stats.ready == 0);
+            CHECK(M::stats.live == 0);
+            recover();
+        }
+        CHECK(first->getMetalTexture() == original.get());
+        CHECK(f.pixels(*original) == initial);
+        M::release();
+        CHECK(M::stats.deferred == 0);
+        CHECK(M::stats.ready == 0);
+        CHECK(M::stats.live == 0);
+    }
+}
