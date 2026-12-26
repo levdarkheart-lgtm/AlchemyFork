@@ -41,8 +41,8 @@ TEST_CASE("Presented FPS counts real and generated events using native time", "[
     CHECK_FALSE(full.clipped);
 
     counter.observe(101.);
-    counter.observe(101.); // Two distinct drawables may have the same timestamp.
-    CHECK(counter.snapshot(101.).samples == 52);
+    counter.observe(101.); // One timestamp cannot supply two elapsed intervals.
+    CHECK(counter.snapshot(101.).samples == 50);
 }
 
 TEST_CASE("Presented FPS handles mixed cadence and excludes future observations", "[presented-fps]")
@@ -52,9 +52,9 @@ TEST_CASE("Presented FPS handles mixed cadence and excludes future observations"
     for (double time : {100.01, 100.02, 100.04, 100.08, 100.09, 100.5, 101.})
         counter.observe(time);
     CHECK(counter.snapshot(100.5).samples == 6);
-    CHECK(counter.snapshot(100.5).fps == 12.);
+    CHECK(std::abs(counter.snapshot(100.5).fps - 5. / .49) < 1.e-10);
     CHECK(counter.snapshot(101.).samples == 7);
-    CHECK(counter.snapshot(101.).fps == 7.);
+    CHECK(std::abs(counter.snapshot(101.).fps - 6. / .99) < 1.e-10);
 }
 
 TEST_CASE("Service ticks cannot inflate presented FPS and a stall expires to zero", "[presented-fps]")
@@ -65,7 +65,7 @@ TEST_CASE("Service ticks cannot inflate presented FPS and a stall expires to zer
     for (unsigned tick = 0; tick != 250; ++tick)
     {
         CHECK(counter.snapshot(101.).samples == 25);
-        CHECK(counter.snapshot(101.).fps == 25.);
+        CHECK(std::abs(counter.snapshot(101.).fps - 25.) < 1.e-10);
     }
     CHECK(counter.snapshot(101.5).samples == 13);
     CHECK(counter.snapshot(102.).samples == 0);
@@ -90,7 +90,7 @@ TEST_CASE("Enable transitions exclude old timestamps without resetting callback 
     counter.observe(102.25);
     const auto current = counter.snapshot(102.5);
     CHECK(current.samples == 1);
-    CHECK(current.fps == 2.);
+    CHECK(current.fps == 0.);
 }
 
 TEST_CASE("Presented FPS filters invalid clocks and supports out of order delivery", "[presented-fps]")
@@ -102,7 +102,7 @@ TEST_CASE("Presented FPS filters invalid clocks and supports out of order delive
                         99., 100., 100.8, 100.2, 101.1, 100.6}) counter.observe(time);
     const auto result = counter.snapshot(101.);
     CHECK(result.samples == 3);
-    CHECK(result.fps == 3.);
+    CHECK(std::abs(result.fps - 2. / .6) < 1.e-10);
     for (double invalid : {0., 99., std::numeric_limits<double>::infinity(),
                            std::numeric_limits<double>::quiet_NaN()})
         CHECK(counter.snapshot(invalid).fps == 0.);
@@ -112,18 +112,18 @@ TEST_CASE("Presented FPS ring pressure estimates the retained cadence and recove
 {
     ALMetalPresentedFPS counter;
     counter.setEnabled(true, 100.);
-    for (unsigned index = 1; index <= 2000; ++index) counter.observe(100. + .0005 * index);
+    for (unsigned index = 1; index <= 4096; ++index) counter.observe(100. + index / 4096.);
     const auto full = counter.snapshot(101.);
     CHECK(full.samples == ALMetalPresentedFPS::capacity);
     CHECK(full.clipped);
     CHECK(std::isfinite(full.fps));
-    CHECK(std::abs(full.fps - 2000.) < 1.e-8);
+    CHECK(std::abs(full.fps - 4096.) < 1.e-8);
     const auto stale = counter.snapshot(102.);
     CHECK(stale.samples == 0);
     CHECK(stale.fps == 0.);
     CHECK_FALSE(stale.clipped);
     // Lifetime wraps do not permanently mark an ordinary fresh window clipped.
-    for (unsigned index = 1; index <= 30; ++index) counter.observe(102. + index / 30.);
+    for (unsigned index = 0; index <= 30; ++index) counter.observe(102. + index / 30.);
     const auto normal = counter.snapshot(103.);
     CHECK(normal.samples == 30);
     CHECK(normal.fps == 30.);
@@ -134,8 +134,8 @@ TEST_CASE("Presented FPS ring pressure estimates the retained cadence and recove
     for (std::size_t index = 0; index != ALMetalPresentedFPS::capacity; ++index)
         coincident.observe(101.);
     const auto zero_span = coincident.snapshot(101.);
-    CHECK(zero_span.samples == ALMetalPresentedFPS::capacity);
-    CHECK(zero_span.clipped);
+    CHECK(zero_span.samples == 1);
+    CHECK_FALSE(zero_span.clipped);
     CHECK(std::isfinite(zero_span.fps));
 }
 
@@ -161,7 +161,7 @@ TEST_CASE("Concurrent presentation callbacks publish coherent bounded timestamps
     for (auto& writer : writers) writer.join();
     const auto finished = counter.snapshot(101.);
     CHECK(finished.samples == 512);
-    CHECK(finished.fps == 512.);
+    CHECK(finished.fps == 1024.);
     CHECK_FALSE(finished.clipped);
     const auto intervals = counter.snapshot(101., true);
     CHECK(intervals.interval_samples == 511);
@@ -176,8 +176,8 @@ TEST_CASE("Concurrent presentation callbacks publish coherent bounded timestamps
         });
     for (auto& writer : writers) writer.join();
     const auto wrapped = counter.snapshot(101.);
-    CHECK(wrapped.samples == ALMetalPresentedFPS::capacity);
-    CHECK(wrapped.clipped);
+    CHECK(wrapped.samples == 512);
+    CHECK_FALSE(wrapped.clipped);
     CHECK(std::isfinite(wrapped.fps));
 }
 
@@ -187,7 +187,7 @@ TEST_CASE("Presented interval statistics are opt in and need completed intervals
     counter.setEnabled(true, 100.);
     counter.observe(100.25);
     const auto fps_only = counter.snapshot(100.5);
-    CHECK(fps_only.fps == 2.);
+    CHECK(fps_only.fps == 0.);
     CHECK_FALSE(fps_only.intervals_valid);
     CHECK_FALSE(fps_only.jitter_valid);
     CHECK(fps_only.interval_samples == 0);
@@ -260,7 +260,7 @@ TEST_CASE("Presented jitter compares chronological intervals before median sorti
     CHECK(alternating.jitter_valid);
 }
 
-TEST_CASE("Out of order presented events retain zero intervals between equal timestamps", "[presented-fps]")
+TEST_CASE("Out of order presented events coalesce duplicate display timestamps", "[presented-fps]")
 {
     ALMetalPresentedFPS counter;
     counter.setEnabled(true, 100.);
@@ -268,21 +268,21 @@ TEST_CASE("Out of order presented events retain zero intervals between equal tim
                         0., -1., std::numeric_limits<double>::quiet_NaN(),
                         std::numeric_limits<double>::infinity()}) counter.observe(time);
     const auto ties = counter.snapshot(101., true);
-    CHECK(ties.samples == 5);
+    CHECK(ties.samples == 3);
     CHECK(ties.fps == counter.snapshot(101.).fps);
-    CHECK(ties.interval_samples == 4);
-    CHECK(ties.mean_interval_seconds == .125);
-    CHECK(ties.median_interval_seconds == .125);
-    CHECK(ties.mean_jitter_seconds == .25);
+    CHECK(ties.interval_samples == 2);
+    CHECK(ties.mean_interval_seconds == .25);
+    CHECK(ties.median_interval_seconds == .25);
+    CHECK(ties.mean_jitter_seconds == 0.);
 
     ALMetalPresentedFPS coincident;
     coincident.setEnabled(true, 100.);
     for (unsigned index = 0; index != 3; ++index) coincident.observe(100.5);
     const auto zeros = coincident.snapshot(101., true);
-    CHECK(zeros.samples == 3);
-    CHECK(zeros.interval_samples == 2);
-    CHECK(zeros.intervals_valid);
-    CHECK(zeros.jitter_valid);
+    CHECK(zeros.samples == 1);
+    CHECK(zeros.interval_samples == 0);
+    CHECK_FALSE(zeros.intervals_valid);
+    CHECK_FALSE(zeros.jitter_valid);
     CHECK(zeros.mean_interval_seconds == 0.);
     CHECK(zeros.median_interval_seconds == 0.);
     CHECK(zeros.mean_jitter_seconds == 0.);
@@ -367,25 +367,22 @@ TEST_CASE("Presented interval capacity reports the retained subset without estim
     CHECK(expired.mean_jitter_seconds == 0.);
 }
 
-TEST_CASE("Presented plot history keeps chronological intervals and coincident zeros", "[presented-fps]")
+TEST_CASE("Presented plot history keeps chronological intervals without duplicate callbacks", "[presented-fps]")
 {
     ALMetalPresentedFPS counter;
     ALMetalPresentedFPS::IntervalHistory history;
     counter.setEnabled(true, 100.);
     for (double time : {100.5, 100.25, 100.75, 100.25, 100.5}) counter.observe(time);
     const auto summary = counter.snapshot(101., true, &history);
-    CHECK(summary.interval_samples == 4);
-    CHECK(summary.mean_interval_seconds == .125);
-    CHECK(summary.mean_jitter_seconds == .25);
-    CHECK(history.interval_samples == 4);
-    CHECK(history.jitter_samples == 3);
+    CHECK(summary.interval_samples == 2);
+    CHECK(summary.mean_interval_seconds == .25);
+    CHECK(summary.mean_jitter_seconds == 0.);
+    CHECK(history.interval_samples == 2);
+    CHECK(history.jitter_samples == 1);
     CHECK_FALSE(history.clipped);
-    CHECK(history.interval_seconds[0] == 0.);
+    CHECK(history.interval_seconds[0] == .25);
     CHECK(history.interval_seconds[1] == .25);
-    CHECK(history.interval_seconds[2] == 0.);
-    CHECK(history.interval_seconds[3] == .25);
-    for (std::size_t index = 0; index != history.jitter_samples; ++index)
-        CHECK(history.jitter_seconds[index] == .25);
+    CHECK(history.jitter_seconds[0] == 0.);
 
     const auto history_only = counter.snapshot(101., false, &history);
     CHECK(history_only.fps == summary.fps);
@@ -393,8 +390,8 @@ TEST_CASE("Presented plot history keeps chronological intervals and coincident z
     CHECK(history_only.interval_samples == 0);
     CHECK_FALSE(history_only.intervals_valid);
     CHECK_FALSE(history_only.jitter_valid);
-    CHECK(history.interval_samples == 4);
-    CHECK(history.jitter_samples == 3);
+    CHECK(history.interval_samples == 2);
+    CHECK(history.jitter_samples == 1);
 }
 
 TEST_CASE("Presented plot history retains old native intervals independently of fresh summaries", "[presented-fps]")
@@ -506,4 +503,185 @@ TEST_CASE("Presented plot history stays bounded after timestamp storage wraps", 
     CHECK_FALSE(history.clipped);
     CHECK(history.interval_samples == 0);
     CHECK(history.jitter_samples == 0);
+}
+
+#include "../almetaloriginalframes.h"
+#include <cstdio>
+
+TEST_CASE("Elapsed intervals preserve fractional FPS and sub-Hz production", "[presented-fps][frame-timing]")
+{
+    struct Example { double rate; const char* text; };
+    for (auto e : {Example{.5, "0.5"}, {1., "1.0"}, {4., "4.0"}, {13.42, "13.4"},
+                   {22.30, "22.3"}, {23.976, "24.0"}, {29.97, "30.0"}, {30., "30.0"},
+                   {59.94, "59.9"}, {60., "60.0"}, {90., "90.0"}, {119.88, "119.9"},
+                   {120., "120.0"}, {144., "144.0"}})
+    {
+        CAPTURE(e.rate);
+        ALMetalPresentedFPS counter;
+        counter.setEnabled(true, 1.);
+        for (int i = 0; i <= 3 * e.rate + 5; ++i)
+        {
+            const double t = 600000. + i / e.rate;
+            counter.observe(t);
+            const auto stats = counter.snapshot(t, true);
+            if (!i) { CHECK_FALSE(stats.intervals_valid); continue; }
+            // Host seconds around 600000 have ~0.12 ns spacing.
+            REQUIRE(std::abs(stats.rate() - e.rate) < 3.e-6);
+            char text[24];
+            std::snprintf(text, sizeof(text), "%.1f", stats.rate());
+            REQUIRE(std::string(text) == e.text);
+        }
+    }
+}
+
+TEST_CASE("Independent 100 Hz ticks, 20 originals and 35 displayed with 15 generated", "[presented-fps][frame-timing]")
+{
+    ALApplicationTickRate ticks;
+    ALMetalFrameTiming original;
+    ALMetalPresentedFPS display;
+    display.setEnabled(true, 9.);
+    for (int i = 0; i <= 200; ++i)
+    {
+        const double t = 10. + i / 100.;
+        ticks.observe(t);
+        if (i % 5 == 0) { original.observe(t); display.observe(t); }
+    }
+    // Offset generated images from every real timestamp. Deliberately
+    // deliver out of order across a snapshot boundary.
+    display.snapshot(11., true);
+    for (int i = 29; i >= 0; --i) display.observe(10.01 + i / 15., true);
+    const auto d = display.snapshot(12., true);
+    CHECK(ticks.rate() == 100.);
+    CHECK(original.snapshot(12.).rate() == 20.);
+    CHECK(d.rate() == 35.);
+    REQUIRE(d.generated_valid);
+    CHECK(std::abs(d.generated_fps - 15.) < 1.e-10);
+}
+
+TEST_CASE("A 64 ms rendering tick and 9 ms service tick produce a regular 73 ms original", "[frame-timing]")
+{
+    ALApplicationTickRate ticks;
+    ALMetalFrameTiming original;
+    for (int i = 0; i <= 40; ++i)
+    {
+        const double t = 1. + i * .073;
+        ticks.observe(t);
+        original.observe(t);
+        ticks.observe(t + .064);
+    }
+    const auto stats = original.snapshot(original.latest());
+    CHECK(std::abs(stats.rate() - 1000. / 73.) < 1.e-10);
+    CHECK(std::abs(stats.meanMS() - 73.) < 1.e-10);
+    CHECK(stats.jitterMS() < 1.e-10);
+    CHECK(ticks.rate() > 25.);
+    CHECK(stats.events == 0);
+}
+
+TEST_CASE("Frame and jitter distributions are distinct and worsening counts immediately", "[frame-timing]")
+{
+    ALMetalFrameTiming timing;
+    for (int ms : {0, 16, 32, 64, 80, 96}) timing.observe(100. + ms * .001);
+    const auto s = timing.snapshot(100.1);
+    auto close = [](double a, double b) { CHECK(std::abs(a - b) < 1.e-8); };
+    close(s.meanMS(), 19.2);
+    close(s.medianMS(), 16.);
+    close(s.jitterMS(), 8.);
+    close(s.cumulative_jitter, .032);
+    close(s.frame_stddev, .0064);
+    close(s.jitter_stddev, .008);
+    close(s.normalized_variation, 1. / 3.);
+    close(s.normalized_session, 1. / 3.);
+    close(s.normalized_period, 1. / 3.);
+    close(s.frame_p95, .0288);
+    close(s.frame_p99, .03136);
+    close(s.jitter_p95, .016);
+    close(s.jitter_p99, .016);
+    CHECK(s.events == 1);
+    close(s.events_per_minute, 625.);
+    CHECK(s.events_last_minute == 1.);
+    CHECK(timing.snapshot(160.063).events_last_minute == 1.);
+    CHECK(timing.snapshot(160.064).events_last_minute == 0.);
+    CHECK(timing.snapshot(160.064).events == 1);
+    timing.reset();
+    for (auto t : {1., 2., 3.25, 4., 5.}) timing.observe(t, .25);
+    CHECK(timing.snapshot(3.25).events == 0);
+    CHECK(timing.snapshot(5.).events == 1);
+}
+
+TEST_CASE("World submission settlement excludes abandoned worlds, redraws and old sources", "[frame-timing]")
+{
+    using Queue = ALMetalOriginalFrames<int>;
+    Queue q;
+    CHECK_FALSE(q.submitted(1, 1., 0, true));
+    CHECK(q.submitted(1, 1., 1, true));
+    CHECK_FALSE(q.submitted(1, 1.1, 1, true));
+    CHECK_FALSE(q.claimDisplay(1, 0));
+    CHECK(q.claimDisplay(1, 1));
+    CHECK_FALSE(q.claimDisplay(1, 1));
+    CHECK(q.submitted(2, 1.1, 2, true));
+    CHECK(q.submitted(3, 1.2, 3, false));
+    CHECK_FALSE(q.submitted(2, 1.3, 2, true));
+    std::vector<double> times;
+    auto record = [&](double t, bool foreground) { times.push_back(t); CHECK(foreground == (t == 1.)); };
+    q.drain([](int) { return Queue::Result::pending; }, record);
+    CHECK(times.empty());
+    q.drain([](int token) { return token == 2 ? Queue::Result::failed : Queue::Result::completed; }, record);
+    REQUIRE(times.size() == 2);
+    CHECK(times.front() == 1.);
+    CHECK(times.back() == 1.2);
+    CHECK(q.submitted(4, 1.3, 4, true));
+    q = {};
+    q.drain([](int) { return Queue::Result::completed; }, record);
+    CHECK(times.size() == 2);
+    CHECK_FALSE(q.claimDisplay(4, 4));
+}
+
+TEST_CASE("Mode changes reject late callbacks without erasing session evidence", "[presented-fps][frame-timing]")
+{
+    ALMetalPresentedFPS counter;
+    counter.setEnabled(true, 1.);
+    const auto ticket = counter.epoch();
+    for (double t : {2., 2.125, 2.375}) counter.observeInEpoch(ticket, t, false);
+    CHECK(counter.snapshot(2.4).events == 1);
+    counter.discontinuity(4.);
+    counter.observeInEpoch(ticket, 4.1, true);
+    counter.observeInEpoch(counter.epoch(), 4.25, false);
+    auto first = counter.snapshot(4.5, true);
+    CHECK(first.samples == 1);
+    CHECK_FALSE(first.intervals_valid);
+    CHECK_FALSE(first.generated_valid);
+    counter.observe(4.5);
+    counter.observe(4.75);
+    const auto s = counter.snapshot(4.75, true);
+    CHECK(s.rate() == 4.);
+    CHECK(s.jitterMS() == 0.);
+    CHECK(s.events == 1);
+    CHECK(s.cumulative_jitter == .125);
+    CHECK(s.normalized_period == 0.);
+}
+
+TEST_CASE("Long sessions retire bounded periods without losing events or crossing gaps", "[frame-timing]")
+{
+    ALMetalFrameTiming t;
+    double now = 3000000.;
+    t.observe(now);
+    for (int i = 1; i <= 20000; ++i)
+    {
+        now += (i % 2 ? .015625 : .03125);
+        t.observe(now);
+        if (i % 250 == 0)
+        {
+            const auto s = t.snapshot(now, true, nullptr, 3.);
+            CHECK(s.events == i / 2);
+            CHECK(s.frame_p95 == .03125);
+            CHECK(s.jitter_p95 == .015625);
+            CHECK_FALSE(s.clipped);
+        }
+    }
+    const auto final = t.snapshot(now);
+    CHECK(final.events_last_minute == 1280.);
+    CHECK(final.events_per_minute == 1280.);
+    CHECK(final.cumulative_jitter == 19999 * .015625);
+    CHECK_FALSE(t.observe(now));
+    CHECK_FALSE(t.observe(1.));
 }

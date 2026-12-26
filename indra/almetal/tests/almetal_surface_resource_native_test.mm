@@ -422,7 +422,7 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
             << platform.surface->presentationVisibility().reason);
         const double enabled_before = CACurrentMediaTime();
         CHECK(platform.surface->presentationFPS(true) == 0.);
-        const double enabled_after = CACurrentMediaTime();
+        auto times = std::make_shared<std::array<std::atomic<double>, 3>>();
         auto observed = std::make_shared<std::atomic<unsigned>>(0);
         for (unsigned index = 0; index != 3; ++index)
         {
@@ -440,7 +440,7 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
             // uses its precreated block and receives no functional observer.
             id<MTLDrawable> native = (__bridge id<MTLDrawable>)drawable->nativeHandle();
             [native addPresentedHandler:^(id<MTLDrawable> value) {
-                if (value.presentedTime > 0.) observed->fetch_add(1);
+                if (value.presentedTime > 0.) { (*times)[index].store(value.presentedTime); observed->fetch_add(1); }
             }];
             REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
             f.completed(*frame, graph);
@@ -451,11 +451,9 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
         }
         REQUIRE(CACurrentMediaTime() - enabled_before < 1.);
         REQUIRE(eventually([&] {
-            const double before = CACurrentMediaTime();
-            const double fps = platform.surface->presentationFPS(true);
-            const double after = CACurrentMediaTime();
-            return fps >= 3. / (after - enabled_before) - 1e-6 &&
-                   fps <= 3. / (before - enabled_after) + 1e-6;
+            const double span = (*times)[2].load() - (*times)[0].load();
+            const auto stats = platform.surface->presentationStats(true, true);
+            return stats.samples == 3 && span > 0. && std::abs(stats.fps - 2. / span) < 1.e-6;
         }));
         CHECK(platform.surface->presentationFPS(false) == 0.);
         CHECK(platform.surface->presentationFPS(true) == 0.);
@@ -547,7 +545,7 @@ TEST_CASE("Ordinary presentation FPS reuses one owning heap block",
         auto sink = weak.lock();
         REQUIRE(sink);
         CHECK(sink->snapshot(13.).samples == 2);
-        CHECK(sink->snapshot(13.).fps == 2.);
+        CHECK(sink->snapshot(13.).fps == 4.);
         CHECK(sink->snapshot(14.).fps == 0.); // A stalled display expires.
         sink->setEnabled(false, 14.);
         second.presentedTime = 14.25;
@@ -865,7 +863,6 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             platform.surface->presentationFPS(false);
             const double enabled_before = CACurrentMediaTime();
             CHECK(platform.surface->presentationFPS(true) == 0.);
-            const double enabled_after = CACurrentMediaTime();
             if (round == 2 && CACurrentMediaTime() >= first_real_deadline + .4)
                 SKIP("Native callbacks exceeded the pre-timeout retirement window; do not infer one-callback retirement");
             const auto prior = snapshots().size();
@@ -969,6 +966,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             else CHECK(scheduled->generated_deadline == 0.);
             if (round == 0) first_real_deadline = scheduled->real_deadline;
             unsigned real_count = 0, generated_count = 0, round_positive = 0;
+            double first_time = 0., last_time = 0.;
             for (const auto& event : current)
             {
                 CHECK(event.pair_id == scheduled->pair_id);
@@ -984,17 +982,21 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                 if ((event.kind == ALMetalSurfacePairEventKind::realPresented ||
                      event.kind == ALMetalSurfacePairEventKind::generatedPresented) &&
                     std::isfinite(event.presented_time) && event.presented_time > 0.)
-                { ++observed_positive; ++round_positive; }
+                {
+                    if (!round_positive || event.presented_time < first_time) first_time = event.presented_time;
+                    last_time = std::max(last_time, event.presented_time);
+                    ++observed_positive;
+                    ++round_positive;
+                }
             }
             CHECK(real_count == 1); CHECK(generated_count == (present_generated ? 1u : 0u));
             // Compare the shipping sink against the existing independent
             // R/G event journal, including the functional R-only callback.
-            const double before_fps = CACurrentMediaTime();
-            const double fps = platform.surface->presentationFPS(true);
-            const double after_fps = CACurrentMediaTime();
-            REQUIRE(after_fps - enabled_before < 1.);
-            CHECK(fps >= round_positive / (after_fps - enabled_before) - 1e-6);
-            CHECK(fps <= round_positive / (before_fps - enabled_after) + 1e-6);
+            const auto observed = platform.surface->presentationStats(true, true);
+            REQUIRE(CACurrentMediaTime() - enabled_before < 1.);
+            const double expected = last_time > first_time ? 1. / (last_time - first_time) : 0.;
+            CHECK(observed.samples == (expected ? 2u : std::min(round_positive, 1u)));
+            CHECK(std::abs(observed.fps - expected) < 1.e-6);
             { std::lock_guard lock(journal->mutex);
               CHECK(journal->real_only_callbacks.size() - prior_real_only == (present_generated ? 0u : 1u)); }
             CHECK(platform.surface->deferredPresentationStats().copy_submitted == round + 1);

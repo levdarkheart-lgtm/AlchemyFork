@@ -284,6 +284,20 @@ namespace
         LLTrace::ThreadRecorder mThreadRecorder;
     };
 
+    TEST_CASE_METHOD(tst_viewerassetstats_index, "Asset FPS reports sample count and original rates", "[tst_viewerassetstats_test][frame-timing]")
+    {
+        LLViewerAssetStats stats;
+        stats.setRegion(region1_handle);
+        LLTrace::sample(LLStatViewer::FPS_SAMPLE, 13.42);
+        LLTrace::sample(LLStatViewer::FPS_SAMPLE, 22.30);
+        const LLSD report = stats.asLLSD(false)["regions"][0]["fps"];
+        CHECK(report["count"].asInteger() == 2);
+        CHECK(report["min"].asReal() == 13.42);
+        CHECK(report["max"].asReal() == 22.30);
+        CHECK(report["mean"].asReal() >= 13.42);
+        CHECK(report["mean"].asReal() <= 22.30);
+    }
+
     TEST_CASE_METHOD(tst_viewerassetstats_index, "tst_viewerassetstats_test: the free functions run without global stats allocated", "[tst_viewerassetstats_test]")
     {
         // Check that helpers aren't bothered by missing global stats
