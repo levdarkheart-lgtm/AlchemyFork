@@ -6360,6 +6360,28 @@
       <key>Value</key>
       <integer>0</integer>
     </map>
+    <key>OpenDebugStatOriginal</key>
+    <map>
+      <key>Comment</key>
+      <string>Expand original rendering statistics</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>OpenDebugStatGeneration</key>
+    <map>
+      <key>Comment</key>
+      <string>Expand frame generation statistics</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
     <key>OpenDebugStatRender</key>
     <map>
       <key>Comment</key>

@@ -36,7 +36,9 @@
 #include "llfloaterreg.h"
 #include "llmemory.h"
 #include "llrender.h"
-#include "llstatusbar.h"
+#include "llfocusmgr.h"
+#include "../almetal/almetaloriginalframes.h"
+#include "../almetal/almetaldevice.h"
 #if LL_DARWIN
 #include "../almetal/almetalsurface.h"
 #endif
@@ -66,6 +68,7 @@
 #include "llviewernetwork.h"
 #include "llmeshrepository.h" //for LLMeshRepository::sBytesReceived
 #include "llperfstats.h"
+#include "aloriginalcadence.h"
 #include "llsdserialize.h"
 #include "llsdutil.h"
 #include "llcorehttputil.h"
@@ -79,7 +82,8 @@
 namespace LLStatViewer
 {
 
-LLTrace::CountStatHandle<>  FPS("FPS", "Frames rendered"),
+LLTrace::CountStatHandle<>  FPS("FPS", "Successfully produced original worlds"),
+                            APPLICATION_TICKS("applicationticks", "Application service iterations"),
                             PACKETS_IN("Packets In", "Packets received"),
                             PACKETS_LOST("packetsloststat", "Packets lost"),
                             PACKETS_OUT("packetsoutstat", "Packets sent"),
@@ -142,7 +146,9 @@ SimMeasurement<LLUnit<F64, LLUnits::Percent> >
                             SIM_SKIPPED_CHARACTERS_PERCENTAGE("simsimpctsteppedcharacters", "", LL_SIM_STAT_PCTSTEPPEDCHARACTERS);
 
 LLTrace::SampleStatHandle<> FPS_SAMPLE("fpssample"),
-                            PRESENTED_FPS("presentedfps"),
+                            PRESENTED_FPS("presentedfps", "Displayed worlds including generated images, one second"),
+                            ORIGINAL_FPS("originalfps", "Original world production, one second"),
+                            GENERATED_FPS("generatedfps", "Presented generated images, one second"),
                             NUM_IMAGES("numimagesstat"),
                             NUM_RAW_IMAGES("numrawimagesstat"),
                             NUM_MATERIALS("nummaterials"),
@@ -180,26 +186,34 @@ SimMeasurement<F64Milliseconds >    SIM_FRAME_TIME("simframemsec", "", LL_SIM_ST
 SimMeasurement<F64Kilobytes >   SIM_UNACKED_BYTES("simtotalunackedbytes", "", LL_SIM_STAT_TOTAL_UNACKED_BYTES);
 SimMeasurement<F64Megabytes >   SIM_PHYSICS_MEM("physicsmemoryallocated", "", LL_SIM_STAT_SIMPHYSICSMEMORY);
 
-LLTrace::SampleStatHandle<F64Milliseconds > FRAMETIME_JITTER("frametimejitter", "Average delta between successive frame times"),
-                                            FRAMETIME("frametime", "Measured frame time"),
+LLTrace::SampleStatHandle<F64Milliseconds > ORIGINAL_MEAN("originalmean"),
+                                            ORIGINAL_MEDIAN("originalmedian"),
+                                            ORIGINAL_JITTER("originaljitter"),
+                                            ORIGINAL_P95("originalp95"),
+                                            ORIGINAL_P99("originalp99"),
+                                            ORIGINAL_DEVIATION("originaldeviation"),
+                                            FRAMETIME_JITTER("frametimejitter", "Mean absolute change in consecutive displayed intervals over one second"),
+                                            FRAMETIME("frametime", "Mean displayed interval over the last second"),
+                                            APPLICATION_INTERVAL("applicationinterval", "Application tick interval"),
                                             SIM_PING("simpingstat"),
-                                            FRAMETIME_JITTER_99TH("frametimejitter99", "99th percentile of frametime jitter over the last 5 seconds."),
-                                            FRAMETIME_JITTER_95TH("frametimejitter95", "99th percentile of frametime jitter over the last 5 seconds."),
-                                            FRAMETIME_99TH("frametime99", "99th percentile of frametime over the last 5 seconds."),
-                                            FRAMETIME_95TH("frametime95", "99th percentile of frametime over the last 5 seconds."),
-                                            FRAMETIME_JITTER_CUMULATIVE("frametimejitcumulative", "Cumulative frametime jitter over the session."),
-                                            FRAMETIME_JITTER_STDDEV("frametimejitterstddev", "Standard deviation of frametime jitter in a 5 second period."),
-                                            FRAMETIME_STDDEV("frametimestddev", "Standard deviation of frametime in a 5 second period.");
+                                            FRAMETIME_JITTER_99TH("frametimejitter99", "99th percentile of displayed jitter over the configured period."),
+                                            FRAMETIME_JITTER_95TH("frametimejitter95", "95th percentile of displayed jitter over the configured period."),
+                                            FRAMETIME_99TH("frametime99", "99th percentile of displayed intervals over the configured period."),
+                                            FRAMETIME_95TH("frametime95", "95th percentile of displayed intervals over the configured period."),
+                                            FRAMETIME_JITTER_CUMULATIVE("frametimejitcumulative", "Cumulative displayed jitter over the session."),
+                                            FRAMETIME_JITTER_STDDEV("frametimejitterstddev", "Population standard deviation of displayed jitter over the configured period."),
+                                            FRAMETIME_STDDEV("frametimestddev", "Population standard deviation of displayed intervals over the configured period.");
 
-LLTrace::SampleStatHandle<U32> FRAMETIME_JITTER_EVENTS("frametimeevents", "Number of frametime events in the session.  Applies when jitter exceeds 10% of the previous frame."),
-                                FRAMETIME_JITTER_EVENTS_PER_MINUTE("frametimeeventspm", "Average number of frametime events per minute."),
-                                FRAMETIME_JITTER_EVENTS_LAST_MINUTE("frametimeeventslastmin", "Number of frametime events in the last minute.");
+LLTrace::SampleStatHandle<F64> FRAMETIME_JITTER_EVENTS("frametimeevents", "Displayed intervals exceeding the relative worsening threshold this session."),
+                                FRAMETIME_JITTER_EVENTS_PER_MINUTE("frametimeeventspm", "Average events per minute of observed display time."),
+                                FRAMETIME_JITTER_EVENTS_LAST_MINUTE("frametimeeventslastmin", "Displayed events in the last 60 seconds.");
 
+LLTrace::SampleStatHandle<U32> TIMING_VALIDITY("timingvalidity");
 LLTrace::SampleStatHandle<U64> DOFRAME_TIME_US("doframetimeus", "doFrame wall time in microseconds.");
 
-LLTrace::SampleStatHandle<F64> NOTRMALIZED_FRAMETIME_JITTER_SESSION("normalizedframetimejitter", "Normalized frametime jitter over the session.");
-LLTrace::SampleStatHandle<F64> NFTV("nftv", "Normalized frametime variation.");
-LLTrace::SampleStatHandle<F64> NORMALIZED_FRAMTIME_JITTER_PERIOD("normalizedframetimejitterperiod", "Normalized frametime jitter over the last 5 seconds.");
+LLTrace::SampleStatHandle<F64> NOTRMALIZED_FRAMETIME_JITTER_SESSION("normalizedframetimejitter", "Normalized displayed jitter over the session.");
+LLTrace::SampleStatHandle<F64> NFTV("nftv", "Population standard deviation of displayed intervals divided by their mean over the configured period.");
+LLTrace::SampleStatHandle<F64> NORMALIZED_FRAMTIME_JITTER_PERIOD("normalizedframetimejitterperiod", "Normalized displayed jitter over the configured period.");
 
 LLTrace::EventStatHandle<LLUnit<F64, LLUnits::Meters> > AGENT_POSITION_SNAP("agentpositionsnap", "agent position corrections");
 
@@ -242,214 +256,251 @@ LLTrace::SampleStatHandle<F32> WEBRTC_JITTER_OUT("webrtc_jitter_out", "Timing va
 
 }
 
+struct LLViewerStats::Timing
+{
+    using Originals = ALMetalOriginalFrames<std::shared_ptr<const ALMetalCommandCompletion>>;
+    Originals pending;
+    ALMetalFrameTiming production;
+    ALApplicationTickRate application;
+    TimingSnapshot displayed, original;
+    ALMetalFrameTiming::IntervalHistory display_history, original_history;
+    const ALMetalSurface* surface = nullptr;
+    U64 generation = 0;
+    S32 resolution = -1;
+    bool active = false, interpolation = false, fresh = false;
+    ALOriginalCadence tuning;
+    F64 next_refresh = 0., now = 0.;
+    // History for derived graphs is sampled at the same bounded cadence as
+    // the UI. Raw interval graphs retain every observed adjacency instead.
+    struct Series
+    {
+        std::array<F64, 200> history{};
+        size_t count = 0;
+        F64 value = ALMetalFrameTiming::unavailable;
+        void push(F64 v)
+        {
+            value = v;
+            if (!std::isfinite(v)) return;
+            if (count == history.size())
+            {
+                std::move(history.begin() + 1, history.end(), history.begin());
+                --count;
+            }
+            history[count++] = v;
+        }
+    };
+    std::array<Series, static_cast<size_t>(Metric::Count)> plots;
+    void publish(Metric metric, F64 value) { plots[static_cast<size_t>(metric)].push(value); }
+
+    void collect()
+    {
+        static LLCachedControl<F32> threshold(gSavedSettings, "StatsFrametimeEventThreshold", 0.1f);
+        pending.drain([](const auto& completion)
+        {
+            switch (completion->status())
+            {
+                case ALMetalCommandStatus::completed: return Originals::Result::completed;
+                case ALMetalCommandStatus::enqueued:
+                case ALMetalCommandStatus::committed:
+                case ALMetalCommandStatus::scheduled: return Originals::Result::pending;
+                default: return Originals::Result::failed;
+            }
+        }, [&](double time, bool foreground)
+        {
+            if (!production.observe(time, threshold())) return;
+            add(LLStatViewer::FPS, 1);
+            if (foreground) ++gForegroundFrameCount;
+            const double fps = production.currentRate();
+            if (std::isfinite(fps)) sample(LLStatViewer::FPS_SAMPLE, fps);
+            tuning.confirm(time, foreground, LLPerfStats::SMOOTHING_PERIODS);
+        });
+    }
+};
+
 LLViewerStats::LLViewerStats()
-:   mLastTimeDiff(0.0)
+:   mTiming(std::make_unique<Timing>())
 {
     getRecording().start();
 }
 
-LLViewerStats::~LLViewerStats()
-{}
+LLViewerStats::~LLViewerStats() = default;
 
 void LLViewerStats::resetStats()
 {
     getRecording().reset();
+    if (const auto* surface = gGL.getMetalPresentationSurface()) surface->presentationStats(false);
+    // Keep storage addresses stable for any open LLStatBar providers.
+    mTiming->production.reset();
+    mTiming->pending = {};
+    mTiming->resolution = -1;
+    mTiming->active = false;
+    mTiming->original = mTiming->displayed = {};
+    mTiming->original_history.clear();
+    mTiming->display_history.clear();
+    for (auto& series : mTiming->plots) series.count = 0;
 }
 
-// Helper for calculating Nth percentile with linear interpolation
-template<typename T>
-T calcPercentile(const std::vector<T>& sorted, double percent)
+void LLViewerStats::applicationTick(F64 time)
 {
-    if (sorted.empty())
-        return T(0);
-    double idx       = percent * (sorted.size() - 1);
-    size_t idx_below = static_cast<size_t>(std::floor(idx));
-    size_t idx_above = static_cast<size_t>(std::ceil(idx));
-    if (idx_below == idx_above)
-        return sorted[idx_below];
-    double weight_above = idx - idx_below;
-    return sorted[idx_below] * (1.0 - weight_above) + sorted[idx_above] * weight_above;
+    mTiming->application.observe(time);
+    add(LLStatViewer::APPLICATION_TICKS, 1);
 }
 
-template<typename T>
-T calcStddev(const std::vector<T>& values)
+void LLViewerStats::beginTimingIteration(bool in_world, bool interpolation, bool paused)
 {
-    if (values.size() < 2)
-        return T(0);
-    double sum = 0, sq_sum = 0;
-    for (const auto& v : values)
+    auto& t = *mTiming;
+    t.fresh = false;
+    static LLCachedControl<S32> resolution(gSavedSettings, "RenderMetalMainResolutionMode", 0);
+    const auto* surface = gGL.getMetalPresentationSurface();
+    const auto generation = surface ? surface->info().generation : 0;
+    const bool active = in_world && !paused;
+    if (t.active == active && t.interpolation == interpolation && t.surface == surface &&
+        t.generation == generation && t.resolution == resolution()) return;
+
+    // Do not infer cross-epoch intervals. Preserve already established
+    // session totals when the same surface changes mode or is suspended.
+    t.collect();
+    t.pending = {};
+    t.production.discontinuity();
+    t.original = t.displayed = {};
+    t.tuning = {};
+    t.next_refresh = 0.;
+    t.original_history.clear();
+    t.display_history.clear();
+    for (auto& series : t.plots)
     {
-        double d = v.value();
-        sum += d;
-        sq_sum += d * d;
+        series.count = 0;
+        series.value = ALMetalFrameTiming::unavailable;
     }
-    double mean     = sum / values.size();
-    double variance = (sq_sum / values.size()) - (mean * mean);
-    return T(std::sqrt(variance));
+    t.active = active;
+    t.interpolation = interpolation;
+    t.surface = surface;
+    t.generation = generation;
+    t.resolution = resolution();
+    if (surface)
+    {
+        surface->presentationStats(true);
+        surface->breakStatisticsContinuity();
+    }
+}
+
+void LLViewerStats::worldSubmitted(U32 source, std::shared_ptr<const ALMetalCommandCompletion> completion)
+{
+    auto& t = *mTiming;
+    if (t.active && t.pending.submitted(source, ALMetalSurface::statisticsTime(),
+                                       std::move(completion), gFocusMgr.getAppHasFocus()))
+        t.fresh = true;
+}
+
+bool LLViewerStats::claimWorldDisplay(U32 source, U64 background)
+{
+    return mTiming->fresh && mTiming->pending.claimDisplay(source, background);
+}
+
+const LLViewerStats::TimingSnapshot& LLViewerStats::originals() const noexcept { return mTiming->original; }
+const LLViewerStats::TimingSnapshot& LLViewerStats::displayed() const noexcept { return mTiming->displayed; }
+F64 LLViewerStats::applicationHz() const noexcept { return mTiming->application.rate(); }
+
+F64 LLViewerStats::takeTuningInterval() noexcept
+{
+    return mTiming->tuning.consume(mTiming->fresh && gFocusMgr.getAppHasFocus());
+}
+
+F64 LLViewerStats::originalLagMS() const noexcept
+{
+    const auto& t = *mTiming;
+    if (t.original.latest && !t.original.intervals_valid &&
+        t.now - t.original.latest >= ALMetalFrameTiming::window_seconds)
+        return (t.now - t.original.latest) * 1000.;
+    return t.original.meanMS();
+}
+
+LLViewerStats::Plot LLViewerStats::timingPlot(Metric metric) const noexcept
+{
+    const auto& t = *mTiming;
+    const auto& original = t.original_history;
+    const auto& display = t.display_history;
+    const auto& s = t.plots[static_cast<size_t>(metric)];
+    switch (metric)
+    {
+        case Metric::Mean:
+        case Metric::Median:
+            return {s.value, t.displayed.meanMS(), display.interval_seconds.data(), &display.interval_samples, 1000.};
+        case Metric::Jitter:
+            return {s.value, s.value, display.jitter_seconds.data(), &display.jitter_samples, 1000.};
+        case Metric::OriginalMean:
+        case Metric::OriginalMedian:
+            return {s.value, t.original.meanMS(), original.interval_seconds.data(), &original.interval_samples, 1000.};
+        case Metric::OriginalJitter:
+            return {s.value, s.value, original.jitter_seconds.data(), &original.jitter_samples, 1000.};
+        default: return {s.value, s.value, s.history.data(), &s.count, 1.};
+    }
 }
 
 void LLViewerStats::updatePresentedFPS()
 {
-    // The existing main-thread frame clock gates visibility checks and the
-    // native aggregation. Between refreshes this updater only checks the
-    // cached clock; service ticks never become presentation observations.
-    const F64 now = gFrameTimeSeconds.value();
-    if (now >= mNextPresentedFPSRefresh)
+    auto& t = *mTiming;
+    t.collect();
+    if (gFrameTimeSeconds.value() < t.next_refresh) return;
+    t.next_refresh = gFrameTimeSeconds.value() + .125;
+    static LLCachedControl<S32> period(gSavedSettings, "StatsFrametimeSampleSeconds", 5);
+    static LLCachedControl<F32> threshold(gSavedSettings, "StatsFrametimeEventThreshold", .1f);
+    t.now = ALMetalSurface::statisticsTime();
+    if (!t.active)
     {
-        // Stay below LLStatBar's ten-changes/second mean-switch threshold,
-        // including a recording that straddles its one-second history edge.
-        mNextPresentedFPSRefresh = now + 0.125;
-        static LLCachedControl<bool> show_fps(gSavedSettings, "ShowStatusBarFPS", false);
-        const LLView* fps_view = show_fps && gStatusBar
-            ? gStatusBar->findChildView("FPSText", false) : nullptr;
-        const auto visible_floater = [](const LLFloater* floater) {
-            return floater && !floater->isMinimized() && floater->isInVisibleChain();
-        };
-        const LLFloater* statistics = LLFloaterReg::findInstance("stats");
-        const bool statistics_requested = visible_floater(statistics);
-        bool timing_requested = false;
-        if (statistics_requested)
-        {
-            for (const char* name : {"frame_mean", "frame_median", "framet_jitter"})
-            {
-                const LLView* row = statistics->findChildView(name);
-                if (row && row->isInVisibleChain()) { timing_requested = true; break; }
-            }
-        }
-        const bool requested = statistics_requested || (fps_view && fps_view->isInVisibleChain()) ||
-            visible_floater(LLFloaterReg::findInstance("performance"));
-        mPresentedFrameMeanMS = mPresentedFrameMedianMS = mPresentedFrameJitterMS =
-            std::numeric_limits<F64>::quiet_NaN();
-        mPresentedIntervalHistory.interval_samples = mPresentedIntervalHistory.jitter_samples = 0;
-        mPresentedIntervalHistory.clipped = false;
-        if (requested)
-        {
-            F64 fps = 0.;
-            if (timing_requested)
-            {
-#if LL_DARWIN
-                if (const auto* surface = gGL.getMetalPresentationSurface())
-                {
-                    const auto stats = surface->presentationStats(true, true, &mPresentedIntervalHistory);
-                    fps = stats.fps;
-                    if (stats.intervals_valid)
-                    {
-                        mPresentedFrameMeanMS = stats.mean_interval_seconds * 1000.;
-                        mPresentedFrameMedianMS = stats.median_interval_seconds * 1000.;
-                    }
-                    if (stats.jitter_valid) mPresentedFrameJitterMS = stats.mean_jitter_seconds * 1000.;
-                }
-#endif
-            }
-            else fps = gGL.getMetalPresentedFPS(true);
-            mPresentedFPS = std::isfinite(fps) && fps >= 0.0 ? fps : 0.0;
-        }
-        else
-        {
-            if (mPresentedFPSRequested || !mPresentedFPSInitialized)
-                gGL.getMetalPresentedFPS(false);
-            mPresentedFPS = 0.0;
-        }
-        mPresentedFPSRequested = requested;
-        mPresentedFPSInitialized = true;
-        // SampleAccumulator::reset(other) carries the last value across idle
-        // recordings. Publish only at this UI cadence, avoiding a new timer
-        // query/accumulator update on each interpolation service tick.
-        sample(LLStatViewer::PRESENTED_FPS, mPresentedFPS);
+        sample(LLStatViewer::TIMING_VALIDITY, U32(0));
+        return;
     }
-}
+    t.original = t.production.snapshot(t.now, true, &t.original_history, period());
+    if (const auto* surface = gGL.getMetalPresentationSurface())
+        t.displayed = surface->presentationStats(true, true, &t.display_history, period(), threshold());
 
-void LLViewerStats::updateFrameStats(const F64Seconds time_diff)
-{
-    if (gFrameCount && mLastTimeDiff > (F64Seconds)0.0)
+    const auto& d = t.displayed;
+    const auto& o = t.original;
+    const auto scalar = [&](Metric key, auto& stat, F64 value)
     {
-        mTotalTime += time_diff;
-        sample(LLStatViewer::FRAMETIME, time_diff);
-        // old stats that were never really used
-        F64Seconds jit = (F64Seconds)std::fabs((mLastTimeDiff - time_diff));
-        sample(LLStatViewer::FRAMETIME_JITTER, jit);
-        mTotalFrametimeJitter += jit;
-        sample(LLStatViewer::FRAMETIME_JITTER_CUMULATIVE, mTotalFrametimeJitter);
-        sample(LLStatViewer::NOTRMALIZED_FRAMETIME_JITTER_SESSION, mTotalFrametimeJitter / mTotalTime);
-
-        mLastNoramlizedSessionJitter = mTotalFrametimeJitter / mTotalTime;
-
-        static LLCachedControl<F32> frameTimeEventThreshold(gSavedSettings, "StatsFrametimeEventThreshold", 0.1f);
-
-        if (time_diff - mLastTimeDiff > mLastTimeDiff * frameTimeEventThreshold())
-        {
-            sample(LLStatViewer::FRAMETIME_JITTER_EVENTS, mFrameJitterEvents++);
-            mFrameJitterEventsLastMinute++;
-        }
-
-        mFrameTimes.push_back(time_diff);
-        mFrameTimesJitter.push_back(jit);
-
-        mLastFrameTimeSample += time_diff;
-        mTimeSinceLastEventSample += time_diff;
-
-        static LLCachedControl<S32> frameTimeSampleSeconds(gSavedSettings, "StatsFrametimeSampleSeconds", 5);
-
-        if (mLastFrameTimeSample >= frameTimeSampleSeconds())
-        {
-            std::sort(mFrameTimes.begin(), mFrameTimes.end());
-            std::sort(mFrameTimesJitter.begin(), mFrameTimesJitter.end());
-
-            // Use new helpers for calculations
-            F64Seconds frame_time_stddev = calcStddev(mFrameTimes);
-            sample(LLStatViewer::FRAMETIME_STDDEV, frame_time_stddev);
-
-            F64Seconds ninety_ninth_percentile = calcPercentile(mFrameTimes, 0.99);
-            F64Seconds ninety_fifth_percentile = calcPercentile(mFrameTimes, 0.95);
-            sample(LLStatViewer::FRAMETIME_99TH, ninety_ninth_percentile);
-            sample(LLStatViewer::FRAMETIME_95TH, ninety_fifth_percentile);
-
-            frame_time_stddev = calcStddev(mFrameTimesJitter);
-            sample(LLStatViewer::FRAMETIME_JITTER_STDDEV, frame_time_stddev);
-
-            ninety_ninth_percentile = calcPercentile(mFrameTimesJitter, 0.99);
-            ninety_fifth_percentile = calcPercentile(mFrameTimesJitter, 0.95);
-            sample(LLStatViewer::FRAMETIME_JITTER_99TH, ninety_ninth_percentile);
-            sample(LLStatViewer::FRAMETIME_JITTER_95TH, ninety_fifth_percentile);
-
-            F64 averageFrameTime = 0;
-            for (const auto& frame_time : mFrameTimes)
-            {
-                averageFrameTime += frame_time.value();
-            }
-            averageFrameTime /= mFrameTimes.size();
-
-            sample(LLStatViewer::NFTV, frame_time_stddev / averageFrameTime);
-            mLastNormalizedFrametimeVariance = frame_time_stddev / averageFrameTime;
-
-            // Add up all of the jitter values.
-            F64 totalJitter = 0;
-            for (const auto& frame_jitter : mFrameTimesJitter)
-            {
-                totalJitter += frame_jitter.value();
-            }
-
-            mLastNormalizedPeriodJitter = totalJitter / mLastFrameTimeSample;
-
-            sample(LLStatViewer::NORMALIZED_FRAMTIME_JITTER_PERIOD, mLastNormalizedPeriodJitter);
-
-            mFrameTimes.clear();
-            mFrameTimesJitter.clear();
-            mLastFrameTimeSample = F64Seconds(0);
-        }
-
-        if (mTimeSinceLastEventSample >= 60)
-        {
-            mEventMinutes++;
-            // Calculate average events per minute
-            U64 frame_time_events_per_minute = (U64)mFrameJitterEvents / mEventMinutes;
-            sample(LLStatViewer::FRAMETIME_JITTER_EVENTS_PER_MINUTE, frame_time_events_per_minute);
-            sample(LLStatViewer::FRAMETIME_JITTER_EVENTS_LAST_MINUTE, mFrameJitterEventsLastMinute);
-            mFrameJitterEventsLastMinute   = 0;
-            mTimeSinceLastEventSample    = F64Seconds(0);
-        }
-    }
-    mLastTimeDiff = time_diff;
+        t.publish(key, value);
+        if (std::isfinite(value)) sample(stat, value);
+    };
+    const auto milliseconds = [&](Metric key, auto& stat, F64 value)
+    {
+        t.publish(key, value);
+        if (std::isfinite(value)) sample(stat, F64Milliseconds(value));
+    };
+    using namespace LLStatViewer;
+    scalar(Metric::Displayed, PRESENTED_FPS, d.rate());
+    scalar(Metric::Original, ORIGINAL_FPS, o.rate());
+    scalar(Metric::Generated, GENERATED_FPS, d.generated_valid ? d.generated_fps : ALMetalFrameTiming::unavailable);
+    milliseconds(Metric::Mean, FRAMETIME, d.meanMS());
+    t.publish(Metric::Median, d.medianMS());
+    milliseconds(Metric::Jitter, FRAMETIME_JITTER, d.jitterMS());
+    scalar(Metric::Session, NOTRMALIZED_FRAMETIME_JITTER_SESSION, d.normalized_session);
+    scalar(Metric::Period, NORMALIZED_FRAMTIME_JITTER_PERIOD, d.normalized_period);
+    scalar(Metric::Variation, NFTV, d.normalized_variation);
+    scalar(Metric::EventsPerMinute, FRAMETIME_JITTER_EVENTS_PER_MINUTE, d.events_per_minute);
+    scalar(Metric::EventsLastMinute, FRAMETIME_JITTER_EVENTS_LAST_MINUTE, d.events_last_minute);
+    scalar(Metric::Events, FRAMETIME_JITTER_EVENTS,
+        std::isfinite(d.cumulative_jitter) ? F64(d.events) : ALMetalFrameTiming::unavailable);
+    milliseconds(Metric::Cumulative, FRAMETIME_JITTER_CUMULATIVE, 1000.*d.cumulative_jitter);
+    milliseconds(Metric::Jitter99, FRAMETIME_JITTER_99TH, 1000.*d.jitter_p99);
+    milliseconds(Metric::Jitter95, FRAMETIME_JITTER_95TH, 1000.*d.jitter_p95);
+    milliseconds(Metric::JitterDeviation, FRAMETIME_JITTER_STDDEV, 1000.*d.jitter_stddev);
+    milliseconds(Metric::Frame99, FRAMETIME_99TH, 1000.*d.frame_p99);
+    milliseconds(Metric::Frame95, FRAMETIME_95TH, 1000.*d.frame_p95);
+    milliseconds(Metric::FrameDeviation, FRAMETIME_STDDEV, 1000.*d.frame_stddev);
+    milliseconds(Metric::OriginalMean, ORIGINAL_MEAN, o.meanMS());
+    milliseconds(Metric::OriginalMedian, ORIGINAL_MEDIAN, o.medianMS());
+    milliseconds(Metric::OriginalJitter, ORIGINAL_JITTER, o.jitterMS());
+    milliseconds(Metric::Original95, ORIGINAL_P95, 1000.*o.frame_p95);
+    milliseconds(Metric::Original99, ORIGINAL_P99, 1000.*o.frame_p99);
+    milliseconds(Metric::OriginalDeviation, ORIGINAL_DEVIATION, 1000.*o.frame_stddev);
+    // LLTrace carries the last sample into idle periods. Mark which fields
+    // are meaningful instead of sampling NaN or manufacturing a zero.
+    static_assert(static_cast<U32>(Metric::Count) <= 32);
+    U32 valid = 0;
+    for (U32 i = 0; i < t.plots.size(); ++i)
+        if (std::isfinite(t.plots[i].value)) valid |= 1u << i;
+    sample(TIMING_VALIDITY, valid);
 }
 
 void LLViewerStats::addToMessage(LLSD &body)
@@ -536,12 +587,6 @@ void update_statistics()
             sample(LLStatViewer::SIM_PING, U32Seconds(10));
         }
     }
-
-    if (LLViewerStats::instance().getRecording().getSum(LLStatViewer::FPS))
-    {
-        sample(LLStatViewer::FPS_SAMPLE, LLTrace::get_frame_recording().getPeriodMeanPerSec(LLStatViewer::FPS));
-    }
-    add(LLStatViewer::FPS, 1);
 
     F64Bits layer_bits = gVLManager.getLandBits() + gVLManager.getWindBits() + gVLManager.getCloudBits();
     add(LLStatViewer::LAYERS_NETWORK_DATA_RECEIVED, layer_bits);
@@ -719,9 +764,12 @@ void send_viewer_stats(bool include_preferences)
     // focus since the scene load started, and the division would send 0/0.
     agent["fps"] = foreground_time > 0.f ? (F32)gForegroundFrameCount / foreground_time : 0.f;
 
-    agent["normalized_session_jitter"] = LLViewerStats::instance().getLastNormalizedSessionJitter();
-    agent["normalized_frametime_variance"] = LLViewerStats::instance().getLastNormalizedFrametimeVariance();
-    agent["normalized_period_jitter"]      = LLViewerStats::instance().getLastNormalizedPeriodJitter();
+    const auto& displayed = LLViewerStats::instance().displayed();
+    // Existing numeric protocol has no unavailable sentinel.
+    const auto finite_or_zero = [](F64 value) { return std::isfinite(value) ? value : 0.; };
+    agent["normalized_session_jitter"] = finite_or_zero(displayed.normalized_session);
+    agent["normalized_frametime_variance"] = finite_or_zero(displayed.normalized_variation);
+    agent["normalized_period_jitter"] = finite_or_zero(displayed.normalized_period);
 
     agent["version"] = LLVersionInfo::instance().getChannelAndVersion();
     std::string language = LLUI::getLanguage();

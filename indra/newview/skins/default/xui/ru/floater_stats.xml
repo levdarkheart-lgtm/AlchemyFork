@@ -3,7 +3,8 @@
 	<scroll_container name="statistics_scroll">
 		<container_view name="statistics_view">
 			<stat_view label="Базовая" name="basic">
-				<stat_bar label="Кадров/с" name="fps"/>
+				<stat_bar label="Вывод FPS" name="fps"/>
+				<stat_bar label="Исходные FPS" name="original_fps"/>
 				<stat_bar label="Получены данные UDP" name="bandwidth"/>
 				<stat_bar label="Потери пакетов" name="packet_loss"/>
 				<stat_bar label="Пинг" name="ping"/>

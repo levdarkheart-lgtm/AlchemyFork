@@ -317,8 +317,14 @@ void LLStatusBar::refresh()
     if (show_fps && mFPSUpdateTimer.getElapsedTimeF32() > 0.1f)
     {
         mFPSUpdateTimer.reset();
-        F32 fps = (F32)LLViewerStats::instance().getPresentedFPS();
-        mTextFPS->setText(fmt::format("{:d}", ll_round(fps)));
+        const auto& stats = LLViewerStats::instance();
+        const auto rate = [](F64 value) { return std::isfinite(value) ? fmt::format("{:.1f}", value) : "—"; };
+        const auto displayed = rate(stats.getPresentedFPS());
+        mTextFPS->setText(displayed);
+        LLStringUtil::format_map_t args;
+        args["[DISPLAYED]"] = displayed;
+        args["[ORIGINAL]"] = rate(stats.getOriginalFPS());
+        mTextFPS->setToolTip(getString("fps_tooltip", args));
     }
 }
 

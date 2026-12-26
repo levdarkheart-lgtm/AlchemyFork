@@ -350,26 +350,11 @@ LLFloaterOpenHandler gFloaterOpenHandler;
 
 namespace
 {
-LLStatBar::CachedSource presentedFrameMean()
+template<LLViewerStats::Metric metric>
+LLStatBar::CachedSource timingSource()
 {
-    const auto& stats = LLViewerStats::instance();
-    const auto& history = stats.getPresentedIntervalHistory();
-    return {stats.getPresentedFrameMeanMS(), stats.getPresentedFrameMeanMS(),
-        history.interval_seconds.data(), history.interval_samples, 1000., &history.interval_samples};
-}
-LLStatBar::CachedSource presentedFrameMedian()
-{
-    const auto& stats = LLViewerStats::instance();
-    const auto& history = stats.getPresentedIntervalHistory();
-    return {stats.getPresentedFrameMedianMS(), stats.getPresentedFrameMeanMS(),
-        history.interval_seconds.data(), history.interval_samples, 1000., &history.interval_samples};
-}
-LLStatBar::CachedSource presentedFrameJitter()
-{
-    const auto& stats = LLViewerStats::instance();
-    const auto& history = stats.getPresentedIntervalHistory();
-    return {stats.getPresentedFrameJitterMS(), stats.getPresentedFrameJitterMS(),
-        history.jitter_seconds.data(), history.jitter_samples, 1000., &history.jitter_samples};
+    const auto plot = LLViewerStats::instance().timingPlot(metric);
+    return {plot.value, plot.mean, plot.data, *plot.count, plot.scale, plot.count};
 }
 
 class LLFloaterStats final : public LLFloater
@@ -382,12 +367,66 @@ public:
         // Resolve the cache owner during view construction, never in the
         // provider's draw-time read path.
         (void)LLViewerStats::instance();
-        getChild<LLStatBar>("frame_mean")->setCachedSourceProvider(&presentedFrameMean,
-            "Average interval between presented frames over the last second.");
-        getChild<LLStatBar>("frame_median")->setCachedSourceProvider(&presentedFrameMedian,
-            "Median interval between presented frames over the last second.");
-        getChild<LLStatBar>("framet_jitter")->setCachedSourceProvider(&presentedFrameJitter,
-            "Average absolute change between consecutive presented-frame intervals over the last second.");
+        using Metric = LLViewerStats::Metric;
+        const auto bind = [this](const char* name, LLStatBar::CachedSourceProvider provider, const char* tooltip) {
+            getChild<LLStatBar>(name)->setCachedSourceProvider(provider, tooltip);
+        };
+        bind("fps", &timingSource<Metric::Displayed>,
+            "Displayed frames per second including generated images over the last second.");
+        bind("original_fps", &timingSource<Metric::Original>,
+            "Successfully submitted original world images per second, excluding generated images. One-second window.");
+        bind("frame_mean", &timingSource<Metric::Mean>,
+            "Mean displayed interval over the last second, including generated images.");
+        bind("frame_median", &timingSource<Metric::Median>,
+            "Median displayed interval over the last second, including generated images.");
+        bind("framet_jitter", &timingSource<Metric::Jitter>,
+            "Mean absolute change between consecutive displayed intervals, including generated images, over the last second.");
+        bind("normalized_cumulative_frametime", &timingSource<Metric::Session>,
+            "Sum of absolute changes in displayed intervals divided by their total duration this session, including generated images.");
+        bind("normalized_period_jitter", &timingSource<Metric::Period>,
+            "Normalized displayed jitter including generated images over the configured period (default 5 seconds).");
+        bind("normalized_frametime_variation", &timingSource<Metric::Variation>,
+            "Standard deviation of displayed frame times divided by their mean, including generated images, over the configured period (default 5 seconds).");
+        bind("frame_events_per_minute", &timingSource<Metric::EventsPerMinute>,
+            "Average increases above the configured relative threshold per minute of observed display time, including generated images.");
+        bind("frame_events_last_minute", &timingSource<Metric::EventsLastMinute>,
+            "Displayed interval increases above the configured threshold in the past 60 seconds, including generated images.");
+        bind("framet_cumulative", &timingSource<Metric::Cumulative>,
+            "Sum of absolute changes between consecutive displayed intervals this session, including generated images.");
+        bind("framet_jitter_99th", &timingSource<Metric::Jitter99>,
+            "99th percentile of displayed jitter, including generated images over the configured period (default 5 seconds).");
+        bind("framet_jitter_95th", &timingSource<Metric::Jitter95>,
+            "95th percentile of displayed jitter, including generated images over the configured period (default 5 seconds).");
+        bind("framet_jitter_stddev", &timingSource<Metric::JitterDeviation>,
+            "Population standard deviation of displayed jitter, including generated images over the configured period (default 5 seconds).");
+        bind("framet_99th", &timingSource<Metric::Frame99>,
+            "99th percentile of displayed intervals, including generated images over the configured period (default 5 seconds).");
+        bind("framet_95th", &timingSource<Metric::Frame95>,
+            "95th percentile of displayed intervals, including generated images over the configured period (default 5 seconds).");
+        bind("framet_stddev", &timingSource<Metric::FrameDeviation>,
+            "Population standard deviation of displayed intervals, including generated images over the configured period (default 5 seconds).");
+        bind("framet_events", &timingSource<Metric::Events>,
+            "Session count of displayed interval increases above the configured threshold, including generated images.");
+        bind("original_rate", &timingSource<Metric::Original>,
+            "Successfully submitted original world images per second, excluding generated images. One-second window.");
+        bind("original_mean", &timingSource<Metric::OriginalMean>,
+            "Mean original production interval over the last second.");
+        bind("original_median", &timingSource<Metric::OriginalMedian>,
+            "Median original production interval over the last second.");
+        bind("original_jitter", &timingSource<Metric::OriginalJitter>,
+            "Mean absolute change in original production intervals over the last second.");
+        bind("original_p95", &timingSource<Metric::Original95>,
+            "95th percentile of original production intervals over the configured period (default 5 seconds).");
+        bind("original_p99", &timingSource<Metric::Original99>,
+            "99th percentile of original production intervals over the configured period (default 5 seconds).");
+        bind("original_stddev", &timingSource<Metric::OriginalDeviation>,
+            "Population standard deviation of original production intervals over the configured period (default 5 seconds).");
+        bind("fg_original", &timingSource<Metric::Original>,
+            "Successfully submitted original world images per second, excluding generated images. One-second window.");
+        bind("fg_displayed", &timingSource<Metric::Displayed>,
+            "Displayed frames per second including generated images over the last second.");
+        bind("fg_generated", &timingSource<Metric::Generated>,
+            "Actual generated presentations per second, measured between generated timestamps in the last second.");
         return true;
     }
 };

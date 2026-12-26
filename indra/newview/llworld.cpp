@@ -1137,7 +1137,6 @@ void send_agent_pause()
         gMessageSystem->sendReliable(regionp->getHost());
     }
 
-    gObjectList.mWasPaused = true;
     gObjectList.mAgentPaused = true;
     LLViewerStats::instance().getRecording().stop();
 }

@@ -319,16 +319,15 @@ void LLViewerAssetStats::getStats(AssetStats& stats, bool compact_output)
         getStat(rec, r.get_other_http, EVACOtherHTTPGet, compact_output);
         getStat(rec, r.get_other_udp, EVACOtherUDPGet, compact_output);
 
-        // NaN where the recording took no frame-rate sample, which no cast
-        // to an integer may be given.
-        const F64 last_fps = rec.getLastValue(LLStatViewer::FPS_SAMPLE);
-        S32 fps = std::isfinite(last_fps) ? (S32)last_fps : 0;
-        if (!compact_output || fps != 0)
+        // A sample exists only for a confirmed original with a predecessor.
+        // Count is the number of rate samples, never a truncated FPS value.
+        const S32 count = rec.getSampleCount(LLStatViewer::FPS_SAMPLE);
+        if (!compact_output || count > 0)
         {
-            r.fps   .count(fps)
-                    .min(rec.getMin(LLStatViewer::FPS_SAMPLE))
-                    .max(rec.getMax(LLStatViewer::FPS_SAMPLE))
-                    .mean(rec.getMean(LLStatViewer::FPS_SAMPLE));
+            r.fps.count(count)
+                 .min(count ? rec.getMin(LLStatViewer::FPS_SAMPLE) : 0.)
+                 .max(count ? rec.getMax(LLStatViewer::FPS_SAMPLE) : 0.)
+                 .mean(count ? rec.getMean(LLStatViewer::FPS_SAMPLE) : 0.);
         }
         U32 grid_x(0), grid_y(0);
         grid_from_region_handle(it->first, &grid_x, &grid_y);

@@ -843,6 +843,7 @@ void LLRender::setMetalBackend(ALMetalDevice* device, ALMetalFrameScheduler* sch
     else
     {
         mMetalUISurface = surface;
+        surface->setStatisticsWorld(false); // UI-only draws never count as worlds.
         LL_INFOS("Metal") << "Native production UI drawable renderer initialized at "
                            << surface->info().width << "x" << surface->info().height
                            << LL_ENDL;

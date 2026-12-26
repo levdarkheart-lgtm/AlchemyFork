@@ -3,7 +3,8 @@
 	<scroll_container name="statistics_scroll">
 		<container_view name="statistics_view">
 			<stat_view label="De base" name="basic">
-				<stat_bar label="FPS" name="fps"/>
+				<stat_bar label="FPS affichés" name="fps"/>
+				<stat_bar label="FPS originaux" name="original_fps"/>
 				<stat_bar label="Données UDP reçues" name="bandwidth"/>
 				<stat_bar label="Perte de paquets" name="packet_loss"/>
 				<stat_bar label="Ping sim" name="ping"/>

@@ -518,13 +518,18 @@ void LLFloaterPerformance::populateNearbyList()
 
 void LLFloaterPerformance::setFPSText()
 {
-    S32 current_fps = (S32)ll_round(LLViewerStats::instance().getPresentedFPS());
-    mTextFPSValue->setValue(current_fps);
+    const auto& stats = LLViewerStats::instance();
+    const F64 current_fps = stats.getPresentedFPS();
+    const auto rate = [](F64 value) { return std::isfinite(value) ? llformat("%.1f", value) : "—"; };
+    mTextFPSValue->setValue(rate(current_fps));
+    LLStringUtil::format_map_t args;
+    args["[FPS]"] = rate(stats.getOriginalFPS());
+    getChild<LLTextBox>("original_fps_value")->setValue(getString("original_fps_text", args));
 
     std::string fps_text = getString("fps_text");
     static LLCachedControl<bool> vsync_enabled(gSavedSettings, "RenderVSyncEnable", true);
     S32 refresh_rate = gViewerWindow->getWindow()->getRefreshRate();
-    if (vsync_enabled && (refresh_rate > 0) && (current_fps >= refresh_rate))
+    if (vsync_enabled && (refresh_rate > 0) && (std::abs(current_fps - refresh_rate) <= refresh_rate * .002))
     {
         fps_text += getString("max_text");
     }

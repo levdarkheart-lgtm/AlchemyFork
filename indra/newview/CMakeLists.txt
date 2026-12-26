@@ -2722,6 +2722,7 @@ if(AL_BUILD_TESTS)
       tests/llhttpretrypolicy_test.cpp
       tests/llversioninfo_test.cpp
       tests/llviewerassetstats_test.cpp
+      tests/alframetimingreport_test.cpp
       tests/llviewercontrollistener_test.cpp
       tests/llvocache_test.cpp
       tests/alimpostorangle_test.cpp

@@ -12,6 +12,7 @@
  name="status"
  top="19"
  width="1000">
+    <panel.string name="fps_tooltip">Displayed [DISPLAYED] FPS including generated images. Original [ORIGINAL] FPS measures new world frames. Both use the last second.</panel.string>
     <panel.string
      name="media_toggle_tooltip">
         Start/Stop All Media (Music, Video, Web pages)
@@ -92,7 +93,7 @@
   </panel>
   <panel
     height="18"
-    left_pad="73"
+    left_pad="47"
     width="185"
     top="1"
     follows="right|top" 
@@ -254,8 +255,8 @@
      v_pad="0"
      left_pad="0"
      name="FPSText"
-     tool_tip="Current FPS"
-     width="40">
-     240
+     tool_tip="Displayed FPS"
+     width="58">
+     —
      </text>
 </panel>

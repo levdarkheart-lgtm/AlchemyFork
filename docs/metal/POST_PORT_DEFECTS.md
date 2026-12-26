@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-876 -->
+<!-- next-defect-id: PPD-877 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21328,3 +21328,23 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-24 · Identified a signed-angle discontinuity in weighted impostor invalidation. The initial paired comparison left refresh timer carryover and visual freshness open.
 - 2026-12-25 · Verified the correction in 276f4c9f0d with tests in f831b7789b. Independent process runs and animated-content checks completed the scoped qualification. Existing rendering settings and successful-publication semantics are preserved. The owner authorized integration and publication upon passing these checks. No personal retest is claimed.
+
+## PPD-876 — Advanced rendering statistics include application retries and hide fractional rates
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Viewer statistics and Metal presentation owners
+- Discovered: 2026-12-26
+- Original reference: e7192df51e, LLViewerStats::updateFrameStats, ALMetalPresentedFPS and LLStatsListener.
+- Evidence: [Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184). PPD-850 fixed the primary visible timing rows. Other rows still sample the object update interval, and fixed-window counts and integer formatting hide fractional FPS.
+- Next action: Monitor [statistics](work/active/issue-184-statistics.md) for localized layout and graph behavior across transitions.
+- Verification: Release 70334 from 7a81612aa5 passed focused CPU, native presentation, reporting, historical replay and package checks. The owner session reached the world and emitted distinct timing domains. Detailed visual checks remain open.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-26 · Registered the remaining statistics defects before implementation. Preserve simulation and presentation contracts.
+
+- 2026-12-26 · Separated application, completed original and actual presentation timing. Fixed startup period truncation and the native test’s first-drawable assumption. Review branch publication only.
+- 2026-12-26 · Owner requested merge, push and a new release after running build 70334. Integration scope is the reviewed statistics change with release notes and records.

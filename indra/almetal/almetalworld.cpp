@@ -15196,7 +15196,8 @@ ALMetalSpatialScalerStats ALMetalWorldGBufferRenderer::spatialUpscaleStats() con
 std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderPresentationPost(
     const ALMetalWorldPresentationScene& scene,
-    std::string* error, std::unique_ptr<ALMetalRenderTarget> prepared_output)
+    std::string* error, std::unique_ptr<ALMetalRenderTarget> prepared_output,
+    std::shared_ptr<const ALMetalCommandCompletion>* completion)
 {
     // Reconstructed worlds are one transaction, including final presentation validation. Temporal has
     // already replaced HDR color, so it does not use Spatial's late upscaled_color handoff. A failure after
@@ -15545,6 +15546,9 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     encoded = encoded &&
         encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
     const bool ended = encoder->end(error);
+    // Share the final producer's completion identity. The caller must also
+    // verify enclosing batch commit and temporal settlement before recording.
+    if (completion && encoded && ended) *completion = command->completionToken();
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
     {

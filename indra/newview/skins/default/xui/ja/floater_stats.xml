@@ -3,7 +3,8 @@
 	<scroll_container name="statistics_scroll">
 		<container_view name="statistics_view">
 			<stat_view label="基本情報" name="basic">
-				<stat_bar label="ＦＰＳ" name="fps" unit_label="／秒"/>
+				<stat_bar label="表示 FPS" name="fps" unit_label="／秒"/>
+				<stat_bar label="元の FPS" name="original_fps"/>
 				<stat_bar name="frame_mean" label="フレーム（平均）" unit_label="㎳"/>
 				<stat_bar name="frame_median" label="フレーム（中央値）" unit_label="㎳"/>
 				<stat_bar name="framet_jitter" label="ジッタ"/>

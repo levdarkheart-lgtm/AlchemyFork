@@ -135,6 +135,7 @@ namespace
     struct PairedPresentationOwner
     {
         std::shared_ptr<PairedPresentationState> state;
+        std::uint64_t statistics_epoch = 0;
         std::shared_ptr<const void> consumers;
         std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
         ALMetalSurface::PairObserver observer;
@@ -226,9 +227,6 @@ namespace
                 if (!generated && std::isfinite(time) && time > 0.) positive_real.store(true, std::memory_order_relaxed);
                 presented_mask.store(prior | bit, std::memory_order_release);
             }
-            // Reuse the required callback after its existing exactly-once
-            // guard. The collector performs only fixed atomic publication.
-            if (state->fps) state->fps->observe(time);
             if (generated) releaseOptionalWatch();
             try
             {
@@ -239,6 +237,9 @@ namespace
                     value.old_epoch = !state->alive || state->epoch != epoch ||
                         state->generation != value.surface_generation;
                 }
+                // After exactly-once and epoch checks, outside both locks.
+                if (!value.old_epoch && statistics_epoch && state->fps)
+                    state->fps->observeInEpoch(statistics_epoch, time, generated);
                 value.kind = generated ? ALMetalSurfacePairEventKind::generatedPresented
                                        : ALMetalSurfacePairEventKind::realPresented;
                 value.presented_time = time; value.observed_mask = prior | bit;
@@ -780,9 +781,10 @@ struct ALMetalSurface::Impl
     CAMetalLayer* layer = nil;
     id<MTLDevice> device = nil;
     std::shared_ptr<ALMetalPresentedFPS> fps;
-    // Heap block is created once with the Surface, never inside a frame. Metal
+    // One heap block per statistics epoch, reused for ordinary draws. Metal
     // retains this same block when ordinary output requests observation.
     MTLDrawablePresentedHandler fps_presented = nil;
+    bool statistics_world = true; // Standalone native clients measure their own drawable stream.
     std::shared_ptr<PairedPresentationState> paired;
     std::unique_ptr<ALMetalDeferredPresenter> deferred;
     std::uint64_t deferred_generation = 0, deferred_unavailable_generation = 0;
@@ -1005,13 +1007,29 @@ void* ALMetalSurface::nativeLayer() const noexcept
     return mImpl ? (__bridge void*)mImpl->layer : nullptr;
 }
 
+double ALMetalSurface::statisticsTime() noexcept { return CACurrentMediaTime(); }
+
+void ALMetalSurface::setStatisticsWorld(bool eligible) const noexcept
+{
+    if (mImpl) mImpl->statistics_world = eligible;
+}
+
+void ALMetalSurface::breakStatisticsContinuity() const noexcept
+{
+    if (!mImpl || !mImpl->fps) return;
+    mImpl->fps->discontinuity(statisticsTime());
+    // Retired handlers keep their original epoch, even across a late callback.
+    mImpl->fps_presented = ALMetalSurfaceCallbacks::makeFPSPresentedHandler(mImpl->fps);
+}
+
 double ALMetalSurface::presentationFPS(bool enabled) noexcept
 {
     return presentationStats(enabled).fps;
 }
 
 ALMetalPresentedFPS::Snapshot ALMetalSurface::presentationStats(bool enabled,
-    bool include_intervals, ALMetalPresentedFPS::IntervalHistory* history) const noexcept
+    bool include_intervals, ALMetalPresentedFPS::IntervalHistory* history,
+    double period, double threshold) const noexcept
 {
     if (history)
     {
@@ -1024,7 +1042,7 @@ ALMetalPresentedFPS::Snapshot ALMetalSurface::presentationStats(bool enabled,
     // interval work is introduced in a presentation callback or service tick.
     const double now = CACurrentMediaTime();
     mImpl->fps->setEnabled(enabled, now);
-    return enabled ? mImpl->fps->snapshot(now, include_intervals, history)
+    return enabled ? mImpl->fps->snapshot(now, include_intervals, history, period, threshold)
                    : ALMetalPresentedFPS::Snapshot{};
 }
 
@@ -1423,14 +1441,15 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
         setError(error, "Metal command buffer has no native handle");
         return false;
     }
-    if (presented_handler && mImpl->fps->enabled())
+    if (presented_handler && mImpl->statistics_world && mImpl->fps->enabled())
     {
         // This functional callback already exists in the real-only recovery
         // path. Extend it instead of registering another native callback.
         const auto fps = mImpl->fps;
+        const auto epoch = fps->epoch();
         [drawable.mImpl->drawable addPresentedHandler:^(id<MTLDrawable> value) {
             const double time = value.presentedTime;
-            fps->observe(time);
+            fps->observeInEpoch(epoch, time, false);
             presented_handler(time);
         }];
     }
@@ -1440,7 +1459,7 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
             presented_handler(value.presentedTime);
         }];
     }
-    else if (mImpl->fps->enabled())
+    else if (mImpl->statistics_world && mImpl->fps->enabled())
     {
         [drawable.mImpl->drawable addPresentedHandler:mImpl->fps_presented];
     }
@@ -1489,6 +1508,7 @@ try
     const auto visibility = presentationVisibility();
     auto pair = std::make_shared<PairedPresentationOwner>();
     pair->state = mImpl->paired; pair->bound = true;
+    pair->statistics_epoch = mImpl->statistics_world ? mImpl->fps->epoch() : 0;
     pair->consumers = std::move(consumers_owner); pair->observer = std::move(observer);
     pair->producer_completion = std::move(producer_completion);
     pair->half_interval = half_interval;
@@ -1710,6 +1730,7 @@ try
         // capture. Only this unbound reservation follows that current epoch.
         pair->epoch = state->epoch; pair->event.surface_generation = mInfo.generation;
         pair->bound = true;
+        pair->statistics_epoch = mImpl->statistics_world ? mImpl->fps->epoch() : 0;
     }
     pair->schedule = schedule;
     pair->schedule.ready_host_time = ticket.readyHostTime();

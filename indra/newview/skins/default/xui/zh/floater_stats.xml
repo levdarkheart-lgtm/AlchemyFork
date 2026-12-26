@@ -3,7 +3,8 @@
 	<scroll_container name="statistics_scroll">
 		<container_view name="statistics_view">
 			<stat_view label="基本" name="basic">
-				<stat_bar label="每秒幀數" name="fps"/>
+				<stat_bar label="顯示幀率" name="fps"/>
+				<stat_bar label="原始幀率" name="original_fps"/>
 				<stat_bar label="已收到UDP資料" name="bandwidth"/>
 				<stat_bar label="封包損失" name="packet_loss"/>
 				<stat_bar label="探詢模擬器有無反應" name="ping"/>

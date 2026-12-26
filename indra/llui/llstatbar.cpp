@@ -912,6 +912,10 @@ void LLStatBar::drawLabelAndValue( F32 value, const std::string &label, LLRect &
         const auto result = fmt::format_to_n(value_buf.data(), value_buf.size(),
                                              "{:10.{}f} {}", value, (int)decimal_digits, label);
         value_str = bufView(value_buf, result.size);
+        // The text is already anchored at the right edge. Leading field
+        // padding would unnecessarily truncate the adjacent timing label.
+        if (mCachedSourceProvider)
+            while (!value_str.empty() && value_str.front() == ' ') value_str.remove_prefix(1);
     }
 
     // The label is left-aligned from the left edge and the value is right-aligned
