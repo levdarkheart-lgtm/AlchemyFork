@@ -38,14 +38,14 @@
         <stat_bar name="original_fps" label="Original FPS" stat="originalfps"
                   unit_label="fps" decimal_digits="1" show_bar="false" show_history="false"/>
         <stat_bar name="frame_mean"
-                  label="Frame time (mean)"
+                  label="Mean frame time"
                   unit_label="ms"
                   stat="frametime"
                   decimal_digits="1"
                   show_bar="false"
                   show_history="false"/>
         <stat_bar name="frame_median"
-                  label="Frame time (median)"
+                  label="Median frame time"
                   unit_label="ms"
                   stat="frametime"
                   show_median="true"
@@ -57,11 +57,11 @@
                   decimal_digits="1"
                   stat="frametimejitter"/>
           <stat_bar name="normalized_cumulative_frametime"
-                    label="Norm. session jitter"
+                    label="Norm. sess. jitter"
                     decimal_digits="4"
                     stat="normalizedframetimejitter"/>
           <stat_bar name="normalized_period_jitter"
-                    label="Norm. period jitter"
+                    label="Norm. per. jitter"
                     decimal_digits="4"
                     stat="normalizedframetimejitterperiod"/>
           <stat_bar name="normalized_frametime_variation"
@@ -73,7 +73,7 @@
                     decimal_digits="2"
                     stat="frametimeeventspm"/>
           <stat_bar name="frame_events_last_minute"
-                    label="Events last minute"
+                    label="Events last min"
                     decimal_digits="0"
                     stat="frametimeeventslastmin"/>
           
@@ -98,7 +98,7 @@
                    label="Render"
                    setting="OpenDebugStatRender">
             <stat_bar name="framet_cumulative"
-                    label="Cumulative jitter"
+                    label="Total jitter"
                     decimal_digits="1"
                     stat="frametimejitcumulative"/>
             <stat_bar name="framet_jitter_99th"
@@ -110,7 +110,7 @@
                       decimal_digits="1"
                       stat="frametimejitter95"/>
             <stat_bar name="framet_jitter_stddev"
-                      label="Jitter std. dev."
+                      label="Jitter std dev"
                       decimal_digits="1"
                       stat="frametimejitterstddev"/>
             <stat_bar name="framet_99th"
@@ -122,7 +122,7 @@
                       decimal_digits="1"
                       stat="frametime95"/>
             <stat_bar name="framet_stddev"
-                      label="Frame time std. dev."
+                      label="Frame std dev"
                       decimal_digits="1"
                       stat="frametimestddev"/>
             <stat_bar name="framet_events"
@@ -162,9 +162,9 @@
         <stat_view name="original_rendering" label="Original Rendering" setting="OpenDebugStatOriginal">
           <stat_bar name="original_rate" label="Original FPS" stat="originalfps"
                     unit_label="fps" decimal_digits="1" show_bar="false" show_history="false"/>
-          <stat_bar name="original_mean" label="Frame time (mean)" stat="originalmean"
+          <stat_bar name="original_mean" label="Mean frame time" stat="originalmean"
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
-          <stat_bar name="original_median" label="Frame time (median)" stat="originalmedian"
+          <stat_bar name="original_median" label="Median time" stat="originalmedian"
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
           <stat_bar name="original_jitter" label="Jitter" stat="originaljitter"
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
@@ -172,7 +172,7 @@
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
           <stat_bar name="original_p99" label="Frame time P99" stat="originalp99"
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
-          <stat_bar name="original_stddev" label="Frame time std. dev." stat="originaldeviation"
+          <stat_bar name="original_stddev" label="Frame std dev" stat="originaldeviation"
                     unit_label="ms" decimal_digits="1" show_bar="false" show_history="false"/>
         </stat_view>
         <stat_view name="frame_generation" label="Frame Generation" setting="OpenDebugStatGeneration">

@@ -58,12 +58,12 @@
        left_pad="3"
        top="13"
        name="fps_lbl"
-       width="158">
+       width="165">
           displayed FPS
       </text>
       <text follows="left|top" font="SansSerif" text_color="White"
-            height="20" layout="topleft" left="246" top="14"
-            name="original_fps_value" width="143">
+            height="20" layout="topleft" left="254" top="14"
+            name="original_fps_value" width="135">
           —
       </text>
       <text

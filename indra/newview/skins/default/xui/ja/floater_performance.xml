@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <floater name="performance" title="グラフィックの最適化">
-	<string name="fps_text" value="フレーム／秒"/>
-	<string name="max_text" value="（最大）"/>
+	<string name="fps_text" value="表示 FPS"/>
+	<string name="original_fps_text" value="元の [FPS] FPS"/>
+	<string name="max_text" value="（垂直同期）"/>
 	<panel name="panel_top">
 		<panel name="fps_subpanel">
 			<text name="fps_value">
-				167
+				—
 			</text>
 			<text name="fps_lbl">
 				フレーム／秒
