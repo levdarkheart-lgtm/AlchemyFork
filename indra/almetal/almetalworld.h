@@ -3218,7 +3218,8 @@ public:
     std::unique_ptr<ALMetalRenderTarget> renderPresentationPost(
         const ALMetalWorldPresentationScene& scene,
         std::string* error = nullptr,
-        std::unique_ptr<ALMetalRenderTarget> prepared_output = {});
+        std::unique_ptr<ALMetalRenderTarget> prepared_output = {},
+        std::shared_ptr<const ALMetalCommandCompletion>* completion = nullptr);
 
     // Temporal-only reduced-resolution motion/depth/rejection pack: RG16F current-to-previous input-pixel
     // displacement, R8 unsafe-history confidence, R32F device depth. Terrain/background use depth reprojection;

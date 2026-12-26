@@ -1799,10 +1799,6 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
     begin_metal_stage_timing_main(metal_normal_display);
 #endif
     gRecentFrameCount++;
-    if (gFocusMgr.getAppHasFocus())
-    {
-        gForegroundFrameCount++;
-    }
 
     //////////////////////////////////////////////////////////
     //

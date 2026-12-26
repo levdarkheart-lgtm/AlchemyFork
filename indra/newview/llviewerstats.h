@@ -31,7 +31,10 @@
 #include "lltracerecording.h"
 #include "lltrace.h"
 #include "llstatsaccumulator.h"
-#include "../almetal/almetalpresentedfps.h"
+#include "../almetal/almetalframetiming.h"
+#include <memory>
+
+class ALMetalCommandCompletion;
 
 enum ESimStatID
 {
@@ -117,6 +120,7 @@ struct SimMeasurement : public LLTrace::SampleStatHandle<T>, public SimMeasureme
 };
 
 extern LLTrace::CountStatHandle<>           FPS,
+                                            APPLICATION_TICKS,
                                             PACKETS_IN,
                                             PACKETS_LOST,
                                             PACKETS_OUT,
@@ -173,6 +177,8 @@ extern SimMeasurement<LLUnit<F64, LLUnits::Percent> >   SIM_PERCENTAGE_SCRIPTS_R
                                                         SIM_SKIPPED_CHARACTERS_PERCENTAGE;
 
 extern LLTrace::SampleStatHandle<>      FPS_SAMPLE,
+                                        ORIGINAL_FPS,
+                                        GENERATED_FPS,
                                         PRESENTED_FPS,
                                         NUM_IMAGES,
                                         NUM_RAW_IMAGES,
@@ -210,6 +216,7 @@ extern SimMeasurement<F64Megabytes >    SIM_PHYSICS_MEM;
 
 
 extern LLTrace::SampleStatHandle<F64Milliseconds >  FRAMETIME_JITTER,
+                                                    APPLICATION_INTERVAL,
                                                     FRAMETIME,
                                                     SIM_PING,
                                                     FRAMETIME_JITTER_99TH,
@@ -220,10 +227,11 @@ extern LLTrace::SampleStatHandle<F64Milliseconds >  FRAMETIME_JITTER,
                                                     FRAMETIME_JITTER_STDDEV,
                                                     FRAMETIME_STDDEV;
 
-extern LLTrace::SampleStatHandle<U32>               FRAMETIME_JITTER_EVENTS,
-                                                    FRAMETIME_JITTER_EVENTS_PER_MINUTE,
-                                                    FRAMETIME_JITTER_EVENTS_LAST_MINUTE;
+extern LLTrace::SampleStatHandle<F64> FRAMETIME_JITTER_EVENTS,
+                                      FRAMETIME_JITTER_EVENTS_PER_MINUTE,
+                                      FRAMETIME_JITTER_EVENTS_LAST_MINUTE;
 
+extern LLTrace::SampleStatHandle<U32>               TIMING_VALIDITY;
 extern LLTrace::SampleStatHandle<U64>               DOFRAME_TIME_US;
 
 extern LLTrace::SampleStatHandle<F64> NOTRMALIZED_FRAMETIME_JITTER_SESSION;
@@ -260,16 +268,36 @@ class LLViewerStats : public LLSingleton<LLViewerStats>
 public:
     void resetStats();
 
-    void updateFrameStats(const F64Seconds time_diff);
-
-    // UI-only rate. Keep render/service timing and adaptive controls separate.
+    void applicationTick(F64 time);
+    void beginTimingIteration(bool in_world, bool interpolation, bool paused);
+    void worldSubmitted(U32 source, std::shared_ptr<const ALMetalCommandCompletion> completion);
+    bool claimWorldDisplay(U32 source, U64 background);
     void updatePresentedFPS();
-    F64 getPresentedFPS() const noexcept { return mPresentedFPS; }
-    F64 getPresentedFrameMeanMS() const noexcept { return mPresentedFrameMeanMS; }
-    F64 getPresentedFrameMedianMS() const noexcept { return mPresentedFrameMedianMS; }
-    F64 getPresentedFrameJitterMS() const noexcept { return mPresentedFrameJitterMS; }
-    const ALMetalPresentedFPS::IntervalHistory& getPresentedIntervalHistory() const noexcept
-    { return mPresentedIntervalHistory; }
+
+    using TimingSnapshot = ALMetalFrameTiming::Snapshot;
+    const TimingSnapshot& displayed() const noexcept;
+    const TimingSnapshot& originals() const noexcept;
+    F64 getPresentedFPS() const noexcept { return displayed().rate(); }
+    F64 getOriginalFPS() const noexcept { return originals().rate(); }
+    F64 applicationHz() const noexcept;
+    F64 originalLagMS() const noexcept;
+    F64 tuningInterval() const noexcept;
+
+    enum class Metric : U32
+    {
+        Displayed, Original, Generated, Mean, Median, Jitter, Session, Period, Variation,
+        EventsPerMinute, EventsLastMinute, Cumulative, Jitter99, Jitter95, JitterDeviation,
+        Frame99, Frame95, FrameDeviation, Events, OriginalMean, OriginalMedian, OriginalJitter,
+        Original95, Original99, OriginalDeviation, Count
+    };
+    struct Plot
+    {
+        F64 value, mean;
+        const F64* data;
+        const size_t* count;
+        F64 scale;
+    };
+    Plot timingPlot(Metric metric) const noexcept;
 
     void addToMessage(LLSD &body);
 
@@ -301,41 +329,10 @@ public:
     LLTrace::Recording& getRecording() { return mRecording; }
     const LLTrace::Recording& getRecording() const { return mRecording; }
 
-    F64 getLastNormalizedSessionJitter() const { return mLastNoramlizedSessionJitter; }
-    F64 getLastNormalizedFrametimeVariance() const { return mLastNormalizedFrametimeVariance; }
-    F64 getLastNormalizedPeriodJitter() const { return mLastNormalizedPeriodJitter; }
-
 private:
-    LLTrace::Recording              mRecording;
-
-    F64 mPresentedFPS = 0.0;
-    F64 mNextPresentedFPSRefresh = 0.0;
-    bool mPresentedFPSRequested = false;
-    bool mPresentedFPSInitialized = false;
-
-    F64Seconds mLastTimeDiff;  // used for time stat updates
-    F64Seconds mTotalFrametimeJitter;
-
-    U32 mFrameJitterEvents = 0;
-    U32 mFrameJitterEventsLastMinute = 0;
-    U32 mEventMinutes = 0;
-    F64Seconds mTotalTime;
-
-    F64Seconds              mLastFrameTimeSample; // used for frame time stats
-    F64Seconds              mTimeSinceLastEventSample;
-    std::vector<F64Seconds>      mFrameTimes;          // used for frame time stats
-    std::vector<F64Seconds> mFrameTimesJitter;    // used for frame time jitter stats
-
-    F64 mLastNoramlizedSessionJitter; // used for frame time jitter stats
-    F64 mLastNormalizedFrametimeVariance; // Used when submitting jitter stats
-    F64 mLastNormalizedPeriodJitter;
-
-    // Cold UI-only storage follows the existing per-frame fields, preserving
-    // their offsets/locality. No interval arrays live on an idle tick's stack.
-    ALMetalPresentedFPS::IntervalHistory mPresentedIntervalHistory;
-    F64 mPresentedFrameMeanMS = std::numeric_limits<F64>::quiet_NaN();
-    F64 mPresentedFrameMedianMS = std::numeric_limits<F64>::quiet_NaN();
-    F64 mPresentedFrameJitterMS = std::numeric_limits<F64>::quiet_NaN();
+    LLTrace::Recording mRecording;
+    struct Timing;
+    std::unique_ptr<Timing> mTiming;
 
 };
 

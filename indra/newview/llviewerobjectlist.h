@@ -173,7 +173,6 @@ public:
 
     // if we paused in the last frame
     // used to discount stats from this frame
-    bool mWasPaused;
 
     // between send_agent_pause() and send_agent_resume(): every frame is discounted, and so is the
     // frame after the resume, which the pause stalled

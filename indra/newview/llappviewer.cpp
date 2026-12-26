@@ -1551,6 +1551,8 @@ bool LLAppViewer::doFrame()
     static bool admission_reported = false, last_interpolation_selected = false;
     static F64 last_admission_report = 0.;
     const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    LLViewerStats::instance().beginTimingIteration(ordinary_native_world(), interpolation_selected,
+        gObjectList.mAgentPaused || !gViewerWindow || !gViewerWindow->getWindow() || gViewerWindow->getWindow()->getMinimized());
     const F64 report_time = routine_diagnostics ? LLTimer::getTotalSeconds().value() : 0.;
     if (!admission_reported || interpolation_selected != last_interpolation_selected ||
         (routine_diagnostics && interpolation_selected && report_time - last_admission_report >= 5.))
@@ -5808,6 +5810,8 @@ void LLAppViewer::idle()
     gFrameTime = LLFrameTimer::getTotalTime();
     gFrameTimeSeconds = LLFrameTimer::getUptimeSeconds();
     gFrameIntervalSeconds = LLFrameTimer::getFrameDeltaTimeF32();
+    LLViewerStats::instance().applicationTick(gFrameTimeSeconds.value());
+    sample(LLStatViewer::APPLICATION_INTERVAL, F64Seconds(gFrameIntervalSeconds.value()));
     LLFrameTimer::updateFrameCount();
     LLEventTimer::updateClass();
     LLPerfStats::updateClass();

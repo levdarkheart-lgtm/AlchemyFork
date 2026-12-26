@@ -105,7 +105,6 @@ LLViewerObjectList::LLViewerObjectList()
     mCurBin = 0;
     mNumDeadObjects = 0;
     mNumNewObjects = 0;
-    mWasPaused = false;
     mAgentPaused = false;
     mNumDeadObjectUpdates = 0;
     mNumUnknownUpdates = 0;
@@ -1105,14 +1104,6 @@ void LLViewerObjectList::update(LLAgent &agent)
 
     // update max computed render cost
     LLVOVolume::updateRenderComplexity();
-
-    // compute all sorts of time-based stats
-    // don't factor frames that were paused into the stats
-    if (! mWasPaused)
-    {
-        LLViewerStats::getInstance()->updateFrameStats(F64Seconds(gFrameIntervalSeconds.value()));
-    }
-    mWasPaused = mAgentPaused;
 
     /*
     // Debugging code for viewing orphans, and orphaned parents

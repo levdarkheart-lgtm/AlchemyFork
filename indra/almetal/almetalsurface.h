@@ -158,15 +158,16 @@ public:
     const ALMetalSurfaceInfo& info() const noexcept;
     void* nativeLayer() const noexcept;
 
-    // UI-thread query, sampled at the caller's existing low refresh cadence.
-    // Collection is disabled when no FPS UI is visible. This never changes
-    // display admission, history, completion retirement or presentation timing.
+    // Main owner only. In the viewer, only a fresh world-backed composition
+    // registers an observation. Neither UI visibility nor admission drives FPS.
+    static double statisticsTime() noexcept;
+    void setStatisticsWorld(bool eligible) const noexcept;
+    void breakStatisticsContinuity() const noexcept;
     double presentationFPS(bool enabled) noexcept;
-    // Optional interval work runs only for a visible statistics view. Reuses
-    // the same stored timestamps; native callbacks and frame pacing are unchanged.
     ALMetalPresentedFPS::Snapshot presentationStats(bool enabled,
         bool include_intervals = false,
-        ALMetalPresentedFPS::IntervalHistory* history = nullptr) const noexcept;
+        ALMetalPresentedFPS::IntervalHistory* history = nullptr,
+        double period = 5., double threshold = .1) const noexcept;
 
     bool resizeFromWindow(std::string* error = nullptr);
     bool resize(std::uint32_t width, std::uint32_t height, std::string* error = nullptr);

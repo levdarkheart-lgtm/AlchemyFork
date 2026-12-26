@@ -9575,6 +9575,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             capture.presentation_resolution_mode = 0;
             bool post_batch_active = opaque_post_batch_active;
             bool final_presentation_available = false;
+            std::shared_ptr<const ALMetalCommandCompletion> world_completion;
             std::unique_ptr<ALMetalRenderTarget> pending_reference_still;
             const auto cancel_incomplete_temporal_post = [&]
             {
@@ -10944,7 +10945,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                                 capture.renderer->renderPresentationPost(
                                     presentation, &presentation_error,
                                     capture.temporal_effective ? std::move(temporal_post_targets.presentation)
-                                        : std::move(spatial_target.presentation));
+                                        : std::move(spatial_target.presentation), &world_completion);
                             if (final_target)
                             {
                                 capture.presentation_target =
@@ -11075,6 +11076,17 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     capture.temporal_history.invalidate(); capture.invalidateReconstruction();
                     resetExposureHistory();
                     capture.markIncomplete(__LINE__);
+                }
+                // Same complete, current main-world contract as main_world_output,
+                // also covering the independently committed post path. Timestamp
+                // only after history settlement, before UI and drawable admission.
+                if (final_presentation_available && capture.presentation_target && capture.target &&
+                    capture.presentation_frame == gFrameCount && isMainWorldPass() && mRT == &mMainRT &&
+                    !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+                    !gSnapshot && !gCubeSnapshot && !sRenderingHUDs && !sCutoutRender &&
+                    !capture.world_ui_chain_snapshot && !capture.world_ui_chain_debug_color)
+                {
+                    LLViewerStats::instance().worldSubmitted(gFrameCount, std::move(world_completion));
                 }
                 // Standalone capture committed itself; a failed batch has
                 // already discarded pending. Final print/window availability
@@ -11892,9 +11904,16 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             }
         }
     }
+    // Capture eligibility at registration, never by reading mutable viewer
+    // state from a drawable callback. Outside this scope all UI is excluded.
+    const auto* statistics_surface = surface_ready ? gGL.getMetalPresentationSurface() : nullptr;
+    if (statistics_surface)
+        statistics_surface->setStatisticsWorld(capture.ui_frame_background &&
+            LLViewerStats::instance().claimWorldDisplay(gFrameCount, capture.ui_frame_background->source_frame));
     capture.world_ui_target = gGL.endMetalUITextureCapture(
         true, surface_ready, &surface_submitted, &capture_failure,
         &capture_end_state, &interpolation);
+    if (statistics_surface) statistics_surface->setStatisticsWorld(false);
     if (interpolation.requested)
     {
         static F64 last_interpolation_report = -10.;

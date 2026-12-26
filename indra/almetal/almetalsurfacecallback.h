@@ -31,8 +31,9 @@ MTLDrawablePresentedHandler makePresentedHandler(std::shared_ptr<Owner> owner, b
 // handler-registration bookkeeping is separate from this callback's storage.
 inline MTLDrawablePresentedHandler makeFPSPresentedHandler(std::shared_ptr<ALMetalPresentedFPS> fps)
 {
+    const auto epoch = fps->epoch();
     return [^(id<MTLDrawable> drawable) {
-        fps->observe(drawable.presentedTime);
+        fps->observeInEpoch(epoch, drawable.presentedTime, false);
     } copy];
 }
 }
