@@ -1,7 +1,7 @@
-# Performance contract: prove hardware benefit, not API ideology
+# Rezium Viewer performance qualification
 
 ## Reference and candidate
-For ordinary native maintenance, the reference is the **accepted native viewer at
+For ordinary native maintenance, the reference is the **accepted Rezium Viewer build at
 a pinned commit**, with its current rendering, history and ownership contracts.
 Compare the candidate against that control for the selected question. A native
 resource/history fix does not require an upstream run or a new broad performance

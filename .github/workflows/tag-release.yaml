@@ -23,7 +23,7 @@ on:
         description: Full application channel name recorded in the bundle
         required: true
         type: string
-        default: Alchemy Native Preview
+        default: Rezium Viewer
       publish:
         description: Publish the verified package as a public prerelease (owner approval required)
         required: true
@@ -98,7 +98,7 @@ jobs:
             echo "source_sha=$source_sha"
             echo "tag=$tag"
             echo "channel=$REQUESTED_CHANNEL"
-            echo "title=Alchemy Metal Alpha $ALPHA_NUMBER ($tag)"
+            echo "title=Rezium Viewer Alpha $ALPHA_NUMBER ($tag)"
           } >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_ENV"
           printf '### Requested release\n\nSource: `%s`\n\nTag: `%s`\n' "$source_sha" "$tag" >> "$GITHUB_STEP_SUMMARY"
@@ -222,7 +222,7 @@ jobs:
           tools/metal/verify_release.py "$app" --source-sha "$SOURCE_SHA" \
             --tag "$RELEASE_TAG" --pnj-receipt "$AL_METAL_DEPS_DIR/pnj2k/build-receipt.json" \
             --output "$package/build-provenance.json"
-          zip="$package/Alchemy-Metal-$RELEASE_TAG-macos-arm64.zip"
+          zip="$package/Rezium-Viewer-$RELEASE_TAG-macos-arm64.zip"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
           (cd "$package" && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256")
           verify="$RUNNER_TEMP/zip-verification"

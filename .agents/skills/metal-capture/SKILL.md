@@ -1,6 +1,6 @@
 ---
 name: metal-capture
-description: Inspect actual Alchemy GPU frames or bounded CPU/GPU recordings for a specific rendering or frame-pacing question. Use for failing draws/attachments, command ownership, coverage or replay evidence, not for every routine bugfix.
+description: Inspect Rezium Viewer GPU frames or bounded CPU/GPU recordings for a specific rendering or frame-pacing question. Use for failing draws/attachments, command ownership, coverage or replay evidence, not for every routine bugfix.
 ---
 
 # Capture for a question

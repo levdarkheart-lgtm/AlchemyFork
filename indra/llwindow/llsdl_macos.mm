@@ -533,7 +533,7 @@ void ll_sdl_macos_install_llui_accessibility(
     LLUIAccessibilityGroup* group =
         [LLUIAccessibilityGroup accessibilityElementWithRole:NSAccessibilityGroupRole
                                                         frame:NSZeroRect
-                                                        label:@"Alchemy viewer controls"
+                                                        label:@"Rezium Viewer controls"
                                                        parent:content_view];
     group.bridge = bridge;
     group.accessibilityIdentifier = @"alchemy.llui.controls";

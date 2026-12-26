@@ -1,4 +1,4 @@
-# Viewer diagnostics
+# Rezium Viewer diagnostics
 
 ## Mandatory live log watch — owner direction, 2026-12-03
 
@@ -91,15 +91,17 @@ creates an isolated `ALCHEMYNEXT_USER_DIR`. Its `status --run-dir "$RUN"` checks
 process identity; it does not establish login, camera or rendered dimensions.
 For Computer Use preflight on `viewer_session.py launch` or `launch-smoke`, pass the actual
 `--log-file "$RUN/viewer.log"` alongside the exact app/profile/version/hash.
-The default preflight log is `PROFILE/logs/Alchemy.log`; the explicit path keeps
-the same target-open-file and startup self-path checks.
+Rezium Viewer keeps the default `PROFILE/logs/Alchemy.log` filename for
+compatibility with earlier previews. The explicit path keeps the same
+target-open-file and startup self-path checks.
 
 For an existing owner session, read startup's actual log/profile path and inspect
 the running process/open files. Do not assume a bundle display name, yesterday's
 PID, a cached source SHA or the ordinary support directory is authoritative.
 The macOS source honors `ALCHEMYNEXT_USER_DIR` in
-`indra/llfilesystem/lldir_mac.mm`; absent that override the ordinary AlchemyNext
-support/cache paths derive from the current user's Library directories. Never
+`indra/llfilesystem/lldir_mac.mm`. With no override, Rezium Viewer uses
+`~/Library/Application Support/AlchemyNext` and `~/Library/Caches/AlchemyNext`.
+The profile directory alone cannot identify the running build. Never
 copy remembered credentials into a test profile or overwrite normal settings.
 
 Crash reports normally appear in `$HOME/Library/Logs/DiagnosticReports` or

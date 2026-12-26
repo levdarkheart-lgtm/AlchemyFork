@@ -1,4 +1,4 @@
-# Dependency policy and provenance
+# Rezium Viewer dependency policy and provenance
 
 The maintained [build guide](../../doc/BUILD.md) owns prerequisites, public source
 bootstrap, presets and local/CI commands. The old bare-preset/decoder inventory is

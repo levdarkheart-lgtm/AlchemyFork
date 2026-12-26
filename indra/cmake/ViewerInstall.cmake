@@ -21,7 +21,12 @@ include_guard()
 # ---------------------------------------------------------------------------
 # Names. The channel decides the application name and the package name.
 
-string(REGEX REPLACE "^Alchemy[ ]*" "" al_channel_variant "${AL_CHANNEL}")
+string(REGEX REPLACE "^(Rezium Viewer|Alchemy)[ ]*" "" al_channel_variant "${AL_CHANNEL}")
+# The unsuffixed preview is not a release. Keep its identity and URL
+# handlers separate from both the installed viewer and a future release.
+if(al_channel_variant STREQUAL "")
+  set(al_channel_variant "Preview")
+endif()
 string(TOLOWER "${al_channel_variant}" al_channel_variant_lower)
 if(al_channel_variant_lower MATCHES "^release")
   set(AL_CHANNEL_TYPE release)
@@ -33,35 +38,30 @@ else()
   set(AL_CHANNEL_TYPE test)
 endif()
 
-# "Alchemy Viewer" for the release channel, the channel name otherwise.
+# Use the plain product name for release packaging.
 if(AL_CHANNEL_TYPE STREQUAL "release")
-  set(AL_APP_NAME "Alchemy Viewer")
+  set(AL_APP_NAME "Rezium Viewer")
   string(REGEX REPLACE "^[Rr]elease[ ]*" "" al_package_suffix "${al_channel_variant}")
 else()
-  set(AL_APP_NAME "Alchemy ${al_channel_variant}")
+  set(AL_APP_NAME "${AL_CHANNEL}")
   set(al_package_suffix "${al_channel_variant}")
 endif()
 string(REPLACE " " "" AL_APP_NAME_ONEWORD "${AL_APP_NAME}")
 
-# Alchemy[_<variant words>]_<major>_<minor>_<patch>_<revision>_<arch>
+# Rezium-Viewer[_<variant words>]_<major>_<minor>_<patch>_<revision>_<arch>
 string(REPLACE " " "_" al_package_suffix "${al_package_suffix}")
 if(al_package_suffix)
   string(PREPEND al_package_suffix "_")
 endif()
 string(REPLACE "." "_" al_package_version "${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}")
-set(AL_PACKAGE_NAME "Alchemy${al_package_suffix}_${al_package_version}_${ARCH}")
+set(AL_PACKAGE_NAME "Rezium-Viewer${al_package_suffix}_${al_package_version}_${ARCH}")
 
-# Application and Linux desktop names, one set to a channel so channels
-# install side by side. On macOS the application ID is also the bundle ID; on
-# Linux it names the desktop entry, icon and AppStream data and is the Wayland
-# app ID and X11 class the viewer's window carries. The package name is what
-# the viewer installs as and under. The release channel's are
-# org.alchemyviewer.viewer and alchemy-viewer, another channel's
-# org.alchemyviewer.viewer.<words> and alchemy-<words>, its variant's words.
+# Derive a stable per-channel application identity. Keep profile paths
+# independent so existing accounts and preferences remain available.
 string(TOLOWER "${al_package_suffix}" al_linux_words)
 string(REGEX REPLACE "[^a-z0-9]+" "_" al_linux_words "${al_linux_words}")
 string(REGEX REPLACE "^_+|_+$" "" al_linux_words "${al_linux_words}")
-set(AL_APP_ID "org.alchemyviewer.viewer")
+set(AL_APP_ID "io.github.levdarkheart-lgtm.rezium-viewer")
 if(AL_CHANNEL_TYPE STREQUAL "release")
   set(AL_LINUX_PACKAGE "alchemy-viewer")
 else()
@@ -663,7 +663,7 @@ endif()
 
 if(DARWIN)
   install(
-    FILES "${BRANDING_SOURCE_DIR}/viewer/icons/${ICON_PATH}/alchemy.icns"
+    FILES "${al_newview_dir}/rezium.icns"
     DESTINATION "${AL_INSTALL_DATADIR}"
     COMPONENT viewer
   )

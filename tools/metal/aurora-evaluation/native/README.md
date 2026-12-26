@@ -1,6 +1,6 @@
 # Native MetalFX cost control
 
-This evaluation-only executable uses classic `MTLFXTemporalScaler` on the native **Apple M1 Max**, followed by Alchemy's existing HDR RGB/glow-alpha resolve. It does not link the viewer or change production rendering. The resolve functions must come from the preserved `5d10cbca...` Metal library; the executable checks its complete SHA-256 before using it.
+This evaluation-only executable uses classic `MTLFXTemporalScaler` on the native **Apple M1 Max**, followed by the viewer’s existing HDR RGB/glow-alpha resolve. It does not link the viewer or change production rendering. The resolve functions must come from the preserved `5d10cbca...` Metal library; the executable checks its complete SHA-256 before using it.
 
 ```sh
 tools/metal/aurora-evaluation/native/build_metalfx_benchmark.sh /absolute/output/metalfx-benchmark

@@ -43,7 +43,6 @@
 #include "llviewercontrol.h"
 #include "llviewerstats.h"
 #include "llviewerregion.h"
-#include "llversioninfo.h"
 #include "llweb.h"
 
 // Linden library includes
@@ -63,7 +62,6 @@
 #include "lleventapi.h"
 #include "llcorehttputil.h"
 #include "lldir.h"
-#include "lliconctrl.h"
 
 extern U32 gPacketsIn;
 
@@ -141,26 +139,6 @@ bool LLFloaterAbout::postBuild()
 
     getChild<LLUICtrl>("update_btn")->setCommitCallback(
         boost::bind(&LLFloaterAbout::onClickUpdateCheck, this));
-
-    auto viewer_logo = getChild<LLIconCtrl>("viewer_logo");
-
-    auto viewer_maturity = LLVersionInfo::instance().getViewerMaturity();
-    switch(viewer_maturity)
-    {
-    case LLVersionInfo::TEST_VIEWER:
-        viewer_logo->setImage(LLUI::getUIImage("AlchemyTest128"));
-        break;
-    case LLVersionInfo::PROJECT_VIEWER:
-        viewer_logo->setImage(LLUI::getUIImage("AlchemyProject128"));
-        break;
-    case LLVersionInfo::BETA_VIEWER:
-        viewer_logo->setImage(LLUI::getUIImage("AlchemyBeta128"));
-        break;
-    default:
-    case LLVersionInfo::RELEASE_VIEWER:
-        viewer_logo->setImage(LLUI::getUIImage("AlchemyRelease128"));
-        break;
-    }
 
     static const LLUIColor about_color = LLUIColorTable::instance().getColor("TextFgReadOnlyColor");
 

@@ -1,6 +1,6 @@
 ---
 name: viewer-session
-description: Identify, launch, reuse, arrange and close the intended Alchemy viewer session on macOS. Use for login-screen smoke or an authorized attended session; scene comparisons also require visual-regression.
+description: Identify, launch, reuse, arrange and close the intended Rezium Viewer session on macOS. Use for login-screen smoke or an authorized attended session; scene comparisons also require visual-regression.
 ---
 
 # Exact viewer session

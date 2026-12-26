@@ -193,7 +193,7 @@ No tutorial is currently available.
    icon="alertmodal.tga"
    name="BadInstallation"
    type="alertmodal">
- An error occurred while updating [APP_NAME].  Please [https://www.alchemyviewer.org download the latest version] of the Viewer.
+ An error occurred while updating [APP_NAME].  Please [https://github.com/levdarkheart-lgtm/AlchemyFork/releases download the latest version] of the Viewer.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"
@@ -4434,7 +4434,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 You can either check your Internet connection and try again in a few minutes, click Help to view the [SUPPORT_SITE], or click Teleport to attempt to teleport home.
     <url option="1" name="url">
 
-			https://github.com/AlchemyViewer/Alchemy/issues
+			https://github.com/levdarkheart-lgtm/AlchemyFork/issues
     </url>
     <form name="form">
       <button
@@ -4462,7 +4462,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 
 You can either check your Internet connection and try again in a few minutes or click Help to view the [SUPPORT_SITE].
     <url option="1" name="url">
-			https://github.com/AlchemyViewer/Alchemy/issues
+			https://github.com/levdarkheart-lgtm/AlchemyFork/issues
     </url>
     <form name="form">
       <button
@@ -4955,7 +4955,7 @@ Finished download of raw terrain file to:
    name="RequiredUpdate"
    type="alertmodal">
 Version [VERSION] is required for login.
-Please download the latest version from https://www.alchemyviewer.org/downloads
+Please download the latest version from https://github.com/levdarkheart-lgtm/AlchemyFork/releases
     <tag>confirm</tag>
     <usetemplate
      name="okbutton"
@@ -13877,7 +13877,7 @@ A report carries where the viewer crashed, its log, your settings and your avata
        index="1"
        name="not_now"
        text="Not now"/>
-      <ignore text="Ask what happened after Alchemy crashes or stops responding"/>
+      <ignore text="Ask what happened after Rezium Viewer crashes or stops responding"/>
     </form>
  </notification>
 
@@ -13911,7 +13911,7 @@ Your feedback couldn't reach the server yet. It will be sent automatically.
   icon="notifytip.tga"
   name="AlchemyFeedbackQueuedDisconnected"
   type="notifytip">
-You're disconnected, so your feedback will be sent the next time Alchemy starts.
+You're disconnected, so your feedback will be sent the next time Rezium Viewer starts.
  </notification>
 
  <notification
@@ -13957,7 +13957,7 @@ Your message is saved in Send Feedback.
   icon="notify.tga"
   name="AlchemyFeedbackGivenUpRestored"
   type="notify">
-Feedback you wrote on [DATE] could not reach the Alchemy developers, and Alchemy has stopped trying. Your message is back in Send Feedback.
+Feedback you wrote on [DATE] could not reach the Alchemy developers, and Rezium Viewer has stopped trying. Your message is back in Send Feedback.
     <form name="form">
       <button
        index="0"
@@ -13975,7 +13975,7 @@ Feedback you wrote on [DATE] could not reach the Alchemy developers, and Alchemy
   icon="notify.tga"
   name="AlchemyFeedbackGivenUp"
   type="notify">
-Feedback you wrote on [DATE] could not reach the Alchemy developers, and Alchemy has stopped trying.
+Feedback you wrote on [DATE] could not reach the Alchemy developers, and Rezium Viewer has stopped trying.
     <form name="form">
       <button
        index="0"

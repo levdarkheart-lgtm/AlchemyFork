@@ -132,7 +132,7 @@ def command_is_viewer_main(command: str) -> bool:
         return False
     bundle_text = command[: marker_index + len(".app")]
     bundle_name = Path(bundle_text).name.lower()
-    return bundle_name.startswith(("alchemy", "second life", "firestorm"))
+    return bundle_name.startswith(("rezium", "alchemy", "second life", "firestorm"))
 
 
 def process_environment(pid: int) -> str:

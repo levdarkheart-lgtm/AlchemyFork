@@ -12,7 +12,7 @@ Env: AL_METAL_MODE=development|tests|release (development)
      AL_METAL_PRESET=ninja-os-arm64|xcode-os-arm64 (ninja-os-arm64)
      AL_METAL_BUILD_DIR (build-Darwin-$preset-$mode), AL_METAL_CONFIG (Release)
      AL_METAL_DEPS_DIR (.cache/alchemy-deps), AL_METAL_JOBS (3)
-     AL_METAL_CHANNEL (Alchemy Native Development), AL_METAL_PACKAGE_DIR
+     AL_METAL_CHANNEL (Rezium Viewer), AL_METAL_PACKAGE_DIR
      AL_METAL_INCLUDE_MANUAL=0|1 (0; test only)
 Configure extras go to CMake; build extras go after --config; test extras to CTest.
 Ordinary tests exclude manual and combined_pending labels. Set
@@ -30,7 +30,7 @@ BUILD_DIR="${AL_METAL_BUILD_DIR:-build-Darwin-$PRESET-$MODE}"
 [[ "$BUILD_DIR" == /* ]] || BUILD_DIR="$ROOT/$BUILD_DIR"
 CONFIG="${AL_METAL_CONFIG:-Release}"
 DEPS="${AL_METAL_DEPS_DIR:-$ROOT/.cache/alchemy-deps}"
-CHANNEL="${AL_METAL_CHANNEL:-Alchemy Native Development}"
+CHANNEL="${AL_METAL_CHANNEL:-Rezium Viewer}"
 case "$ACTION" in
   bootstrap) exec tools/metal/bootstrap_native.sh "$@" ;;
   configure)

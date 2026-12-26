@@ -1,4 +1,4 @@
-# Validation, parity and release gates
+# Rezium Viewer validation, parity and release gates
 
 ## Reference definition
 Ordinary native renderer, history and resource fixes use the **accepted native
@@ -31,7 +31,7 @@ records; ordinary harness validation checks retention and evidence structure.
 
 ## Pixel / GPU validation
 - Use Xcode Metal frame capture, command-buffer diagnostics and Metal API validation on real Apple Silicon hardware. Where practical, automate deterministic camera paths and capture screenshots with a consistent framebuffer color space.
-- Compare equivalent scene, exposure, shader level, avatar limit, resolution, antialiasing, SSR and reflectivity. Before scoring any paired images, capture each isolated profile's effective `Render*` plus Alchemy exposure/render settings with `tools/metal/graphics_settings.py` and require its comparison command to exit zero. A mismatch, missing required setting or unilateral visual setting invalidates the pair; image metrics from such a pair are not parity evidence. For every shadow comparison, shadows must be enabled and saved through Graphics Preferences in both viewers before capture; shadows do not require a restart, while RLVa state changes do. An off/on or both-off pair is not shadow-parity evidence. Allow defined stochastic/temporal differences; capture deviations in colors, depth, PBR normals, alpha sorting, selection and shadow edges.
+- Compare equivalent scene, exposure, shader level, avatar limit, resolution, antialiasing, SSR and reflectivity. Before scoring any paired images, capture each isolated profile's effective `Render*`, `AlchemyRender*`, `AlchemyExposure*` and `AlchemyGlobalLightScale` settings with `tools/metal/graphics_settings.py` and require its comparison command to exit zero. A mismatch, missing required setting or unilateral visual setting invalidates the pair; image metrics from such a pair are not parity evidence. For every shadow comparison, shadows must be enabled and saved through Graphics Preferences in both viewers before capture; shadows do not require a restart, while RLVa state changes do. An off/on or both-off pair is not shadow-parity evidence. Allow defined stochastic/temporal differences; capture deviations in colors, depth, PBR normals, alpha sorting, selection and shadow edges.
 - Track CPU/GPU stalls, resource hazards, retained/overreleased Metal objects, command completion, resize and drawable starvation. Validate correctness with Metal debug enabled and performance with validation disabled.
 - OpenGL-static audit: `python3 tools/metal/audit_gl.py --mode inventory` reports current owned-application API use; **`--mode strict` must pass at release**. Static grep is necessary but not sufficient. Check runtime context creation and linked binaries (and document legitimate foreign media subprocess API use).
   The expanded gate scans first-party `indra` runtime source and reports
@@ -45,7 +45,7 @@ records; ordinary harness validation checks retention and evidence structure.
 
 ## Build/test evidence
 - `tools/metal/doctor.sh` (arm64 host, Xcode, CMake, Metal toolchain).
-- `tools/metal/build.sh configure`, `tools/metal/build.sh build` and Alchemy's documented relevant test suite (`doc/TESTING.md`). Add Metal-specific GPU tests and headless/CPU policy tests to existing test infrastructure.
+- `tools/metal/build.sh configure`, `tools/metal/build.sh build` and the relevant [Rezium Viewer tests](../../doc/TESTING.md). Add Metal-specific GPU tests and headless/CPU policy tests to existing test infrastructure.
 - `python3 tools/metal/validate_harness.py`, Python tool unit tests, shell syntax and `git diff --check`.
 - Smoke test for normal signed-in viewer operations **without committing logs that contain account, location or session data**.
 

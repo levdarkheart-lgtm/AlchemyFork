@@ -1,6 +1,6 @@
 ## Problem and resulting behavior
 
-<!-- Describe the concrete trigger, change and scope. Link relevant GitHub issues
+<!-- Describe what changes for Rezium Viewer and why. Link relevant GitHub issues
 and retained PPD IDs. Avoid closing an owner-review gap from compilation alone. -->
 
 ## Validation and limits

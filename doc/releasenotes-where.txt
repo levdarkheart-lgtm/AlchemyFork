@@ -1,5 +1,7 @@
-For full release notes, see:
-	http://wiki.secondlife.com/wiki/Release_Notes
+Rezium Viewer releases, checksums and release notes
+https://github.com/levdarkheart-lgtm/AlchemyFork/releases
 
-For a log of viewer changes, see:
-	doc/viewer-changes.txt
+Earlier releases of this fork used the name Alchemy Metal.
+
+Source history
+https://github.com/levdarkheart-lgtm/AlchemyFork/commits/main/

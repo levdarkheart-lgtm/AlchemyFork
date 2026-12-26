@@ -1,4 +1,4 @@
-# Code quality
+# Rezium Viewer code quality
 
 The native compiler's existing warnings and `-Werror` remain the first gate.
 Run the supported [build](../doc/BUILD.md), including its Metal compiler step.

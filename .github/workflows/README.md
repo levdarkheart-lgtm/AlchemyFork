@@ -1,4 +1,4 @@
-# Maintained workflows
+# Rezium Viewer workflows
 
 The current native workflow source is this directory. See
 [release and CI instructions](../../docs/RELEASING.md) and

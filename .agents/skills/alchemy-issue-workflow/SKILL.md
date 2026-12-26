@@ -1,12 +1,13 @@
 ---
 name: alchemy-issue-workflow
-description: "Handle actionable bugs and enhancements in levdarkheart-lgtm/AlchemyFork through issue-first intake, isolated implementation, owner verification and a scoped pull request. Use for Alchemy repair or enhancement requests, not read-only reviews, explanations or status questions."
+description: "Handle actionable bugs and enhancements in levdarkheart-lgtm/AlchemyFork through issue-first intake, isolated implementation, owner verification and a scoped pull request. Use for Rezium Viewer repair or enhancement requests, not read-only reviews, explanations or status questions."
 ---
 
-# Alchemy Issue Workflow
+# Rezium Viewer issue workflow
 
-Apply only to the Alchemy repository. Resolve the active checkout with Git and
-read its `AGENTS.md`; resolve all paths below from that repository root, including
+Apply only to Rezium Viewer in `levdarkheart-lgtm/AlchemyFork`. Resolve the active
+checkout with Git and read its `AGENTS.md`. Resolve all paths below from that
+repository root, including
 when this skill is installed under the host skills directory. The repository copy
 at `.agents/skills/alchemy-issue-workflow/` is canonical. Explicit task restrictions
 and existing owner authorization take precedence over this default workflow.

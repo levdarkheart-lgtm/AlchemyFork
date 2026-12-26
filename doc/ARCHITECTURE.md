@@ -1,6 +1,6 @@
-# Current viewer architecture
+# Rezium Viewer architecture
 
-This is the maintained source map for the Apple Silicon/macOS-only viewer.
+This guide maps Rezium Viewer’s native Metal renderer and macOS application code.
 The transition audit inspected native baseline
 `7f5668579b31c97e573bf9f12f522954b1da53f5`. Verify source at the commit under
 review before changing a contract; dates and class names in historical reports
@@ -26,10 +26,23 @@ requires the SDL native window, and excludes the dependency's OpenGL example.
 | Media, audio and voice | `llplugin/`, `media_plugins/`, `llaudio/`, `llwebrtc/`; foreign CEF/media libraries and subprocesses have separate package/runtime qualification |
 | Language tools | `indra/alscript/`: LSL/SLua analysis and studio support; `indra/lscript/` is the test-only Linden compiler/VM reference |
 
-The viewer remains the Alchemy application. Native rendering does not replace its
-network, inventory, simulation, UI or media product with a new framework.
+Rezium Viewer retains the networking, inventory, simulation, UI and media
+systems inherited from Alchemy. Metal handles application-owned rendering.
 Third-party notices remain in `indra/almetal/THIRD_PARTY_NOTICES.txt` and the
 vcpkg dependency source records.
+
+## App identity and profile compatibility
+
+`indra/newview/CMakeLists.txt` sets the Mac bundle and executable names from
+the configured channel. `indra/cmake/ViewerInstall.cmake` derives the app
+identifier and installs `rezium.icns`. The default `Rezium Viewer` preview
+uses its own URL schemes. Only an explicit release channel registers the
+standard Second Life URL and document handlers.
+
+`LLAppViewer` retains the `AlchemyNext` application directory and the existing
+startup markers. The new bundle identity therefore preserves access to the
+same preferences and saved logins. See [diagnostics](../docs/DIAGNOSTICS.md)
+for log locations and profile overrides.
 
 ## Resource and completion ownership
 

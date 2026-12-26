@@ -1,39 +1,40 @@
-<picture>
-  <source srcset="doc/alchemy_logo.png">
-  <img alt="Alchemy Viewer Logo" src="doc/alchemy_logo.png">
-</picture>
+<img alt="Rezium Viewer" src="doc/rezium.png" width="144">
 
-# AlchemyMetal — Apple Silicon viewer
+# Rezium Viewer
+
+An independent [Second Life](https://secondlife.com) viewer for Apple silicon,
+with a native Metal renderer.
 
 [![License: LGPL 2.1](https://img.shields.io/badge/License-LGPL_2.1-blue.svg)](LICENSE)
 
-This is an independent fork of [Alchemy Viewer](https://www.alchemyviewer.org),
-a third-party client for [Second Life](https://secondlife.com). It retains
-Alchemy's open-source viewer functionality and uses native Metal for application-owned
-rendering. Alchemy itself derives from the [Linden Lab viewer](https://github.com/secondlife/viewer).
-This fork is not affiliated with Linden Lab or the upstream Alchemy team.
-
-The supported product is **Apple Silicon (ARM64) on macOS 26.0 or later**.
-Intel Macs, Rosetta, Windows and Linux are outside this fork's supported build.
-M1 Max is the first physical validation target; additional Apple Silicon features
-are selected by runtime capability checks. Build-time Xcode and dependency
-requirements are listed separately in [the build guide](doc/BUILD.md).
+Rezium Viewer runs on **Apple silicon Macs with macOS 26.0 or later**.
+We test first on M1 Max and check GPU capabilities at runtime. Intel Macs,
+Rosetta, Windows and Linux are outside the supported build. See the
+[build guide](doc/BUILD.md) for developer requirements.
 
 ## Obtain a build
 
-Use this fork's [Releases](https://github.com/levdarkheart-lgtm/AlchemyFork/releases)
-for published packages and their checksums. Follow the identity and signing notes
-for the selected release. Upstream Alchemy downloads contain the upstream renderer and are a different product.
+Find downloads, checksums and signing instructions on the
+[AlchemyFork releases page](https://github.com/levdarkheart-lgtm/AlchemyFork/releases).
+**Rezium Viewer** is the app name. **AlchemyFork** remains the GitHub repository
+for source, releases and [issue reports](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+
+### Switching from Alchemy Metal
+
+Earlier previews of this project used the name **Alchemy Metal**. Quit the old
+viewer before opening `Rezium Viewer.app`. Both use the same local profile for
+preferences and saved logins. Leave the `AlchemyNext` folder in place.
+To check which build is running, choose **Help → About Rezium Viewer**.
 
 ## Build, test and run
 
 Start with [doc/BUILD.md](doc/BUILD.md) for prerequisites and dependency bootstrap.
-`main` is the maintained native viewer branch:
+The following commands build the maintained `main` branch.
 
 ```sh
 git clone --branch main --recurse-submodules \
-  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
-cd alchemy
+  https://github.com/levdarkheart-lgtm/AlchemyFork.git
+cd AlchemyFork
 git rev-parse HEAD
 tools/metal/doctor.sh
 tools/metal/build.sh bootstrap
@@ -46,7 +47,7 @@ The public `codex/maintenance-transition-20261129` branch remains a historical
 reference; the [transition record](docs/maintenance/TRANSITION.md) preserves its
 source and validation history.
 
-The build guide defines app discovery, launch, tests mode and package preparation;
+The build guide covers app discovery, launch, tests and packaging.
 [viewer-session](.agents/skills/viewer-session/SKILL.md) verifies the intended
 executable and profile before a smoke run or attended login.
 
@@ -73,12 +74,14 @@ guides before changing accepted foliage, glass or water behavior.
 
 ## Acknowledgements and license
 
-This work builds on Alchemy Viewer, Linden Lab and the Second Life Viewer
-contributors, and the open-source dependencies in [indra/vcpkg.json](indra/vcpkg.json).
-The upstream [Alchemy website](https://www.alchemyviewer.org) and
-[community Discord](https://discordapp.com/invite/KugCgs6) remain useful upstream
-resources. Report defects in this fork to [this fork's issue tracker](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+Rezium Viewer is a fork of [Alchemy Viewer](https://www.alchemyviewer.org),
+which derives from [Linden Lab’s Second Life Viewer](https://github.com/secondlife/viewer).
+This project is independent of Linden Lab and the upstream Alchemy team.
+We thank both projects’ contributors and the maintainers of our
+[open-source dependencies](indra/vcpkg.json). The
+[Alchemy community Discord](https://discordapp.com/invite/KugCgs6) serves the upstream project.
 
-Alchemy is licensed under the [GNU Lesser General Public License v2.1](LICENSE),
-inherited from the Linden Lab viewer. Retain source notices, dependency licenses
-and [native third-party notices](indra/almetal/THIRD_PARTY_NOTICES.txt) when distributing builds.
+Rezium Viewer retains the [GNU Lesser General Public License v2.1](LICENSE)
+inherited from the upstream viewer. When distributing builds, include source
+notices, dependency licenses and the
+[native third-party notices](indra/almetal/THIRD_PARTY_NOTICES.txt).

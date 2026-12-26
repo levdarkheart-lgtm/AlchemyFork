@@ -1,4 +1,4 @@
-# Apple Silicon engineering contract
+# Rezium Viewer engineering requirements for Apple silicon
 
 **Primary device:** M1 Max, 64 GiB unified memory. Confirm actual GPU core count, Metal family, display resolution and macOS version on host rather than assuming M1 Max SKU. Required executable ISA: ARM64 only.
 

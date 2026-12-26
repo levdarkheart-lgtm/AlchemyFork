@@ -14,6 +14,8 @@
 	<string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
 	<key>CFBundleName</key>
 	<string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
 	<key>CFBundlePackageType</key>
@@ -27,9 +29,9 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>${MACOSX_BUNDLE_COPYRIGHT}</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>For voice chat, you must grant permission for Alchemy to use the microphone.</string>
+	<string>For voice chat, you must grant permission for Rezium Viewer to use the microphone.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Alchemy uses WebRTC for voice chat, which may require local network access while establishing the voice connection.</string>
+	<string>Rezium Viewer uses WebRTC for voice chat, which may require local network access while establishing the voice connection.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- Parcel owners supply arbitrary HTTP radio URLs. The native music
@@ -45,7 +47,7 @@
 				<string>slurl</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>
-			<string>alchemy.icns</string>
+			<string>${MACOSX_BUNDLE_ICON_FILE}</string>
 			<key>CFBundleTypeMIMETypes</key>
 			<array>
 				<string>application/x-grid-location-info</string>

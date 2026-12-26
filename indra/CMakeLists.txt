@@ -15,7 +15,7 @@ set(
 )
 
 # Set our base channel
-set(AL_CHANNEL "Alchemy Test" CACHE STRING "Viewer Channel Name")
+set(AL_CHANNEL "Rezium Viewer Test" CACHE STRING "Viewer Channel Name")
 
 # Default deploy grid
 set(AL_GRID agni CACHE STRING "Target Grid")
@@ -228,7 +228,7 @@ set(AL_SENTRY_DSN "" CACHE STRING "The DSN of the Sentry project crash reports g
 # Default Tracy profiling on for test builds, but off for all others
 set(BUILDING_TEST_CHANNEL OFF)
 string(TOLOWER "${AL_CHANNEL}" channel_lower)
-if(channel_lower MATCHES "^alchemy test")
+if(channel_lower MATCHES "^(alchemy|rezium viewer) test")
   set(BUILDING_TEST_CHANNEL ON)
 endif()
 cmake_dependent_option(
@@ -444,13 +444,13 @@ set(INDRA_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 include(Variables)
 
 if(NOT DARWIN OR NOT ARCH STREQUAL "arm64")
-  message(FATAL_ERROR "Alchemy Metal supports native Apple Silicon macOS only")
+  message(FATAL_ERROR "Rezium Viewer supports native Apple Silicon macOS only")
 endif()
 if(CMAKE_OSX_ARCHITECTURES AND NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-  message(FATAL_ERROR "Alchemy Metal requires a single arm64 architecture")
+  message(FATAL_ERROR "Rezium Viewer requires a single arm64 architecture")
 endif()
 if(NOT AL_USE_SDL_WINDOW)
-  message(FATAL_ERROR "Alchemy Metal requires its SDL3 native Metal window backend")
+  message(FATAL_ERROR "Rezium Viewer requires its SDL3 native Metal window backend")
 endif()
 if(AL_BUILD_DULLAHAN_EXAMPLE)
   message(FATAL_ERROR "The dependency's OpenGL example is not part of the native Metal product")

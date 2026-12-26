@@ -133,7 +133,7 @@ LLWindowSDL::LLWindowSDL(LLWindowCallbacks* callbacks,
     mFSAASamples = fsaa_samples;
 
     if (title.empty())
-        mWindowTitle = "Alchemy";
+        mWindowTitle = "Rezium Viewer";
     else
         mWindowTitle = title;
 
@@ -163,7 +163,7 @@ LLWindowSDL::LLWindowSDL(LLWindowCallbacks* callbacks,
     if (!mMetalDevice)
     {
         LL_WARNS("Metal") << "Native Metal initialization failed: " << metal_error << LL_ENDL;
-        setupFailure("Alchemy requires a built-in Apple Silicon Metal GPU.\n\n" + metal_error,
+        setupFailure("Rezium Viewer requires a built-in Apple Silicon Metal GPU.\n\n" + metal_error,
                      "Metal initialization error", OSMB_OK);
         return;
     }
@@ -181,7 +181,7 @@ LLWindowSDL::LLWindowSDL(LLWindowCallbacks* callbacks,
     {
         LL_WARNS("Metal") << "Metal frame scheduler initialization failed: "
                            << metal_error << LL_ENDL;
-        setupFailure("Alchemy could not create its Metal frame scheduler.\n\n" + metal_error,
+        setupFailure("Rezium Viewer could not create its Metal frame scheduler.\n\n" + metal_error,
                      "Metal initialization error", OSMB_OK);
         return;
     }
@@ -367,7 +367,7 @@ bool LLWindowSDL::createContext(int x, int y, int width, int height, int bits, b
         {
             LL_WARNS("Metal") << "Production Metal surface creation failed: "
                                << metal_error << LL_ENDL;
-            setupFailure("Alchemy could not attach its native Metal rendering surface.\n\n" +
+            setupFailure("Rezium Viewer could not attach its native Metal rendering surface.\n\n" +
                          metal_error, "Metal surface error", OSMB_OK);
             return false;
         }

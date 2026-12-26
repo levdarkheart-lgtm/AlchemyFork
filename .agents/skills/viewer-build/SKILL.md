@@ -1,6 +1,6 @@
 ---
 name: viewer-build
-description: Build, verify and prepare an identifiable local Alchemy ARM64 review package using the canonical CMake/vcpkg workflow. Use for build, clean-checkout proof or packaging; publication is an explicit separate operation.
+description: Build, verify and prepare an identifiable local ARM64 review package for Rezium Viewer using the canonical CMake/vcpkg workflow. Use for build, clean-checkout proof or packaging; publication is an explicit separate operation.
 ---
 
 # Source-pinned build and package
@@ -27,8 +27,9 @@ old private CMake cache or copied dependency archive.
   RELEASING for actual signing status. Record executable, built-in metallib and relevant dSYM
   UUID/hash, actual package contents, signing and notarization status. Never infer
   Developer ID/notarization from successful ad-hoc codesign verification.
-- Discover app identity from CFBundleExecutable, bundle/channel and source fields;
-  CFBundleName can remain Alchemy across channels and is not a channel selector.
+- Confirm app identity from `CFBundleExecutable`, `CFBundleIdentifier`, the
+  configured channel and the source revision. The default preview is
+  `Rezium Viewer.app`. Older builds can share a display name across channels.
 - Prepare a new named review app/package without overwriting the accepted app.
   Verify the mounted package/extracted archive, identities and checksums according
   to RELEASING. Retain logs and exact output identities. Use `viewer-session` for

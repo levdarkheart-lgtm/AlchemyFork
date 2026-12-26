@@ -1,4 +1,9 @@
-# Issues and known limitations
+# Rezium Viewer issues and known limitations
+
+Report problems in [AlchemyFork](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+Include the build shown in **Help → About Rezium Viewer** and follow the
+[reporting guide](../CONTRIBUTING.md#report-a-problem). Older entries use
+the names of the builds that were actually tested.
 
 - [Issue164 — PPD815 cache bounds repair](metal/work/active/issue-164-cache-bounds.md): merged/pushed via [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165)/92075282a0; local/main synchronized and guard verified in origin/main. PPD815 closed per owner instruction after exact old crash/128corrective checks/native70271 qualification. No fresh owner live test or new release claimed.
 

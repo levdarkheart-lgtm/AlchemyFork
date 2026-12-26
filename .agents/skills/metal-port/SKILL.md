@@ -1,6 +1,6 @@
 ---
 name: metal-port
-description: Implement and integrate actual Alchemy rendering code changes for a native Metal-only macOS ARM64 viewer. Use for editing renderer resources, SDL Metal presentation, shaders, UI text, scene passes, compute, readback or replacing owned OpenGL calls; not for generic product planning.
+description: Implement and integrate Rezium Viewer rendering changes for native Metal on ARM64 macOS. Use for editing renderer resources, SDL Metal presentation, shaders, UI text, scene passes, compute, readback or replacing owned OpenGL calls; not for generic product planning.
 ---
 
 # Native Metal source work

@@ -1,4 +1,4 @@
-# Start a maintenance task
+# Start a Rezium Viewer maintenance task
 
 Read [AGENTS.md](../../AGENTS.md), then follow the user's current task or selected
 [issue](../ISSUES.md). Check branch, SHA, worktree ownership and observed

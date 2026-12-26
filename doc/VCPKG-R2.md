@@ -1,5 +1,8 @@
 # vcpkg binary cache on R2
 
+> This upstream Alchemy guide describes an optional cache. For Rezium Viewer,
+> follow the [native macOS build guide](BUILD.md). No private cache is required.
+
 The build workflow can use a private Cloudflare R2 bucket through vcpkg's
 experimental `x-aws` provider. Transfers go directly to the R2 S3 endpoint.
 The local cache stays enabled. This branch leaves GitHub NuGet caching disabled.

@@ -1,6 +1,6 @@
 ---
 name: upstream-intake
-description: Evaluate and adapt upstream Alchemy or Second Life changes into the maintained Apple-native viewer with recorded source lineage and focused verification. Use for upstream issue/commit intake, not general renderer redevelopment.
+description: Evaluate and adapt upstream Alchemy or Second Life changes into Rezium Viewer with recorded source lineage and focused verification. Use for upstream issue/commit intake, not general renderer redevelopment.
 ---
 
 # Native maintenance intake

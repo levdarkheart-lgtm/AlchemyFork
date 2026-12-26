@@ -1,6 +1,6 @@
 ---
 name: visual-regression
-description: Attribute unexplained Alchemy rendering defects and compare displayed output against an accepted exact-build reference with matched scene, camera, settings and reconstruction path. Use for stationary, motion and movement-stop regressions; owner acceptance remains separate from fixtures.
+description: Attribute unexplained Rezium Viewer rendering defects and compare displayed output against an accepted exact-build reference with matched scene, camera, settings and reconstruction path. Use for stationary, motion and movement-stop regressions; owner acceptance remains separate from fixtures.
 ---
 
 # Displayed output comparison

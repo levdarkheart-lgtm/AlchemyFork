@@ -107,17 +107,42 @@
          bg_opaque_color="PanelDark"
          background_opaque="true">
           <icon
-           height="77"
-           width="160"
-           image_name="login_sl_logo_horizontal"
+           height="72"
+           width="72"
+           image_name="ReziumViewer128"
            layout="topleft"
            follows="left|top"
-           left="70"
-           top="39"
-           name="sl_logo_small" />
+           left="114"
+           top="10"
+           name="rezium_logo" />
+          <text
+           name="rezium_title"
+           layout="topleft"
+           follows="left|top"
+           left="10"
+           top="83"
+           width="280"
+           height="25"
+           halign="center"
+           font="SansSerifHuge"
+           font.style="BOLD"
+           text_color="White"
+           value="Rezium Viewer" />
+          <text
+           name="rezium_tagline"
+           layout="topleft"
+           follows="left|top"
+           left="6"
+           top="110"
+           width="288"
+           height="18"
+           halign="center"
+           font="SansSerifSmall"
+           text_color="0.40 0.81 1.0 1.0"
+           value="Forged in Metal. Built for Apple silicon." />
           <icon
            left="40"
-           top_pad="30"
+           top="146"
            width="220"
            height="28"
            image_name="TextField_Active"

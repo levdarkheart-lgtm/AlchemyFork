@@ -32,7 +32,7 @@ The preliminary144/54 MetalFX control deliberately reports **four known quality 
 
 ## Replay the complete generated stream
 
-Inputs come from Alchemy's independently validated perspective reverse-Z fixture. Do not resize the old orthographic test or repeat one captured jitter cycle. Each invocation owns one persistent Aurora history and consumes **every** main world and independently generated final-position reference world chronologically. Counts are checked against the manifest: preliminary144/54, then the predeclared468/414 stream with360 warm worlds.
+Inputs come from the viewer’s independently validated perspective reverse-Z fixture. Do not resize the old orthographic test or repeat one captured jitter cycle. Each invocation owns one persistent Aurora history and consumes **every** main world and independently generated final-position reference world chronologically. Counts are checked against the manifest: preliminary144/54, then the predeclared468/414 stream with360 warm worlds.
 
 ```sh
 AURORA=../../../artifacts/metal/aurora-evaluation-20261126/cargo-target/debug/aurora-eval
@@ -52,7 +52,7 @@ The initial144/54 stream exposed continuing Aurora same-phase history evolution:
 * Exact half-expanded `-input.rgba32f` becomes RGBA16Float, with alpha unchanged.
 * Original R32 reverse-depth values are written to Depth32Float. No depth reinterpretation, approximation or rescaling.
 * Original RG16Float previous-minus-current **input-pixel** motion becomes RGBA16Float `(0,0,-mx/width,-my/height)`. No extra Y flip or jitter is added. Zero vectors retain Aurora's camera fallback, including its `max(depth,1e-7)` clear-depth behavior.
-* Actual column-major `projection_N` and `reprojection_N` arrays are supplied directly. The producer already conjugated Alchemy matrices for Aurora's UV-Y-down/NDC-Y-up convention. Reported jitter is actual image displacement in the unchanged raw rows.
+* Actual column-major `projection_N` and `reprojection_N` arrays are supplied directly. The producer already conjugated the viewer’s matrices for Aurora's UV-Y-down/NDC-Y-up convention. Reported jitter is actual image displacement in the unchanged raw rows.
 * The accepted fixture is MASK-only: opaque and final bind the **same** color view, composition XY=0. Aurora generates its own reactive/mask data. MetalFX's supplied reactive map is never imported.
 * The parser rejects missing/discontinuous worlds, wrong dimensions/phase/reset/exposure/depth contracts, nonfinite matrices/data and any float color that cannot round-trip exactly through half.
 

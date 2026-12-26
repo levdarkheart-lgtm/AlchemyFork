@@ -1,6 +1,6 @@
 > Current collection/triage workflow: [DIAGNOSTICS](../DIAGNOSTICS.md) and [metal-capture](../../.agents/skills/metal-capture/SKILL.md). This document retains detailed contracts and dated observations; read only the selected question's sections and verify current source/tool capabilities.
 
-# Renderer instrumentation requirements for autonomous Codex testing
+# Rezium Viewer renderer instrumentation
 
 This document defines the evidence contract and the implemented development-viewer collection route. The harness and analyzer do not fabricate GPU telemetry or authenticate a Second Life client.
 
@@ -72,9 +72,14 @@ observer overhead or the cause of the quiet decline. See the
 
 Commit `3b8997edd7` implements an opt-in collector in `indra/newview/almetalbenchmark.*`; commit `14adac8c70` adds the per-frame native-wrapper command-buffer submission delta. The current collector also enables native command-completion timing only while an explicit run is active. The viewer calls the collector from macOS builds, including optimized download/Release builds, after a complete display iteration. With no environment request it allocates no recorder, installs no timing completion handlers and writes nothing. Previously the download-build compile guard silently omitted the collector from the measured Release viewer despite its benchmark environment; this prevented the requested CSV from being produced.
 
-Arm collection with all three required values:
+Use the exact app path for the selected build. The default preview is
+`Rezium Viewer.app`. Read its executable name from the bundle because custom
+channels can change it. The collector still reads the `ALCHEMY_METAL_*`
+variables. Set the output file, scenario and variant for each run.
 
 ```sh
+app="/absolute/path/Rezium Viewer.app"
+exe=$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist") &&
 env \
   ALCHEMY_METAL_BENCHMARK_CSV="$PWD/artifacts/metal/candidate-run-01.csv" \
   ALCHEMY_METAL_BENCHMARK_SCENARIO="quiet-region-fixed-view" \
@@ -83,7 +88,7 @@ env \
   ALCHEMY_METAL_BENCHMARK_WARMUP_FRAMES=120 \
   ALCHEMY_METAL_BENCHMARK_WARMUP_SECONDS=30 \
   ALCHEMY_METAL_BENCHMARK_SAMPLE_FRAMES=300 \
-  "/absolute/path/Alchemy Metal Diagnostic.app/Contents/MacOS/Alchemy Metal Diagnostic"
+  "$app/Contents/MacOS/$exe"
 ```
 
 - `ALCHEMY_METAL_BENCHMARK_CSV` must be an absolute path to a new `.csv` whose parent already exists. The collector refuses to overwrite evidence. Raw files under `artifacts/metal/` are ignored by Git.

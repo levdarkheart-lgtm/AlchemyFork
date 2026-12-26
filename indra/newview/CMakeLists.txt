@@ -94,22 +94,24 @@ if(AL_BUILD_VIEWER)
   set(ICON_PATH "test")
   set(VIEWER_MACOSX_PHASE "d")
   string(TOLOWER ${AL_CHANNEL} channel_lower)
-  if(channel_lower MATCHES "^alchemy release")
+  if(channel_lower MATCHES "^(alchemy|rezium viewer) release")
     set(ICON_PATH "release")
     set(VIEWER_MACOSX_PHASE "f")
-  elseif(channel_lower MATCHES "^alchemy beta")
+  elseif(channel_lower MATCHES "^(alchemy|rezium viewer) beta")
     set(ICON_PATH "beta")
     set(VIEWER_MACOSX_PHASE "b")
-  elseif(channel_lower MATCHES "^alchemy project")
+  elseif(channel_lower MATCHES "^(alchemy|rezium viewer) project")
     set(ICON_PATH "project")
     set(VIEWER_MACOSX_PHASE "a")
   endif()
   message(VERBOSE "Copying icons for ${ICON_PATH}")
 
-  find_package(unofficial-alchemy-branding CONFIG REQUIRED)
-  set(BRANDING_SOURCE_DIR "${ALCHEMY_BRANDING_DIR}")
+  if(NOT DARWIN)
+    find_package(unofficial-alchemy-branding CONFIG REQUIRED)
+    set(BRANDING_SOURCE_DIR "${ALCHEMY_BRANDING_DIR}")
+  endif()
   # Linux's window takes the hicolor PNGs installed for the desktop entry
-  # (ViewerInstall.cmake), and macOS's the bundle's alchemy.icns.
+  # (ViewerInstall.cmake), and macOS's the bundle's rezium.icns.
   if(WINDOWS)
     file(
       COPY_FILE "${BRANDING_SOURCE_DIR}/viewer/icons/${ICON_PATH}/alchemy.ico"
@@ -2254,9 +2256,13 @@ if(AL_BUILD_VIEWER)
     set(product "${AL_CHANNEL}")
     set(MACOSX_EXECUTABLE_NAME "${AL_CHANNEL}")
     set(MACOSX_BUNDLE_INFO_STRING "${AL_CHANNEL}")
-    set(MACOSX_BUNDLE_ICON_FILE "alchemy.icns")
+    set(MACOSX_BUNDLE_ICON_FILE "rezium.icns")
     set(MACOSX_BUNDLE_GUI_IDENTIFIER "${AL_APP_ID}")
     string(REPLACE "_" "-" MACOSX_BUNDLE_GUI_IDENTIFIER "${MACOSX_BUNDLE_GUI_IDENTIFIER}")
+    set_property(
+      SOURCE llappviewersdl.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+      "AL_VIEWER_APP_ID=\"${MACOSX_BUNDLE_GUI_IDENTIFIER}\""
+    )
     set(MACOSX_BUNDLE_SLURL_SCHEME "secondlife")
     set(MACOSX_BUNDLE_GRID_URL_SCHEME "x-grid-location-info")
     set(MACOSX_BUNDLE_DOCUMENT_TYPES_KEY "CFBundleDocumentTypes")
@@ -2268,15 +2274,15 @@ if(AL_BUILD_VIEWER)
       # controller from intercepting positional arguments to direct test
       # launches. al_linux_words is the normalized channel suffix produced
       # alongside AL_APP_ID (for example, metal-development).
-      set(MACOSX_BUNDLE_SLURL_SCHEME "secondlife-${al_linux_words}")
-      set(MACOSX_BUNDLE_GRID_URL_SCHEME "x-grid-location-info-${al_linux_words}")
-      set(MACOSX_BUNDLE_DOCUMENT_TYPES_KEY "AlchemyDisabledDocumentTypes")
+      set(MACOSX_BUNDLE_SLURL_SCHEME "secondlife-rezium-${al_linux_words}")
+      set(MACOSX_BUNDLE_GRID_URL_SCHEME "x-grid-location-info-rezium-${al_linux_words}")
+      set(MACOSX_BUNDLE_DOCUMENT_TYPES_KEY "ReziumDisabledDocumentTypes")
     endif()
     set(
       MACOSX_BUNDLE_LONG_VERSION_STRING
       "${AL_CHANNEL} ${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}"
     )
-    set(MACOSX_BUNDLE_BUNDLE_NAME "Alchemy")
+    set(MACOSX_BUNDLE_BUNDLE_NAME "${product}")
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING "${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}")
     set(
       MACOSX_BUNDLE_BUNDLE_VERSION
@@ -2289,7 +2295,7 @@ if(AL_BUILD_VIEWER)
       PROPERTIES
         OUTPUT_NAME "${product}"
         RUNTIME_OUTPUT_DIRECTORY ${VIEWER_STAGING_DIR}
-        # From Contents/MacOS/Alchemy, look in Contents/Frameworks
+        # From Contents/MacOS/<viewer>, look in Contents/Frameworks
         BUILD_WITH_INSTALL_RPATH 1
         INSTALL_RPATH "@executable_path/../Frameworks"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info-AlchemySDL.plist"
@@ -2303,23 +2309,20 @@ if(AL_BUILD_VIEWER)
       TARGET ${AL_VIEWER_BINARY_NAME}
       APPEND PROPERTY LINK_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/Info-AlchemySDL.plist"
+        "${CMAKE_CURRENT_SOURCE_DIR}/English.lproj/InfoPlist.strings"
+        "${CMAKE_CURRENT_SOURCE_DIR}/rezium.icns"
+        "${CMAKE_CURRENT_SOURCE_DIR}/skins/default/textures/rezium/rezium_128.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/skins/default/textures/icons/AL_Logo.png"
+        "${CMAKE_CURRENT_SOURCE_DIR}/skins/default/xui/en/panel_login.xml"
         "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
     )
 
     target_link_libraries(${AL_VIEWER_BINARY_NAME} PRIVATE llphysicsextensionsos)
 
     # The bundle's localised strings carry the version.
-    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/English.lproj/InfoPlist.strings" infoplist_strings)
-    string(
-      REPLACE "%%VERSION%%"
-      "${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}"
-      infoplist_strings
-      "${infoplist_strings}"
-    )
-    file(
-      CONFIGURE
-      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/InfoPlist.strings"
-      CONTENT "${infoplist_strings}"
+    configure_file(
+      "${CMAKE_CURRENT_SOURCE_DIR}/English.lproj/InfoPlist.strings"
+      "${CMAKE_CURRENT_BINARY_DIR}/InfoPlist.strings"
       @ONLY
     )
   elseif(LINUX)
@@ -2464,7 +2467,7 @@ ${settings_install}</map>
     CONFIGURE
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/build_data.json"
     CONTENT
-      "{\"Type\": \"viewer\", \"Version\": \"${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}\", \"Channel Base\": \"Alchemy\", \"Channel\": \"${AL_CHANNEL}\", \"Platform\": \"${build_data_platform}\", \"Address Size\": ${ADDRESS_SIZE}, \"Update Service\": \"https://update.secondlife.com/update\"${build_data_extra}}
+      "{\"Type\": \"viewer\", \"Version\": \"${VIEWER_SHORT_VERSION}.${VIEWER_VERSION_REVISION}\", \"Channel Base\": \"Rezium Viewer\", \"Channel\": \"${AL_CHANNEL}\", \"Platform\": \"${build_data_platform}\", \"Address Size\": ${ADDRESS_SIZE}, \"Update Service\": \"https://update.secondlife.com/update\"${build_data_extra}}
 "
     @ONLY
   )

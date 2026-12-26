@@ -1,4 +1,7 @@
-# Maintaining Alchemy on Apple Silicon
+# Maintaining Rezium Viewer on Apple silicon
+
+Rezium Viewer is the product maintained in `levdarkheart-lgtm/AlchemyFork`.
+Use Alchemy for the upstream project and keep historical build identities intact.
 
 Work on the user's current task or selected issue. The native viewer is the
 product baseline; a new session is not an instruction to restart or finish the
@@ -10,8 +13,9 @@ a reviewable handoff, without making the owner coordinate internal subtasks.
 - ARM64-only, macOS-only; application-owned rendering uses native Metal. No
   OpenGL/Vulkan/MoltenVK/Rosetta renderer, graphics translation or fallback backend.
   An upstream viewer may be an external comparison executable.
-- Preserve the supported Alchemy features, UI, media and voice. Audit foreign
-  subprocesses separately; do not infer their API behavior from the owned renderer.
+- Preserve the supported Alchemy features, UI, media and voice inherited by
+  Rezium Viewer. Audit foreign subprocesses separately. Do not infer their
+  API behavior from the owned renderer.
 - Pinned PNJ2K is the **sole production texture pixel decoder**. OpenJPEG header
   parsing and encoding remain separate; OpenHTJ2K is a test/benchmark reference
   only. Do not configure a runtime decoder selector or a decode fallback. Verify
@@ -73,7 +77,7 @@ signing, screenshot, acceptance or performance evidence.
 
 Use `.agents/skills/` when the task needs its workflow:
 
-- Default for actionable Alchemy bugs and enhancements: read
+- Default for actionable Rezium Viewer bugs and enhancements: read
   [`alchemy-issue-workflow`](.agents/skills/alchemy-issue-workflow/SKILL.md) before
   investigation/implementation. Reuse existing issue work; read-only reviews,
   explanations and status questions do not start this workflow.
@@ -103,7 +107,7 @@ to default, change repository permissions, publish releases, deploy or upload
 private evidence without explicit authorization. Preparation and validation do
 not imply publication approval.
 
-**Owner standing authorization — 2026-11-30:** For actionable Alchemy issue work,
+**Owner standing authorization — 2026-11-30:** For actionable Rezium Viewer issue work,
 once the owner confirms the repair works and required local checks pass, update
 the issue, push the scoped issue branch and open/update its PR without another
 permission question. This supplies the otherwise-required additional push approval
