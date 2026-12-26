@@ -192,28 +192,28 @@ LLTrace::SampleStatHandle<F64Milliseconds > ORIGINAL_MEAN("originalmean"),
                                             ORIGINAL_P95("originalp95"),
                                             ORIGINAL_P99("originalp99"),
                                             ORIGINAL_DEVIATION("originaldeviation"),
-                                            FRAMETIME_JITTER("frametimejitter", "Average delta between successive frame times"),
+                                            FRAMETIME_JITTER("frametimejitter", "Mean absolute change in consecutive displayed intervals over one second"),
                                             FRAMETIME("frametime", "Mean displayed interval over the last second"),
                                             APPLICATION_INTERVAL("applicationinterval", "Application tick interval"),
                                             SIM_PING("simpingstat"),
-                                            FRAMETIME_JITTER_99TH("frametimejitter99", "99th percentile of frametime jitter over the configured period."),
-                                            FRAMETIME_JITTER_95TH("frametimejitter95", "95th percentile of frametime jitter over the configured period."),
-                                            FRAMETIME_99TH("frametime99", "99th percentile of frametime over the configured period."),
-                                            FRAMETIME_95TH("frametime95", "99th percentile of frametime over the configured period."),
-                                            FRAMETIME_JITTER_CUMULATIVE("frametimejitcumulative", "Cumulative frametime jitter over the session."),
-                                            FRAMETIME_JITTER_STDDEV("frametimejitterstddev", "Standard deviation of frametime jitter over the configured period."),
-                                            FRAMETIME_STDDEV("frametimestddev", "Standard deviation of frametime over the configured period.");
+                                            FRAMETIME_JITTER_99TH("frametimejitter99", "99th percentile of displayed jitter over the configured period."),
+                                            FRAMETIME_JITTER_95TH("frametimejitter95", "95th percentile of displayed jitter over the configured period."),
+                                            FRAMETIME_99TH("frametime99", "99th percentile of displayed intervals over the configured period."),
+                                            FRAMETIME_95TH("frametime95", "95th percentile of displayed intervals over the configured period."),
+                                            FRAMETIME_JITTER_CUMULATIVE("frametimejitcumulative", "Cumulative displayed jitter over the session."),
+                                            FRAMETIME_JITTER_STDDEV("frametimejitterstddev", "Population standard deviation of displayed jitter over the configured period."),
+                                            FRAMETIME_STDDEV("frametimestddev", "Population standard deviation of displayed intervals over the configured period.");
 
-LLTrace::SampleStatHandle<F64> FRAMETIME_JITTER_EVENTS("frametimeevents", "Number of frametime events in the session.  Counts increases above the configured relative threshold."),
-                                FRAMETIME_JITTER_EVENTS_PER_MINUTE("frametimeeventspm", "Average number of frametime events per minute."),
-                                FRAMETIME_JITTER_EVENTS_LAST_MINUTE("frametimeeventslastmin", "Number of frametime events in the last minute.");
+LLTrace::SampleStatHandle<F64> FRAMETIME_JITTER_EVENTS("frametimeevents", "Displayed intervals exceeding the relative worsening threshold this session."),
+                                FRAMETIME_JITTER_EVENTS_PER_MINUTE("frametimeeventspm", "Average events per minute of observed display time."),
+                                FRAMETIME_JITTER_EVENTS_LAST_MINUTE("frametimeeventslastmin", "Displayed events in the last 60 seconds.");
 
 LLTrace::SampleStatHandle<U32> TIMING_VALIDITY("timingvalidity");
 LLTrace::SampleStatHandle<U64> DOFRAME_TIME_US("doframetimeus", "doFrame wall time in microseconds.");
 
-LLTrace::SampleStatHandle<F64> NOTRMALIZED_FRAMETIME_JITTER_SESSION("normalizedframetimejitter", "Normalized frametime jitter over the session.");
-LLTrace::SampleStatHandle<F64> NFTV("nftv", "Normalized frametime variation.");
-LLTrace::SampleStatHandle<F64> NORMALIZED_FRAMTIME_JITTER_PERIOD("normalizedframetimejitterperiod", "Normalized frametime jitter over the configured period.");
+LLTrace::SampleStatHandle<F64> NOTRMALIZED_FRAMETIME_JITTER_SESSION("normalizedframetimejitter", "Normalized displayed jitter over the session.");
+LLTrace::SampleStatHandle<F64> NFTV("nftv", "Population standard deviation of displayed intervals divided by their mean over the configured period.");
+LLTrace::SampleStatHandle<F64> NORMALIZED_FRAMTIME_JITTER_PERIOD("normalizedframetimejitterperiod", "Normalized displayed jitter over the configured period.");
 
 LLTrace::EventStatHandle<LLUnit<F64, LLUnits::Meters> > AGENT_POSITION_SNAP("agentpositionsnap", "agent position corrections");
 

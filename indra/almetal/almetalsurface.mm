@@ -781,7 +781,7 @@ struct ALMetalSurface::Impl
     CAMetalLayer* layer = nil;
     id<MTLDevice> device = nil;
     std::shared_ptr<ALMetalPresentedFPS> fps;
-    // Heap block is created once with the Surface, never inside a frame. Metal
+    // One heap block per statistics epoch, reused for ordinary draws. Metal
     // retains this same block when ordinary output requests observation.
     MTLDrawablePresentedHandler fps_presented = nil;
     bool statistics_world = true; // Standalone native clients measure their own drawable stream.

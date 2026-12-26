@@ -26,7 +26,7 @@ MTLDrawablePresentedHandler makePresentedHandler(std::shared_ptr<Owner> owner, b
     };
 }
 
-// Create this heap block once per Surface and reuse it for ordinary drawables.
+// Create this heap block once per statistics epoch and reuse it for ordinary drawables.
 // It owns only the fixed-size sink, never a Surface or a drawable. Metal's own
 // handler-registration bookkeeping is separate from this callback's storage.
 inline MTLDrawablePresentedHandler makeFPSPresentedHandler(std::shared_ptr<ALMetalPresentedFPS> fps)

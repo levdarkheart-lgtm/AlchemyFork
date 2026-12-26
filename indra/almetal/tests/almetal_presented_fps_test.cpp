@@ -1,5 +1,7 @@
 /** Pure native-timestamp sampling tests; no drawable or physical scanout claim. */
 #include "../almetalpresentedfps.h"
+#include "../almetaloriginalframes.h"
+#include <cstdio>
 #include <catch2/catch_test_macros.hpp>
 
 #include <atomic>
@@ -509,8 +511,6 @@ TEST_CASE("Presented plot history stays bounded after timestamp storage wraps", 
     CHECK(history.jitter_samples == 0);
 }
 
-#include "../almetaloriginalframes.h"
-#include <cstdio>
 
 TEST_CASE("Elapsed intervals preserve fractional FPS and sub-Hz production", "[presented-fps][frame-timing]")
 {
