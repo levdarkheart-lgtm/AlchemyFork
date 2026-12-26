@@ -1,13 +1,12 @@
-<picture>
-  <source srcset="doc/alchemy_logo.png">
-  <img alt="Alchemy Viewer Logo" src="doc/alchemy_logo.png">
-</picture>
+<img alt="Rezium Viewer" src="doc/rezium.png" width="144">
 
-# AlchemyMetal — Apple Silicon viewer
+# Rezium Viewer
+
+A Second Life viewer built for Apple silicon and native Metal.
 
 [![License: LGPL 2.1](https://img.shields.io/badge/License-LGPL_2.1-blue.svg)](LICENSE)
 
-This is an independent fork of [Alchemy Viewer](https://www.alchemyviewer.org),
+Rezium Viewer is an independent fork of [Alchemy Viewer](https://www.alchemyviewer.org),
 a third-party client for [Second Life](https://secondlife.com). It retains
 Alchemy's open-source viewer functionality and uses native Metal for application-owned
 rendering. Alchemy itself derives from the [Linden Lab viewer](https://github.com/secondlife/viewer).

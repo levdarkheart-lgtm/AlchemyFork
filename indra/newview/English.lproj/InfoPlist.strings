@@ -1,7 +1,5 @@
 /* Localized versions of Info.plist keys */
-
-CFBundleName = "Alchemy";
-
-CFBundleShortVersionString = "Alchemy version %%VERSION%%";
-CFBundleGetInfoString = "Alchemy version %%VERSION%%, Copyright � 2013-2026 Alchemy Development Group";
-
+CFBundleName = "@MACOSX_BUNDLE_BUNDLE_NAME@";
+CFBundleDisplayName = "@MACOSX_BUNDLE_BUNDLE_NAME@";
+CFBundleShortVersionString = "@MACOSX_BUNDLE_SHORT_VERSION_STRING@";
+CFBundleGetInfoString = "@MACOSX_BUNDLE_LONG_VERSION_STRING@, @MACOSX_BUNDLE_COPYRIGHT@";

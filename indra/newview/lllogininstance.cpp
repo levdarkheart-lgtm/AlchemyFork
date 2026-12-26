@@ -387,14 +387,11 @@ void LLLoginInstance::handleLoginFailure(const LLSD& event)
         LL_WARNS("LLLogin") << "Login failed because an update to version " << login_version << " is required." << LL_ENDL;
 
         // Try to use the release notes URL from the VVM query if available,
-        // otherwise fall back to constructing one from the version.
+        // otherwise link to the fork's published builds.
         std::string relnotes = LLVersionInfo::instance().getReleaseNotes();
         if (relnotes.empty() || relnotes.find("://") == std::string::npos)
         {
             relnotes = LLTrans::getString("RELEASE_NOTES_BASE_URL");
-            if (!LLStringUtil::endsWith(relnotes, "/"))
-                relnotes += "/";
-            relnotes += LLURI::escape(login_version) + ".html";
         }
 
         if (gViewerWindow)

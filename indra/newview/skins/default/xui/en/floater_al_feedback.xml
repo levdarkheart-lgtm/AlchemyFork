@@ -13,7 +13,7 @@
  single_instance="true"
  title="SEND FEEDBACK">
   <floater.string name="placeholder_problem">What happened, and what did you expect? Steps that make it happen again help the most.</floater.string>
-  <floater.string name="placeholder_idea">What would you like Alchemy to do, and what for?</floater.string>
+  <floater.string name="placeholder_idea">What would you like Rezium Viewer to do, and what for?</floater.string>
   <floater.string name="placeholder_other">What's on your mind?</floater.string>
   <floater.string name="counter">[COUNT] / [MAX]</floater.string>
   <floater.string name="linked_date">[day,datetime,local] [mth,datetime,local]</floater.string>
@@ -51,7 +51,7 @@
   <floater.string name="restored">Your unsent message is back.</floater.string>
   <floater.string name="restored_queued">This report is waiting to be sent automatically.</floater.string>
   <floater.string name="kept_sent">Your report has now reached the Alchemy developers.</floater.string>
-  <floater.string name="kept_given_up">Your report couldn't reach the server, and Alchemy has stopped trying. It's still here to send.</floater.string>
+  <floater.string name="kept_given_up">Your report couldn't reach the server, and Rezium Viewer has stopped trying. It's still here to send.</floater.string>
   <floater.string name="queued_one">An earlier report is waiting to be sent automatically.</floater.string>
   <floater.string name="queued_many">[COUNT] earlier reports are waiting to be sent automatically.</floater.string>
   <floater.string name="action_discard">Discard</floater.string>

@@ -1,30 +1,15 @@
-Alchemy Metal Alpha 32 is an Apple Silicon preview for **macOS 26 or later**.
+**Rezium Viewer** is an independent Second Life viewer for Apple silicon
+on **macOS 26 or later**. It uses native Metal rendering.
 
-## See what the viewer renders and what reaches the screen
+## New name and icon
 
-Open **Advanced → Performance Tools → Statistics Bar** to compare two rates.
+Look for the blue and silver cube in Applications and the Dock. This is the
+same project previously distributed as Alchemy Metal. Your existing settings
+and saved logins use the same local profile. Quit the old viewer before
+opening Rezium Viewer.
 
-- **Original FPS** counts new world frames the viewer successfully renders.
-- **Displayed FPS** counts images Metal actually presents, including generated frames.
-
-Both rates show one decimal place. The status bar shows Displayed FPS. Hover
-over it to see both rates. The Statistics window also separates original frame
-times from displayed pacing and shows how many generated images reach the screen
-per second.
-
-Frame-time variation, jitter and event counts now follow displayed images.
-If you use automatic FPS tuning, it now judges performance from original frames.
-Short updates between frames no longer make the viewer appear faster to the tuner.
-
-## Reflection probe copies and rendering preparation
-
-The **Probe copies** line in Advanced Graphics shows when optional reflection
-probe copies are active or paused for memory pressure. Once memory has stayed
-within budget for 30 seconds, the viewer can gradually restore the copies
-without a restart.
-
-This release also reduces CPU work when checking animation data, uploading
-RGB textures and preparing projections with no camera jitter.
+Downloads, source code and issue reports remain at
+[AlchemyFork](https://github.com/levdarkheart-lgtm/AlchemyFork).
 
 ## Installation
 

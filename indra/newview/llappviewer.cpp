@@ -3186,15 +3186,15 @@ bool LLAppViewer::initConfiguration()
         if (gDirUtilp->fileExists(settings_file_list))
         {
             LL_ERRS() << "Cannot load default configuration file settings_files.xml. "
-                << "Please reinstall viewer from https://www.alchemyviewer.org/downloads "
-                << "and contact the Alchemy Viewer team if the issue persists after reinstall."
+                << "Please reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/releases "
+                << "and contact the Rezium Viewer team if the issue persists after reinstall."
                 << LL_ENDL;
         }
         else
         {
             LL_ERRS() << "Default configuration file settings_files.xml not found. "
-                << "Please reinstall viewer from https://www.alchemyviewer.org/downloads "
-                << "and contact the Alchemy Viewer team if issue persists after reinstall."
+                << "Please reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/releases "
+                << "and contact the Rezium Viewer team if issue persists after reinstall."
                 << LL_ENDL;
         }
     }
@@ -4096,15 +4096,11 @@ LLSD LLAppViewer::getViewerInfo() const
         info["BUILD_CONFIG"] = build_config;
     }
 
-    // return a URL to the release notes for this viewer, such as:
-    // https://releasenotes.secondlife.com/viewer/2.1.0.123456.html
+    // The fork publishes tagged releases, including previews without a version-only URL.
     std::string url = versionInfo.getReleaseNotes(); // VVM supplied
     if (url.empty())
     {
         url = LLTrans::getString("RELEASE_NOTES_BASE_URL");
-        if (!LLStringUtil::endsWith(url, "/"))
-            url += "/";
-        url += LLURI::escape(versionInfo.getVersion()) + ".html";
     }
     info["VIEWER_RELEASE_NOTES_URL"] = url;
 

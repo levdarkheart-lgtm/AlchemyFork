@@ -101,7 +101,7 @@ or fallback. OpenJPEG header parsing and encoding remain separate supported
 functions. The tests profile additionally builds pinned OpenHTJ2K as a
 test/benchmark reference; it is not linked into the production viewer.
 
-The default is Ninja, Release configuration, channel `Alchemy Native Development`,
+The default is Ninja, Release configuration, channel `Rezium Viewer`,
 with optimized release-only vcpkg ports. The build directory is
 `build-Darwin-ninja-os-arm64-development`. The resulting app is under
 `newview/Release/` in that directory. Discover its actual bundle name rather than

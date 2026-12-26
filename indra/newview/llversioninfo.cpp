@@ -153,7 +153,7 @@ LLVersionInfo::ViewerMaturity LLVersionInfo::getViewerMaturity() const
     {
         maturity = PROJECT_VIEWER;
     }
-    else if (is_test_channel.search(channel))
+    else if (channel == "Rezium Viewer" || is_test_channel.search(channel))
     {
         maturity = TEST_VIEWER;
     }

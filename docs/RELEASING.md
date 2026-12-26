@@ -11,7 +11,7 @@ The former port and transition branches remain historical source references.
 Use [the supported build setup](../doc/BUILD.md), then:
 
 ```sh
-AL_METAL_MODE=release AL_METAL_CHANNEL='Alchemy Native Review' tools/metal/build.sh configure
+AL_METAL_MODE=release AL_METAL_CHANNEL='Rezium Viewer Review' tools/metal/build.sh configure
 AL_METAL_MODE=release tools/metal/build.sh build
 AL_METAL_MODE=release tools/metal/build.sh package
 ```
@@ -77,7 +77,7 @@ After the owner authorizes the particular remote operation, a package-only run i
 ```sh
 gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork \
   --ref REVIEWED_WORKFLOW_REF -f source_ref=FULL_SOURCE_SHA \
-  -f alpha_number=N -f channel='Alchemy Native Review' -F publish=false
+  -f alpha_number=N -f channel='Rezium Viewer Review' -F publish=false
 ```
 
 Publication requires a separate explicit owner decision and `publish=true` for

@@ -64,7 +64,7 @@ namespace
     constexpr char VIEWER_IMAGE[] = "alchemy_1024";
     constexpr char SECOND_LIFE_IMAGE[] = "secondlife_512";
     constexpr char OTHER_GRID_IMAGE[] = "opensim_512";
-    constexpr char VIEWER_URL[] = "https://www.alchemyviewer.org";
+    constexpr char VIEWER_URL[] = "https://github.com/levdarkheart-lgtm/AlchemyFork";
     constexpr char SECOND_LIFE_URL[] = "https://secondlife.com";
 
     // The account's settings; settings_per_account_alchemy.xml declares them.

@@ -62,7 +62,7 @@ class BuildWrapperTests(unittest.TestCase):
             self.assertIn("-B", arguments,
                           "configure must not modify the preset's existing viewer build")
             self.assertEqual(str(candidate), arguments[arguments.index("-B") + 1])
-            self.assertIn('-DAL_CHANNEL:STRING=Alchemy Native Development', arguments)
+            self.assertIn('-DAL_CHANNEL:STRING=Rezium Viewer', arguments)
             self.assertIn('-DAL_PNJ2K_SOURCE_DIR=' + str((deps / 'pnj2k/source').resolve()), arguments)
             self.assertIn('-DAL_PNJ2K_LIBRARY=' + str((deps / 'pnj2k/build/target/aarch64-apple-darwin/release/libpnj2k_capi.a').resolve()), arguments)
             self.assertIn('-DAL_PNJ2K_BUILD_RECEIPT=' + str((deps / 'pnj2k/build-receipt.json').resolve()), arguments)

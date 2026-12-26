@@ -1021,10 +1021,7 @@ with the same filename but different name
   <texture name="Icon_Color_Palette" file_name="icons/Icon_Color_Palette.png" preload="false"/>
   <texture name="Icon_Font_Size" file_name="icons/Icon_Font_Size.png" preload="false"/>
  
-  <texture name="AlchemyRelease128" file_name="alchemy/alchemy_128.png" preload="false" />
-  <texture name="AlchemyBeta128" file_name="alchemy/alchemybeta_128.png" preload="false" />
-  <texture name="AlchemyProject128" file_name="alchemy/alchemyproject_128.png" preload="false" />
-  <texture name="AlchemyTest128" file_name="alchemy/alchemytest_128.png" preload="false" />
+  <texture name="ReziumViewer128" file_name="rezium/rezium_128.png" preload="false" />
 
   <texture name="Cam_Recall" file_name="icons/Cam_Recall.png"/>
   <texture name="Cam_Save" file_name="icons/Cam_Save.png"/>

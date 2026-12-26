@@ -425,7 +425,7 @@ def refuse_sibling_viewer(selected_executable: str | None = None) -> None:
         if not actual or '.app/Contents/MacOS/' not in actual:
             continue
         name = actual.split('.app/Contents/MacOS/')[0].rsplit('/', 1)[-1].lower()
-        if name.startswith(('alchemy', 'second life', 'firestorm')):
+        if name.startswith(('rezium', 'alchemy', 'second life', 'firestorm')):
             fail('Another viewer is running; reuse its authorized session or end it through its owner first')
 
 

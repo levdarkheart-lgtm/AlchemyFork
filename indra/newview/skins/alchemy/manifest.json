@@ -1,6 +1,6 @@
 {
-  "name": "Alchemy",
+  "name": "Rezium Viewer",
   "author": "Alchemy Development Group",
-  "url": "https://www.alchemyviewer.org",
-  "notes": "The default Alchemy skin"
+  "url": "https://github.com/levdarkheart-lgtm/AlchemyFork",
+  "notes": "Default Rezium Viewer skin, based on Alchemy"
 }

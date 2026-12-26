@@ -96,6 +96,10 @@ namespace
             const std::string was = LLVersionInfo::instance().getChannel();
             ~ChannelBack() { LLVersionInfo::instance().resetChannel(was); }
         } channel_back;
+        LLVersionInfo::instance().resetChannel("Rezium Viewer");
+        CHECK(LLVersionInfo::instance().getViewerMaturity() == LLVersionInfo::TEST_VIEWER);
+        LLVersionInfo::instance().resetChannel("Rezium Viewer Release");
+        CHECK(LLVersionInfo::instance().getViewerMaturity() == LLVersionInfo::RELEASE_VIEWER);
         LLVersionInfo::instance().resetChannel(mResetChannel);
         CHECK(LLVersionInfo::instance().getChannel() == mResetChannel);
 
