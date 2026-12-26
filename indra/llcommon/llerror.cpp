@@ -1589,7 +1589,7 @@ namespace LLError
         // Files Are missing, likely can't localize.
         const std::string error_string =
             "Rezium Viewer couldn't access some of the files it needs and will be closed."
-            "\n\nPlease reinstall viewer from https://github.com/levdarkheart-lgtm/AlchemyFork/releases and "
+            "\n\nPlease reinstall viewer from https://github.com/levdarkheart-lgtm/ReziumViewer/releases and "
             "contact the Rezium Viewer team if the issue persists after reinstall.";
         sHandler("Missing Files", error_string, ERROR_MISSING_FILES);
     }
