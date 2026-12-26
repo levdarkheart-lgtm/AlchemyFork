@@ -31,6 +31,10 @@ The tooling suite ran 314 tests with one optional recording skipped. The updated
 verification tool’s usage example quotes the app path. Its ARM64 check passed
 on the existing review app. This documentation pass required no viewer rebuild.
 
-## Owner review
+## Integration scope
 
-Check the Dock icon, login heading and Help → About Rezium Viewer. No sign-in or in-world review was performed by the agent. The existing installation, repository name and published releases are unchanged. Keep both changes local pending owner confirmation.
+The owner authorized merging the Rezium Viewer rebrand and documentation
+into `main` on 26 December 2026. The approved scope includes the branding
+from `dca55e47da` and documentation from `a8cafef114`. Their patches match
+the corresponding changes on the combined review branch. Issue 186 remains
+separate. No release, repository rename or installation change is included.

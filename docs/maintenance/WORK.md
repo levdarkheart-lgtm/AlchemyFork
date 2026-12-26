@@ -1,5 +1,5 @@
 # Maintenance transition work
-- [Issue 187 · Rezium Viewer](../metal/work/active/issue-187-rezium-viewer.md) · Local Mac branding review, owner acceptance pending. AlchemyFork remains the repository.
+- [Issue 187 · Rezium Viewer](../metal/work/active/issue-187-rezium-viewer.md) · Owner approved the Rezium Viewer rebrand and documentation for main. The repository remains AlchemyFork.
 - [Issue 184 · Viewer statistics](../metal/work/active/issue-184-statistics.md) · PPD-876 · Owner approved integration and Alpha 32 after build 70334. Focused checks passed. See the ledger for remaining UI coverage.
 - [Issue 175 · Guarded probe recovery](../metal/work/active/issue-175-guarded-probe-recovery.md) · Owner approved integration of build 70319. All 48 focused tests passed. Live recovery under load remains unverified.
 - [Issue 177 · Camera-turn stutter](../metal/work/active/issue-177-impostor-yaw.md) · PPD-875 qualified on clean 084b4bd832 and f831b7789b. The fix preserves legitimate refreshes and removes artificial crossing bursts. See the [issue](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/177) for integration and Alpha receipts.
