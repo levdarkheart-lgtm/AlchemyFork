@@ -215,7 +215,9 @@ extern SimMeasurement<F64Kilobytes >    SIM_UNACKED_BYTES;
 extern SimMeasurement<F64Megabytes >    SIM_PHYSICS_MEM;
 
 
-extern LLTrace::SampleStatHandle<F64Milliseconds >  FRAMETIME_JITTER,
+extern LLTrace::SampleStatHandle<F64Milliseconds >  ORIGINAL_MEAN, ORIGINAL_MEDIAN, ORIGINAL_JITTER,
+                                                    ORIGINAL_P95, ORIGINAL_P99, ORIGINAL_DEVIATION,
+                                                    FRAMETIME_JITTER,
                                                     APPLICATION_INTERVAL,
                                                     FRAMETIME,
                                                     SIM_PING,

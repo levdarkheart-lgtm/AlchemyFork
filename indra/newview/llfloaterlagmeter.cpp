@@ -141,7 +141,7 @@ void LLFloaterLagMeter::draw()
 
 void LLFloaterLagMeter::determineClient()
 {
-    F32Milliseconds client_frame_time = LLTrace::get_frame_recording().getPeriodMean(LLStatViewer::FRAMETIME);
+    const F32Milliseconds client_frame_time((F32)LLViewerStats::instance().originalLagMS());
     bool find_cause = false;
 
     if (!gFocusMgr.getAppHasFocus())
@@ -149,6 +149,12 @@ void LLFloaterLagMeter::determineClient()
         mClientButton->setImageUnselected(LLUI::getUIImage(LAG_GOOD_IMAGE_NAME));
         mClientText->setText( getString("client_frame_time_window_bg_msg", mStringArgs) );
         mClientCause->setText( LLStringUtil::null );
+    }
+    else if (!std::isfinite(client_frame_time.value()))
+    {
+        mClientButton->setImageUnselected(LLUI::getUIImage(LAG_WARNING_IMAGE_NAME));
+        mClientText->setText(getString("client_frame_time_waiting_msg"));
+        mClientCause->setText(LLStringUtil::null);
     }
     else if(client_frame_time >= mClientFrameTimeCritical)
     {
@@ -194,11 +200,9 @@ void LLFloaterLagMeter::determineNetwork()
     bool find_cause_loss = false;
     bool find_cause_ping = false;
 
-    // *FIXME: We can't blame a large ping time on anything in
-    // particular if the frame rate is low, because a low frame
-    // rate is a sure recipe for bad ping times right now until
-    // the network handlers are de-synched from the rendering.
-    F32Milliseconds client_frame_time = frame_recording.getPeriodMean(LLStatViewer::FRAMETIME);
+    // Network handlers run on application ticks, including service-only
+    // iterations. The original or displayed rate cannot measure that delay.
+    F32Milliseconds client_frame_time = frame_recording.getPeriodMean(LLStatViewer::APPLICATION_INTERVAL);
 
     // Todo: account for LLPacketRing dropped packets? viewer drops those when it can't keep up
     if(packet_loss >= mNetworkPacketLossCritical)

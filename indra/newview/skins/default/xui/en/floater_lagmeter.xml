@@ -36,17 +36,18 @@
      name="client_frame_rate_warning_fps">
         15
     </floater.string>
+    <floater.string name="client_frame_time_waiting_msg">Waiting for original frames</floater.string>
     <floater.string
      name="client_frame_time_window_bg_msg">
         Normal, window in background
     </floater.string>
     <floater.string
      name="client_frame_time_critical_msg">
-        Client frame rate below [CLIENT_FRAME_RATE_CRITICAL]
+        Original FPS below [CLIENT_FRAME_RATE_CRITICAL]
     </floater.string>
     <floater.string
      name="client_frame_time_warning_msg">
-        Client frame rate between [CLIENT_FRAME_RATE_CRITICAL] and [CLIENT_FRAME_RATE_WARNING]
+        Original FPS between [CLIENT_FRAME_RATE_CRITICAL] and [CLIENT_FRAME_RATE_WARNING]
     </floater.string>
     <floater.string
      name="client_frame_time_normal_msg">

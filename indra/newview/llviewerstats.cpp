@@ -185,7 +185,13 @@ SimMeasurement<F64Milliseconds >    SIM_FRAME_TIME("simframemsec", "", LL_SIM_ST
 SimMeasurement<F64Kilobytes >   SIM_UNACKED_BYTES("simtotalunackedbytes", "", LL_SIM_STAT_TOTAL_UNACKED_BYTES);
 SimMeasurement<F64Megabytes >   SIM_PHYSICS_MEM("physicsmemoryallocated", "", LL_SIM_STAT_SIMPHYSICSMEMORY);
 
-LLTrace::SampleStatHandle<F64Milliseconds > FRAMETIME_JITTER("frametimejitter", "Average delta between successive frame times"),
+LLTrace::SampleStatHandle<F64Milliseconds > ORIGINAL_MEAN("originalmean"),
+                                            ORIGINAL_MEDIAN("originalmedian"),
+                                            ORIGINAL_JITTER("originaljitter"),
+                                            ORIGINAL_P95("originalp95"),
+                                            ORIGINAL_P99("originalp99"),
+                                            ORIGINAL_DEVIATION("originaldeviation"),
+                                            FRAMETIME_JITTER("frametimejitter", "Average delta between successive frame times"),
                                             FRAMETIME("frametime", "Mean displayed interval over the last second"),
                                             APPLICATION_INTERVAL("applicationinterval", "Application tick interval"),
                                             SIM_PING("simpingstat"),
@@ -476,12 +482,12 @@ void LLViewerStats::updatePresentedFPS()
     milliseconds(Metric::Frame99, FRAMETIME_99TH, 1000.*d.frame_p99);
     milliseconds(Metric::Frame95, FRAMETIME_95TH, 1000.*d.frame_p95);
     milliseconds(Metric::FrameDeviation, FRAMETIME_STDDEV, 1000.*d.frame_stddev);
-    t.publish(Metric::OriginalMean, o.meanMS());
-    t.publish(Metric::OriginalMedian, o.medianMS());
-    t.publish(Metric::OriginalJitter, o.jitterMS());
-    t.publish(Metric::Original95, 1000.*o.frame_p95);
-    t.publish(Metric::Original99, 1000.*o.frame_p99);
-    t.publish(Metric::OriginalDeviation, 1000.*o.frame_stddev);
+    milliseconds(Metric::OriginalMean, ORIGINAL_MEAN, o.meanMS());
+    milliseconds(Metric::OriginalMedian, ORIGINAL_MEDIAN, o.medianMS());
+    milliseconds(Metric::OriginalJitter, ORIGINAL_JITTER, o.jitterMS());
+    milliseconds(Metric::Original95, ORIGINAL_P95, 1000.*o.frame_p95);
+    milliseconds(Metric::Original99, ORIGINAL_P99, 1000.*o.frame_p99);
+    milliseconds(Metric::OriginalDeviation, ORIGINAL_DEVIATION, 1000.*o.frame_stddev);
     // LLTrace carries the last sample into idle periods. Mark which fields
     // are meaningful instead of sampling NaN or manufacturing a zero.
     static_assert(static_cast<U32>(Metric::Count) <= 32);
