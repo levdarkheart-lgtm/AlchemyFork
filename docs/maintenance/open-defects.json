@@ -3936,7 +3936,7 @@
       "id": "PPD-876",
       "title": "Advanced rendering statistics include application retries and hide fractional rates",
       "status": "ready_for_owner",
-      "next_action": "Review the [statistics change](work/active/issue-184-statistics.md) and check the authenticated UI before integration."
+      "next_action": "Monitor [statistics](work/active/issue-184-statistics.md) for localized layout and graph behavior across transitions."
     }
   ]
 }

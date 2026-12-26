@@ -21337,8 +21337,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-26
 - Original reference: e7192df51e, LLViewerStats::updateFrameStats, ALMetalPresentedFPS and LLStatsListener.
 - Evidence: [Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184). PPD-850 fixed the primary visible timing rows. Other rows still sample the object update interval, and fixed-window counts and integer formatting hide fractional FPS.
-- Next action: Review the [statistics change](work/active/issue-184-statistics.md) and check the authenticated UI before integration.
-- Verification: Release 70334 from 7a81612aa5 passed focused CPU, native presentation, reporting, historical replay and package checks. Authenticated UI remains unverified.
+- Next action: Monitor [statistics](work/active/issue-184-statistics.md) for localized layout and graph behavior across transitions.
+- Verification: Release 70334 from 7a81612aa5 passed focused CPU, native presentation, reporting, historical replay and package checks. The owner session reached the world and emitted distinct timing domains. Detailed visual checks remain open.
 - Owner verification: pending
 - Push approval: granted
 
@@ -21347,3 +21347,4 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-26 · Registered the remaining statistics defects before implementation. Preserve simulation and presentation contracts.
 
 - 2026-12-26 · Separated application, completed original and actual presentation timing. Fixed startup period truncation and the native test’s first-drawable assumption. Review branch publication only.
+- 2026-12-26 · Owner requested merge, push and a new release after running build 70334. Integration scope is the reviewed statistics change with release notes and records.

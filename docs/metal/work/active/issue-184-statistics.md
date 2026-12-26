@@ -1,6 +1,6 @@
 # Issue 184 · Viewer frame statistics
 
-[Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184) under [175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · PPD-876 · Review requested. Base e7192df51e, tested code 7a81612aa5, arm64 Release 26.4.0.70334.
+[Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184) under [175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · PPD-876 · Owner approved integration and Alpha 32 publication. Base e7192df51e, tested code 7a81612aa5, arm64 Release 26.4.0.70334.
 
 ## Reading the numbers
 
@@ -27,4 +27,6 @@ AutoFPS previously accepted short service iterations through RENDER_FRAME. Only 
 
 65 focused Catch cases and the viewer reporting preference contract passed. Metal API and shader validation covered ordinary and deferred drawable fixtures. A first drawable can have zero presented time, reproduced before the change. The test checks the initial callback independently and requires three subsequent positive timestamps. The reducer tests cover cold startup, pressure recovery, late delivery, rates through 144 Hz, transitions and minute boundaries. A private archived replay agreed with an independent calculation. The strict graphics audit, package slice check and local signature verification passed.
 
-The owner can check the authenticated layout, localized labels, graphs, interaction and transitions before integration. No live viewer or automatic login was used. No delivery ratio, missed opportunities, original age or slow-frame rows are inferred. No rendering performance gain is claimed. No merge or release is authorized by this review.
+On 2026-12-26 the owner requested integration and a new release after running build 70334. The normal-profile session reached the world and logged separate original, displayed and application rates. Review head 25ccc2bae2 and the release notes update preserve the tested code. This is a measurement correction. It makes no claim of faster rendering.
+
+Translated layouts, interactive graph behavior across transitions and live tuning response have no independent qualification. Delivery ratio, missed opportunities, original age and optional slow-frame rows remain deferred. The release workflow must use the exact merge commit and the Alchemy Native Preview channel.
