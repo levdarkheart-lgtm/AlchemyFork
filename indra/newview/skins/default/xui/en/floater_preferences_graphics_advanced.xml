@@ -9,17 +9,17 @@
   title="ADVANCED GRAPHICS PREFERENCES"
   width="800">
 
-  <string name="probe_copies_off">Probe copies (Fix 4) · Off</string>
-  <string name="probe_copies_waiting">Probe copies (Fix 4) · Enabled, no copies ready</string>
-  <string name="probe_copies_ready">Probe copies (Fix 4) · [COUNT] ready, idle</string>
-  <string name="probe_copies_active">Probe copies (Fix 4) · Active, [COUNT] ready</string>
-  <string name="probe_copies_system">Probe copies (Fix 4) · Paused for system memory</string>
-  <string name="probe_copies_image">Probe copies (Fix 4) · Paused for texture memory</string>
-  <string name="probe_copies_device">Probe copies (Fix 4) · Paused for GPU memory</string>
-  <string name="probe_copies_unknown">Probe copies (Fix 4) · Paused, memory unknown</string>
-  <string name="probe_copies_countdown">Probe copies (Fix 4) · Resuming in [SECONDS] s</string>
-  <string name="probe_copies_restoring">Probe copies (Fix 4) · Rebuilding, [COUNT] ready</string>
-  <string name="probe_copies_restoring_active">Probe copies (Fix 4) · Active, rebuilding ([COUNT] ready)</string>
+  <string name="probe_copies_off">Probe copies · Off</string>
+  <string name="probe_copies_waiting">Probe copies · Enabled, no copies ready</string>
+  <string name="probe_copies_ready">Probe copies · [COUNT] ready, idle</string>
+  <string name="probe_copies_active">Probe copies · Active, [COUNT] ready</string>
+  <string name="probe_copies_system">Probe copies · Paused for system memory</string>
+  <string name="probe_copies_image">Probe copies · Paused for texture memory</string>
+  <string name="probe_copies_device">Probe copies · Paused for GPU memory</string>
+  <string name="probe_copies_unknown">Probe copies · Paused, memory unknown</string>
+  <string name="probe_copies_countdown">Probe copies · Resuming in [SECONDS] s</string>
+  <string name="probe_copies_restoring">Probe copies · Rebuilding, [COUNT] ready</string>
+  <string name="probe_copies_restoring_active">Probe copies · Active, rebuilding ([COUNT] ready)</string>
   <string name="main_resolution_pending">Pending next world frame</string>
   <string name="frame_interpolation_available">Generate intermediate display frames. This does not increase simulation speed and can affect latency or image quality.</string>
   <string name="frame_interpolation_unavailable">Requires macOS 27 or later, supported hardware and an active MetalFX Spatial, MetalFX Temporal or Aurora mode. Unavailable in Standard, Linear or a reconstruction fallback. Your preference is retained for supported modes.</string>
@@ -1347,8 +1347,8 @@
 
   <text follows="left|bottom" font="SansSerifSmall" height="16" layout="topleft"
     left="240" top="612" width="355" halign="center" name="probe copy status"
-    tool_tip="Guarded reflection probe textures (Fix 4). Active means a probe selected a smaller copy in the last 10 seconds. After a memory pause, copies resume gradually once memory has stayed within safe limits for 30 seconds. The startup setting is RenderMetalGuardedProbeTextures.">
-    Probe copies (Fix 4)
+    tool_tip="Guarded reflection probe textures. Active means a probe selected a smaller copy in the last 10 seconds. After a memory pause, copies resume gradually once memory has stayed within safe limits for 30 seconds. The startup setting is RenderMetalGuardedProbeTextures.">
+    Probe copies
   </text>
 
 <!-- These two check boxes are dummies and will never be displayed.  They are here so the control variables
