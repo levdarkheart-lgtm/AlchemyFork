@@ -118,7 +118,7 @@ public:
         double first = 0., first_g = 0., last_g = 0., prev = 0., prev_period = 0.;
         double jitter_sum = 0., period_sum = 0., period_jitter = 0.;
         std::array<double, capacity> frames, jitters;
-        out.clipped = mPrefix.last > cutoff;
+        out.clipped = mPrefix.last > 0. && mPrefix.last > cutoff;
         if (history) history->clipped = mSize == capacity;
         for (std::size_t i = 0; i < mSize; ++i)
         {
@@ -177,18 +177,21 @@ public:
             if (mLostEvent <= now - 60. || !mLostEvent) out.events_last_minute = recent;
         }
         const auto n = out.interval_samples;
-        if (!n || !std::isfinite(rate(n, out.latest - first))) return out;
-        out.fps = rate(n, out.latest - first);
-        if (!details) return out;
-        out.intervals_valid = true;
-        out.mean_interval_seconds = (out.latest - first) / n;
-        out.jitter_valid = n > 1;
-        if (n > 1) out.mean_jitter_seconds = jitter_sum / (n - 1);
-        // The last n period entries are the primary window. Evaluate its
-        // median before sorting the complete period for percentiles.
-        std::sort(frames.begin() + (nf - n), frames.begin() + nf);
-        out.median_interval_seconds = percentile(frames.data() + nf - n, n, .5);
-        if (out.clipped) return out; // Never advertise a truncated extended period.
+        if (n && std::isfinite(rate(n, out.latest - first)))
+        {
+            out.fps = rate(n, out.latest - first);
+            if (!details) return out;
+            out.intervals_valid = true;
+            out.mean_interval_seconds = (out.latest - first) / n;
+            out.jitter_valid = n > 1;
+            if (n > 1) out.mean_jitter_seconds = jitter_sum / (n - 1);
+            // The last n period entries are the primary window. Evaluate
+            // its median before sorting the period for percentiles.
+            std::sort(frames.begin() + (nf - n), frames.begin() + nf);
+            out.median_interval_seconds = percentile(frames.data() + nf - n, n, .5);
+        }
+        // Extended statistics expire independently of the one-second rate.
+        if (!details || !nf || out.clipped) return out;
         if (nf != n) std::sort(frames.begin(), frames.begin() + nf);
         out.frame_p95 = percentile(frames.data(), nf, .95);
         out.frame_p99 = percentile(frames.data(), nf, .99);
