@@ -1,6 +1,6 @@
 interface:
-  display_name: "Alchemy Issue Workflow"
-  short_description: "Take Alchemy issues from intake to reviewed pull requests"
-  default_prompt: "Use $alchemy-issue-workflow to handle this Alchemy bug or enhancement from issue intake through owner-tested repair and a pull request."
+  display_name: "Rezium Viewer Issue Workflow"
+  short_description: "Take Rezium Viewer issues from intake to pull requests"
+  default_prompt: "Use $alchemy-issue-workflow to handle this Rezium Viewer bug or enhancement from issue intake through owner-tested repair and a pull request."
 policy:
   allow_implicit_invocation: true

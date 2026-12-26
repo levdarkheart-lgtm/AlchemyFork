@@ -1,6 +1,6 @@
 ---
 name: viewer-diagnostics
-description: Triage Alchemy session logs and macOS crash reports using retained evidence, source and known issues. Use for startup, warnings, crashes or lifecycle diagnosis; do not collect performance traces by default.
+description: Triage Rezium Viewer session logs and macOS crash reports using retained evidence, source and known issues. Use for startup, warnings, crashes or lifecycle diagnosis; do not collect performance traces by default.
 ---
 
 # Bounded diagnostic triage

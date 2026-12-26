@@ -1,6 +1,6 @@
 ---
 name: gpu-validation
-description: Validate and optimize the Metal-native Alchemy viewer on real Apple Silicon. Use for Metal GPU captures, shader/texture/pipeline correctness, performance baselines, frame-pacing comparisons, CPU/GPU stalls, resource memory and runtime no-OpenGL verification.
+description: Validate and optimize Rezium Viewer’s Metal renderer on real Apple Silicon. Use for Metal GPU captures, shader/texture/pipeline correctness, performance baselines, frame-pacing comparisons, CPU/GPU stalls, resource memory and runtime no-OpenGL verification.
 ---
 
 # Native GPU evidence

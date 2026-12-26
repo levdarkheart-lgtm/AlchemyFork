@@ -1,10 +1,20 @@
-# Native packages and manual releases
+# Packaging and releasing Rezium Viewer
 
 Only the owner authorizes public release publication. Local builds, source checks,
 package validation and automated success do not grant push or publication approval.
 The former port and transition branches remain historical source references.
 [Main promotion](maintenance/MAIN_PROMOTION.md) records the accepted source and
 [transition history](maintenance/TRANSITION.md) retains earlier evidence.
+
+## Package names
+
+GitHub releases and tags stay in `levdarkheart-lgtm/AlchemyFork`. The manual
+workflow defaults to the `Rezium Viewer` channel, producing `Rezium Viewer.app`
+in `Rezium-Viewer-<tag>-macos-arm64.zip`. The examples below use a separate
+`Rezium Viewer Review` channel for local and hosted package checks. The ZIP
+name alone cannot identify the channel. Verify the app inside the archive.
+
+Earlier releases retain their original names, tags and checksums.
 
 ## Validate a package locally
 
@@ -29,7 +39,7 @@ deployment target 26.0. The verifier host's SDK is not evidence of the package's
 compiled SDK:
 
 ```sh
-python3 tools/metal/verify_release.py '/absolute/review/Viewer.app' \
+python3 tools/metal/verify_release.py '/absolute/review/Rezium Viewer Review.app' \
   --source-sha FULL_SOURCE_SHA --tag VERSION.REVISION-alphaN \
   --pnj-receipt "$PWD/.cache/alchemy-deps/pnj2k/build-receipt.json" \
   --output /absolute/review/build-provenance.json
@@ -68,7 +78,7 @@ The manual workflow accepts:
 - `alpha_number`: positive release number; default 10 is a suggestion, never an
   instruction to overwrite a prior tag.
 - `release_tag`: optional `VERSION.REVISION-alphaN`, checked against source version.
-- `channel`: full application channel recorded in the bundle.
+- `channel` records the full application name in the bundle and build metadata.
 - `publish`: **false by default**. False uploads a seven-day Actions review artifact
   containing ZIP, checksum and provenance. True explicitly publishes a prerelease.
 

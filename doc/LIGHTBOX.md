@@ -1,6 +1,6 @@
 # Lightbox maintainer guide
 
-How to add a new effect section to the Lightbox floater. The floater is built
+This guide covers adding effects to Rezium Viewer’s Lightbox. The floater is built
 so that exposing a new post-processing effect through the usual rows is
 (almost always) a pure XUI change: no new C++, no layout mathematics beyond the
 rules below, resets and live preview for free.

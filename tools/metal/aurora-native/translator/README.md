@@ -40,7 +40,7 @@ feedback. Its positive strength uses the pinned upstream exponential mapping.
 Bindings are intentionally auditable: uniform buffer 0, sampler 0, texture N
 for WGSL binding N, storage buffer N for binding N. Runtime-array byte lengths
 are bound at buffer 30, in Naga's global declaration order. The component uses
-Alchemy's existing completion-owned frame pages for the 208-byte constant ABI,
+Rezium Viewer’s existing completion-owned frame pages for the 208-byte constant ABI,
 not per-world staging buffers.
 
 `indra/almetal/shaders/aurora/*.metal` are the generated inspectable MSL.
@@ -66,13 +66,13 @@ python3 -m unittest discover -s tools/metal/aurora-native/translator -p 'test_*.
 ```
 
 The handwritten integration shaders live in `almetalaurora.mm`. The convention
-adapter preserves reverse-Z depth, converts Alchemy's RG previous-minus-current
+adapter preserves reverse-Z depth, converts the viewer’s RG previous-minus-current
 input pixels to Aurora's ZW current-minus-previous UV, and maps a nonzero
 composition flag to Aurora's documented normal-X marker 2. The reconstruction
 still generates its own reactive mask from **genuine**
 opaque-before-transparency versus final HDR color. Glow resolve preserves the
 reconstructed RGB and samples the original alpha linearly at the jitter-adjusted
-UV, matching Alchemy's existing glow convention. These integration passes are
+UV, matching the viewer’s existing glow convention. These integration passes are
 included in measured component cost.
 
 With a viewer exposure texture, one small compute dispatch copies the

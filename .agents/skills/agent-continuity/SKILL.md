@@ -1,6 +1,6 @@
 ---
 name: agent-continuity
-description: Resume, coordinate and hand off a specific Alchemy maintenance task across sessions or independent worktrees. Use for continuity, integration and coherent commits; do not start unrelated port or performance work.
+description: Resume, coordinate and hand off a specific Rezium Viewer maintenance task across sessions or independent worktrees. Use for continuity, integration and coherent commits; do not start unrelated port or performance work.
 ---
 
 # Maintenance continuity

@@ -1,7 +1,7 @@
-# Build the native macOS viewer
+# Build Rezium Viewer for macOS
 
-This fork builds **only on Apple Silicon macOS**, natively as ARM64. The supported
-viewer uses Metal and pinned PNJ2K for texture pixel decoding. The upstream
+Rezium Viewer builds **only on Apple Silicon macOS**, natively as ARM64. It
+uses Metal and pinned PNJ2K for texture pixel decoding. The upstream
 [cross-platform guide is archived](../docs/archive/upstream-build-20261129.md).
 
 ## Prerequisites
@@ -61,8 +61,8 @@ native viewer branch:
 
 ```sh
 git clone --branch main --recurse-submodules \
-  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
-cd alchemy
+  https://github.com/levdarkheart-lgtm/AlchemyFork.git
+cd AlchemyFork
 git rev-parse HEAD
 ```
 
@@ -101,18 +101,22 @@ or fallback. OpenJPEG header parsing and encoding remain separate supported
 functions. The tests profile additionally builds pinned OpenHTJ2K as a
 test/benchmark reference; it is not linked into the production viewer.
 
-The default is Ninja, Release configuration, channel `Rezium Viewer`,
-with optimized release-only vcpkg ports. The build directory is
-`build-Darwin-ninja-os-arm64-development`. The resulting app is under
-`newview/Release/` in that directory. Discover its actual bundle name rather than
-assuming a name from an old candidate:
+The build wrapper defaults to Ninja, the Release configuration, optimized
+vcpkg ports and the `Rezium Viewer` channel. The default development build
+produces `Rezium Viewer.app`. A custom `AL_METAL_CHANNEL` changes both the
+bundle and executable names. Check the directory and quit any earlier
+preview using the same profile before opening the new build.
 
 ```sh
-find build-Darwin-ninja-os-arm64-development/newview/Release -maxdepth 1 -name '*.app' -print
-# Substitute the exact returned path:
-tools/metal/verify_app.sh '/absolute/path/to/Your Viewer.app'
-open '/absolute/path/to/Your Viewer.app'
+stage="$PWD/build-Darwin-ninja-os-arm64-development/newview/Release"
+find "$stage" -maxdepth 1 -name '*.app' -print
+# Use the actual bundle name if you configured a different channel.
+app="$stage/Rezium Viewer.app"
+tools/metal/verify_app.sh "$app" && open "$app"
 ```
+
+An ordinary launch reuses `AlchemyNext` preferences and saved logins. Keep
+that folder name and the internal build target `alchemy-bin` unchanged.
 
 `verify_app.sh` checks Mach-O ARM64 slices only. Use the separate import/provenance
 and signing checks in [RELEASING](../docs/RELEASING.md); follow

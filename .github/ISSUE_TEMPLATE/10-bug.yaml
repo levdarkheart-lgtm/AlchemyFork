@@ -1,5 +1,5 @@
 name: Bug report
-description: Viewer bug report
+description: Report a bug in Rezium Viewer
 labels: [bug, triage]
 type: 'Bug'
 body:
@@ -12,7 +12,7 @@ body:
 - type: textarea
   attributes:
     label: Environment
-    description: "Include app version/source, Apple chip, macOS and effective rendering mode; remove account names and session data."
+    description: "Find the build in Help → About Rezium Viewer. Include your Apple chip, macOS version and rendering mode. Omit account names, locations and session data."
     placeholder: 'App version/source, Apple chip, macOS version and effective rendering mode'
   validations:
     required: true

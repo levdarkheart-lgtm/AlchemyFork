@@ -1,6 +1,6 @@
 # Architecture entry point
 
-The maintained native viewer architecture is [doc/ARCHITECTURE.md](../../doc/ARCHITECTURE.md).
+See the [Rezium Viewer architecture guide](../../doc/ARCHITECTURE.md).
 It maps the selected resource/completion owners, frame/history transactions,
 reconstruction inputs, shader contracts and decoder policy to current source.
 

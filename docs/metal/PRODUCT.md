@@ -1,7 +1,12 @@
-# Product contract — Alchemy Metal
+# Rezium Viewer product contract
 
 ## Goal
-Deliver a usable, performant, self-built Second Life viewer derived from Alchemy, **native ARM64 macOS with native Metal rendering**, using Codex/frontier models as the principal engineering implementation resource. Preserve the existing functionality of Alchemy's **open-source** macOS build. The owner should not have to direct each subsystem or approve a sequence of experimental phases.
+Deliver Rezium Viewer as a usable, performant Second Life viewer that users can
+build from source on **ARM64 macOS with native Metal rendering**. Preserve the
+functionality of upstream Alchemy Viewer’s **open-source** macOS build.
+Keep the source in `levdarkheart-lgtm/AlchemyFork`. Use Codex and frontier
+models as the principal engineering resource without requiring the owner to
+direct each subsystem or approve a sequence of experimental phases.
 
 ## Immutable constraints
 1. **Platform:** arm64-apple-darwin only; M1 Max / 64 GiB is the primary physical acceptance device. Support later Apple Silicon by capability testing rather than arbitrary family assumptions. No x86_64 binary slices in our application-managed executables/libraries.
@@ -15,8 +20,8 @@ Deliver a usable, performant, self-built Second Life viewer derived from Alchemy
 
 ## Completion (ALL required)
 - Independently build and launch the **release-candidate fork** on real arm64 macOS; inspect Mach-O architecture and non-system runtime dependencies.
-- All application-owned world, UI, fonts and media display use Metal; no GL context is created in the viewer process. `audit_gl.py --strict` passes after resolving documented false positives; runtime/link inspection corroborates it.
-- Feature matrix has no unknown/unverified core feature and captures the open-source Alchemy reference result vs Metal result. User-visible regressions are fixed or explicitly accepted by the owner; no agent unilateral waivers.
+- All application-owned world, UI, fonts and media display use Metal; no GL context is created in the viewer process. `python3 tools/metal/audit_gl.py --mode strict` passes after resolving documented false positives; runtime/link inspection corroborates it.
+- Feature matrix has no unknown/unverified core feature and captures the results for both the open-source Alchemy reference and Rezium Viewer. User-visible regressions are fixed or explicitly accepted by the owner; no agent unilateral waivers.
 - Repeatable performance runs on M1 Max compare identical camera/scene, resolution, graphics quality, avatar density, texture cache warm state, temperature/power state and build configuration. Meet criteria in `PERFORMANCE.md`; explain every regression with captures.
 - Stability checks include teleport, region changes, camera motion, prolonged sessions, device/surface resize, media, voice, asset loading, shutdown and recovery.
 - Independent review of lifecycle/synchronization, shader correctness, licensing and security completed with evidence.

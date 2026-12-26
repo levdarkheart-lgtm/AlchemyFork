@@ -45,7 +45,7 @@ Parity compares immediate native reconstructed **RGB** against the pinned WGSL
 result. The independent limits are max0.001 (two half ULPs near1 for this[0,1]
 fixture) and whole-stream MAE0.00001; these are port tolerances, not altered
 foliage-quality bounds. The qualified port is bit-exact, so no tolerance is
-consumed. Alchemy's final alpha is assessed separately because its intentional
+consumed. Rezium Viewer’s final alpha is assessed separately because its intentional
 jitter-adjusted linear glow resolve differs from Aurora's nearest-input alpha.
 
 `checks` covers real generated reactivity for opaque/final color differences,
@@ -85,7 +85,7 @@ The18 phase inputs are produced at2304×1446 and GPU-resident before timing, usi
 the same pinned C producer as the retained comparison. An untimed GPU copy stands
 in for existing world producers. The timed command includes actual opaque-HDR
 preservation, depth/motion/composition conversion, all Aurora passes, output depth,
-and Alchemy's glow resolve. The production shared constant arena supplies uniforms;
+and Rezium Viewer’s glow resolve. The production shared constant arena supplies uniforms;
 there is no per-world staging-buffer API allocation. Explicit synchronous gates
 occur only in this isolated benchmark, outside GPU and host encoding clocks;
 none are added to viewer rendering. CPU encoding/submission and excluded waits

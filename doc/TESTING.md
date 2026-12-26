@@ -1,4 +1,4 @@
-# Testing the maintained viewer
+# Testing Rezium Viewer
 
 This guide applies to native ARM64 macOS. See [building](BUILD.md) for the shared
 local/CI configuration and [code quality](../docs/QUALITY.md) for static analysis.

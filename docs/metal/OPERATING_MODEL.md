@@ -1,4 +1,4 @@
-# Task-scoped maintenance and continuity
+# Rezium Viewer maintenance and continuity
 
 [AGENTS.md](../../AGENTS.md) is the canonical repository policy. Work follows the
 user's current task or selected issue. Starting a session does not assign the

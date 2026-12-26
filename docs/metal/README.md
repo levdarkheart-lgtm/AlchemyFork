@@ -1,10 +1,14 @@
-# Native engineering records
+# Rezium Viewer engineering records
 
-The native Apple Silicon viewer is the maintained product baseline. Start with
+Rezium Viewer uses native Metal on Apple silicon. Start with
 [README](../../README.md) and [AGENTS](../../AGENTS.md), then the selected task or
 [issue](../ISSUES.md). This directory retains product constraints, qualification
 protocols and source-pinned evidence; it is not a standing assignment to implement
 the whole port.
+
+Earlier records refer to this fork as Alchemy Metal or identify a particular
+Alchemy build channel. Keep those names with their original results. For an
+upstream comparison, record the exact revision of Alchemy Viewer separately.
 
 ## Current navigation
 

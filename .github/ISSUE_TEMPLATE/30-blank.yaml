@@ -5,6 +5,6 @@ body:
 - type: textarea
   attributes:
     label: Description
-    description: Please describe your issue.
+    description: Describe your Rezium Viewer issue. Omit account names, locations and session data.
   validations:
     required: true

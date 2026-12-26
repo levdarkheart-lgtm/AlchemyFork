@@ -1,22 +1,24 @@
-# Contributing to this fork
+# Contributing to Rezium Viewer
 
-This repository maintains an Apple Silicon/macOS-only Second Life viewer derived
-from open-source Alchemy. Native Metal rendering is the baseline. Start with
+The `AlchemyFork` repository contains Rezium Viewer, an independent Second Life
+viewer derived from open-source Alchemy. We support native Metal rendering on
+Apple silicon Macs. Start with
 [building](doc/BUILD.md), [testing](doc/TESTING.md) and [architecture](doc/ARCHITECTURE.md).
 The [issue index](docs/ISSUES.md) links current work and retained PPD records.
 
 ## Report a problem
 
-Use [this fork's issues](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
-Include the exact app version/source if available, Apple chip, macOS version,
-effective rendering mode, expected/actual behavior and minimal reproduction steps.
+Report [Rezium Viewer issues](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+Find the exact build in **Help → About Rezium Viewer**. Include that version,
+source revision if known, Apple chip, macOS version, effective rendering mode,
+expected and actual behavior, and the shortest steps that reproduce the problem.
 Include sanitized logs or images when they answer the question; follow
 [diagnostics](docs/DIAGNOSTICS.md) to avoid exposing account, region or session data.
 Link an existing PPD ID when relevant. A report may be useful even when its cause
 or upstream origin is unknown.
 
-Alchemy and this fork are independent of Linden Lab. A confirmed inherited issue
-can also be reported to the [Linden Lab tracker](https://feedback.secondlife.com/bug-reports)
+Rezium Viewer and upstream Alchemy are independent of Linden Lab.
+A confirmed inherited issue can also be reported to the [Linden Lab tracker](https://feedback.secondlife.com/bug-reports)
 or [upstream Alchemy](https://github.com/AlchemyViewer/Alchemy/issues), with its
 source lineage and comparison evidence. Reporting here does not require first
 installing an unrelated viewer or disclosing private session information.

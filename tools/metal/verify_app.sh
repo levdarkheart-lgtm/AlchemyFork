@@ -4,7 +4,7 @@ set -euo pipefail
 
 if [[ "$(uname -s)" != "Darwin" ]]; then echo 'macOS required' >&2; exit 2; fi
 if [[ $# -ne 1 || ! -d "$1/Contents" ]]; then
-  echo 'Usage: tools/metal/verify_app.sh /path/to/AlchemyMetal.app' >&2
+  echo 'Usage: tools/metal/verify_app.sh "/path/to/Rezium Viewer.app"' >&2
   exit 2
 fi
 APP="$1"
