@@ -1,6 +1,6 @@
 # Guarded reflection probe textures under memory pressure
 
-[Issue 175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · Local review of the optional texture optimisation from issue 140. The startup setting `RenderMetalGuardedProbeTextures` remains off by default. Changing the setting requires a restart. Automatic recovery does not.
+[Issue 175](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/175) · The owner approved integration of the recovery change for the optional texture optimisation from issue 140. The startup setting `RenderMetalGuardedProbeTextures` remains off by default. Changing the setting requires a restart. Automatic recovery does not.
 
 ## What the viewer shows
 
@@ -14,4 +14,4 @@ Recovery requires 30 continuous seconds with texture use at or below 90% of targ
 
 ## Qualification
 
-Use the Release targets `almetal_tests` with `[probe-guarded]` and `llrender_tests` with `[native-maintenance-admission]` on a Metal device. Tests inject memory readings and use real uploads, copied mip readback, command retirement and blocked completion. The margin and pacing values are conservative initial choices. Owner review of the status display and live recovery under normal load remains open. No live hitch or frame-rate result is claimed.
+Use the Release targets `almetal_tests` with `[probe-guarded]` and `llrender_tests` with `[native-maintenance-admission]` on a Metal device. Tests inject memory readings and use real uploads, copied mip readback, command retirement and blocked completion. The margin and pacing values are conservative initial choices. Build 70319 at `51417026f7` passed 48 focused tests on M1 Max with Metal API and GPU validation enabled. The packaged status labels, ARM64 slices, signature and embedded source revision were verified. Live recovery under load remains unverified. No live hitch or frame-rate result is claimed.
