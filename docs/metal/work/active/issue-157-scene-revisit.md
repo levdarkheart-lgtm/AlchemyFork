@@ -9,7 +9,7 @@ adds an independent performance/compatibility comparison of
 [pnj2k](https://github.com/AlchemyViewer/pnj2k). No viewer decoder replacement,
 cache clearing, restart, personal-setting change or source publication is implied.
 
-[Issue157](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/157) was opened
+[Issue157](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/157) was opened
 before substantive investigation. Isolated branch codex/issue-157-scene-revisit
 starts origin/main1cbad870fd33588c139da10cbcb08aab41db7549. Main and other worktrees
 are preserved. Root owns documentation/integration; separate read-only agents
@@ -542,7 +542,7 @@ main merge or release authorization. PPD864 remains separate/open/unfixed.
 
 Owner explicitly directs main merge, GitHub push and release after the review
 viewer launch. This supplies scoped acceptance/publication authorization for
-the persistent32-default Debug Setting. [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160)
+the persistent32-default Debug Setting. [PR160](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/160)
 tracks the clean promotion; the product tree remains identical to qualified
 fb26627e07/application70250. An independent complete product-diff review finds
 no blocking issue, no probe/environment selector and no new hot-path work.

@@ -1,6 +1,6 @@
 # Issue28 — capability-map reconciliation
 
-- Issue: [#28](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/28).
+- Issue: [#28](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/28).
 - Branch codex/issue-28-capability-map, main base7fa2aaf558790bd7a742ee00a28356fa7f87ba05.
 - Owner explicitly selects this source-confirmed log finding and requests issue/
   main-based branch before implementation. Root owns llviewerregion.cpp/.h and

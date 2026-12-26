@@ -1,6 +1,6 @@
 # Issue164 — production PPD815 cached-child bounds crash
 
-- Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164
+- Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/164
 - Baseline: origin/main `aa44d8e7ab251460284f7b9e484becff1bd1851c`, fetched22December2026. All six accepted Issue161 intakes and prior feature lineage retained.
 - Branch: `codex/issue-164-cache-bounds`; root reuses its clean, completed/merged isolated integration worktree at the existing issue161 path. Same configured source/build paths; prior public branches and copied review app preserved. No other build owner/process. This is an incremental build, not a clean-checkout claim.
 - Owner scope: fix the diagnosed crash, update and explicitly close PPD815, guarded main merge and GitHub push. No new release requested. Closure instruction and corrective evidence must be recorded separately from an unperformed owner live retest.
@@ -28,7 +28,7 @@ Owner explicitly requests closing PPD815 and merging/pushing this repair. The cl
 
 ## Published main receipt
 
-- [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165) merged with expected head750d234477 at `92075282a099e4edcf5ca8609734e512f9e66845`. Issue164 auto-closed. Actual tree71708b39b378127946aab033155285d0ee7066e5 equals the reviewed prospective/head tree; source/build/tool inputs equal qualified70271/de9b5c9ebd. The child guard is explicitly verified in fetched origin/main. Local main fast-forwarded cleanly to the same SHA.
+- [PR165](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/165) merged with expected head750d234477 at `92075282a099e4edcf5ca8609734e512f9e66845`. Issue164 auto-closed. Actual tree71708b39b378127946aab033155285d0ee7066e5 equals the reviewed prospective/head tree; source/build/tool inputs equal qualified70271/de9b5c9ebd. The child guard is explicitly verified in fetched origin/main. Local main fast-forwarded cleanly to the same SHA.
 - PPD815 is retained in full with verified/closed status, original failure/old unmerged lineage, exact new crash proof and128corrective checks. Closure basis is the owner's explicit instruction after qualification, not an invented new owner-run/live pass. Reopen this same ID on recurrence.
 - Main has no configured branch protection/rulesets/required hosted checks at fresh premerge queries. Optional docs/native jobs were in progress at merge; pending is not pass. No checks bypassed and no new release/tag dispatch. Later receipt updates are documentation only.
 - Current installed/running70267 was not replaced or restarted. Separately named local70271 app is available, not launched; its local SDK27.3 interpolation limitation is unchanged. Read-only watcher53438 remains bound to current PID51523 until process exit; historical startup-to08:41:26 live-watch gap remains disclosed.

@@ -1,6 +1,6 @@
 # Issue125 — animated-texture Temporal instability
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/125
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/125
 
 Base: origin/main `dd766e9deb78b293d6740262fe630a3f4025cc70`.
 Branch: `codex/issue-125-temporal-uv`, isolated managed worktree.
@@ -529,7 +529,7 @@ controls both pass7cases/994ASan/UBSan checks. The first failure remains private
 Canonical-venv portable tests pass286with1explicit retained-fixture skip; initial
 system-Python missingPyYAML run is retained separately, no source workaround.
 
-Publication and combined validation are tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126). The native source candidate isd683068476; later handoff-only documentation is required to remain code-tree-equivalent. Final source-pinned build/test receipts remain private and the PR records actual check outcomes before exact-head merge. No raw captures are uploaded.
+Publication and combined validation are tracked in [PR126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126). The native source candidate isd683068476; later handoff-only documentation is required to remain code-tree-equivalent. Final source-pinned build/test receipts remain private and the PR records actual check outcomes before exact-head merge. No raw captures are uploaded.
 
 The owner also requests the next separate issue/branch for an Apple GPU local-array/scalarization audit after this integration. Do not mix that investigation into this PR. The normal profile now explicitly saves only the four authorized preferences: interpolationOff, pool parentOn/parallaxOn/R0. All other preference values compare semantically identical; the original file and scoped receipt are private.
 

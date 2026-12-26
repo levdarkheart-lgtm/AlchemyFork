@@ -1,6 +1,6 @@
 # Issue #9 glTF material asset recovery
 
-[GitHub #9](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9) and
+[GitHub #9](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/9) and
 PPD-637 track the port from Alchemy
 `7263c2dc0343e76f42c1f3d2e819787c7f328ad4` onto the Metal branch at
 `8e3e70619cf3215def7c2f658ce09e39550482a6`.

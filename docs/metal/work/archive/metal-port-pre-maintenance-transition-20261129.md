@@ -154,7 +154,7 @@ actions. Those74 are evidence/acceptance gaps, not74 newly confirmed source bugs
 The [register](../../POST_PORT_DEFECTS.md) retains all IDs, failures and owner decisions;
 resolve each remaining gap only from source and actual evidence.
 
-[Review findings and measurements](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md)
+[Review findings and measurements](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md)
 remain historical evidence. New native telemetry, input/memory/admission helpers,
 metric manifests and study-specific tools/tests remain review-only. PPD583 is
 excluded by owner direction, not an active usual-branch implementation task. Failed

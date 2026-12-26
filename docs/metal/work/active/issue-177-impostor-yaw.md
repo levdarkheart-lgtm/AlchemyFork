@@ -1,6 +1,6 @@
 # Issue 177 · Impostor refresh when turning
 
-[Issue 177](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/177) tracks PPD-875 under the native Metal architecture roadmap. The production correction is 276f4c9f0d and the regression tests are f831b7789b, based on 084b4bd832.
+[Issue 177](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/177) tracks PPD-875 under the native Metal architecture roadmap. The production correction is 276f4c9f0d and the regression tests are f831b7789b, based on 084b4bd832.
 
 ## Mechanism
 

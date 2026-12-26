@@ -15,9 +15,9 @@ Rosetta, Windows and Linux are outside the supported build. See the
 ## Obtain a build
 
 Find downloads, checksums and signing instructions on the
-[AlchemyFork releases page](https://github.com/levdarkheart-lgtm/AlchemyFork/releases).
-**Rezium Viewer** is the app name. **AlchemyFork** remains the GitHub repository
-for source, releases and [issue reports](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+[Rezium Viewer releases page](https://github.com/levdarkheart-lgtm/ReziumViewer/releases).
+The [ReziumViewer repository](https://github.com/levdarkheart-lgtm/ReziumViewer)
+hosts the source and [issue reports](https://github.com/levdarkheart-lgtm/ReziumViewer/issues).
 
 ### Switching from Alchemy Metal
 
@@ -33,8 +33,8 @@ The following commands build the maintained `main` branch.
 
 ```sh
 git clone --branch main --recurse-submodules \
-  https://github.com/levdarkheart-lgtm/AlchemyFork.git
-cd AlchemyFork
+  https://github.com/levdarkheart-lgtm/ReziumViewer.git
+cd ReziumViewer
 git rev-parse HEAD
 tools/metal/doctor.sh
 tools/metal/build.sh bootstrap

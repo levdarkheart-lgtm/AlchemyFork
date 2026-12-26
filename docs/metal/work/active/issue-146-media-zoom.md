@@ -1,6 +1,6 @@
 # Issue146 — browser zoom state before creation
 
-Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/146
+Tracking: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/146
 
 Start from current origin/main490208a262e4ba33825415d33b4f5eea1e2885f6 in
 codex/issue-146-media-zoom, separate from the SSR145 worktree/build. Preserve
@@ -96,7 +96,7 @@ video, logs, account data or private evidence paths are uploaded.
 ## Authorized main integration
 
 The owner explicitly requests both changes merged to main, GitHub push and release.
-[PR147](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/147) merges at
+[PR147](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/147) merges at
 8a53faedec7343c20c8848f0133c14dcb464a495. The prospective treeb99ac5a548 matches
 the reviewed scoped branch and product files equal accepted70187/sourceb74ec01698.
 GitHub documentation/tooling passed; optional hosted native validation is queued,

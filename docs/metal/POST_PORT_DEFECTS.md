@@ -48,7 +48,7 @@ explicitly. Evidence must link to a retained repository note or primary source.
 Current production scope (2026-11-22): owner approval covers retained production
 fixes and contradiction consolidation on `codex/apple-silicon-metal`, not product
 acceptance. Review-added native diagnostics, HTTP queue-age measurement and all
-new study-specific Python tools/tests remain on the [immutable review checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+new study-specific Python tools/tests remain on the [immutable review checkpoint](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 Their successful tests/measurements in retained histories do not claim installation
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
@@ -217,7 +217,7 @@ counter: some incomplete G-buffer retries can accumulate to their threshold.
 - Owner: Codex integrator
 - Discovered: 2026-11-12
 - Original reference: `1eb44bbd1bdc76d0100c75699bad1fb337e8cb45`, `indra/newview/llvoavatar.cpp`, `LLVOAvatar::renderImpostor` skips an unavailable avatar target without vetoing the world.
-- Evidence: [Reverted candidate and continuing investigation](work/active/busy-turn-local-investigation.md), [candidate source and recorded regression proof](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/2c11d05d53396b45263f517e1521e1d867ae7077).
+- Evidence: [Reverted candidate and continuing investigation](work/active/busy-turn-local-investigation.md), [candidate source and recorded regression proof](https://github.com/levdarkheart-lgtm/ReziumViewer/commit/2c11d05d53396b45263f517e1521e1d867ae7077).
 - Next action: Keep this distinct from PPD-002; reassess original-equivalent per-avatar readiness and obtain owner-approved verification before reintroducing a correction.
 - Verification: Old actual-method fixture had 43 intended failures; candidate passed 695 assertions across 3 cases. Candidate was reverted and is not the active implementation.
 - Owner verification: pending
@@ -7017,7 +7017,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-03 owner explicitly asks to get to the bottom of continuing pressure. Exact2e507 helper reproduction confirms an admission can remove eligible old entries and still reject against the protected current-frame subset. Shared-resource unions and reentrant withdrawal callbacks can also rescue admission, so unconditional feasibility shortcuts are unsafe. Aggregate removal/rejection totals cannot join these outcomes. Before a policy fix, add numeric per-invocation removal totals partitioned by success/false/exception, plus false-return calls that removed entries, with nested calls independently attributed. No budget, lifetime, resource-walk or retention change; root preserves the owner-running69833 session. Separate full-texture-charge/authoritative-owner lifetime audit remains unresolved, not permission to exempt images.
 
 - 2026-12-03 integrated0fcd7095/69838 passes742/19working-set checks plus native compilation/fullRelease/346ARM64/signature. Actual Club interval387491capacity removals partitions370394success/17097false/0exception,803false calls with removals; full row sums conserve. This is4.41%of removals, not CPU/FPS or dominant-cause proof. ExactMidday reader verifies currentlocalfixedsky and detaches; actual Club move22:43:08 corrects earlier Home label. Ownership intersection is the selected next observation; no cap/policy edit.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
@@ -7947,7 +7947,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-02 focus follow-up: owner reports sustained foreground Club use warning-free, reduced rendering when Codex has focus/fullscreen viewer is not showing and normal rate on return. Source confirms deliberate background yield/default40ms, not the live setting or exact warning cause. Apple default insight interval5s/half-frames and overlay timeout10s mean observation time can include prior frames. Retain this separate state and preceding-window requirement; no throttle/default change or additional broad comparison.
 
 - 2026-12-04: Owner explicitly accepts all Issue46 fixes and instructs merging to main. Publication audit finds the tested main-lighting chain is still selected only by launch overrides: settings.xml default0/Persist0 and caller fallbackfalse. Before changing selection, record this delivery gap under308. Promote the already-qualified eligible main-view chain to the ordinary default, retaining its owner/snapshot/probe eligibility guards and explicit diagnostic control; run affected correctness and integrated build checks. This changes normal selection to the path used by the accepted69844 run, not shader arithmetic or merge dependencies. No new FPS result or every-frame warning-absence claim.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   Default selection now matches the accepted true launcher path: settings.xml Value=1 and pipeline fallback=true in 664823198c. Existing eligibility, structural and serial guards remain unchanged; no new FPS gain follows.
 
 
@@ -8009,7 +8009,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-16
 - Original reference: Original1eb44bbd1b llskinningutil.cpp multiplies inverse-bind and live joint matrices. Earlier native596bbc8ec1 stabilization predates the current architecture; current350b803597 bounded operand diagnostics identify invalid inputs/products.
 - Evidence: [Integrated69172 assessment](research/integrated-build-69172-quiet-club-20261116.md); Private architecture-69172-integrated-session-20261116T101436Z analysis-warnings-review.md/summary.json and complete viewer log; llskinningutil.cpp217/235.
-- Next action: Track in [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
+- Next action: Track in [GitHub#41](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
 - Verification:70throttled notices represent at least6700palette calls by the last notice, not unique avatars. All16bounded diagnostics have finite world XYZ/W;10have nonfinite inverse XYZ and6finite inverse/world operands with nonfinite XYZ product. Asset/producer identity and numerical cause are unresolved. No measured FPS attribution or reported visible deformation in this session.
 - Owner verification: pending
 - Push approval: granted
@@ -8042,7 +8042,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
-- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#41](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/41) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-312 — PNG stderr warnings expose an unverified interlace/metadata path
 
@@ -8229,7 +8229,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Codex whole-engine performance assessment
 - Discovered: 2026-11-16
 - Original reference: Owner reports initial24→14FPS in first69187 login and25→15–17 on restarted exact92ddb0966c/69187. Earlier source350b803597/69172 quiet profile is context, not a matched baseline. Native main/probe/shadow scene and original Alchemy visual behavior must be preserved.
-- Evidence: [Build69187 checkpoint findings](research/engine-checkpoint-69187-findings-20261116.md); private restarted Overview466.3998s, CPU633562Running samples, actual phase anchors, main-admission census, GPU exports, warnings/source reports and hashes. [Whole-frame shader/receiver map](research/home-whole-shader-map-20261117.md) retains current138-row compiler census, sampled call stacks and exact early/late main probe/depth exports.; [retained review-branch Home evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Build69187 checkpoint findings](research/engine-checkpoint-69187-findings-20261116.md); private restarted Overview466.3998s, CPU633562Running samples, actual phase anchors, main-admission census, GPU exports, warnings/source reports and hashes. [Whole-frame shader/receiver map](research/home-whole-shader-map-20261117.md) retains current138-row compiler census, sampled call stacks and exact early/late main probe/depth exports.; [retained review-branch Home evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain two main groups and original adoption. Address the measured required main lighting/forward-alpha GPU cost with an output-preserving transformation and complete affected-pass/frame evidence; do not repeat rejected cap3 or tiny adoption reorders. Keep the separate un-attributed completion tail and owner acceptance open.
 - Verification: Review-branch diagnostics identify an exact oldest-post wait29.685ms/GPU27.517ms with19.889ms forward-alpha Fragment activity and actual27probe inputs; separate53probe live joins/counters remain scoped. Extended cap3 observations have about110ms p95 versus about75ms normal; selected-source presentation delays and6/10/12qualified input counts are descriptive unequal populations. Early adoption moves about11us before the gate without a material repeated frame gain. These added diagnostics/private arms are not retained on the usual branch. No Home FPS repair or owner acceptance is claimed.
 - Owner verification: pending
@@ -8587,7 +8587,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-02: Integrate3b4→fa9 and corrected final test462171; PPD751 retains initial invalid-fixture failure. Frozen production outputs remain exact across lobe/mixed/SSR/hero/contact/rigged/shadow/DoF and motion states. Independent review accepts bounded candidate selection with all three cost runs and both-hit uncertainty retained. Keep69804 local for owner review; no source publication approval.
 
 - 2026-12-02 late owner review: normal retained69804 run correlates with the supplied Club clip/snapshot. Owner reports Home “definitely feels much much better FPS”. Retain as positive combined-build feedback, not isolated328 attribution, universal visual acceptance or push approval. New Club31samples17.50–17.94FPS/26.22–27.16msFragment; later16.17FPS/34.54msCPUencoding leaves further concrete CPU/GPU attribution open. See updated HUD review; owner viewer untouched.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-329 — Native simple-alpha loses the reference compile-time classic variant
@@ -14429,7 +14429,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Native water/alpha regression coverage
 - Discovered: 2026-11-22
 - Original reference: The pending-view fixture uses shiny and simple-alpha consumers, both fragment buffer1. Real above-water probes use buffer3; renderer restoration to alpha must preserve buffer1. Original Alchemy1eb44bbd1b water setup/sampleReflectionProbesWater retains ordered surface/depth/glow behavior.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain the real above-water/alpha fixture and owner visual gate; component coverage is complete.
 - Verification: Actual real-water pending matrix passes3805assertions/1case; final integrated transparency suite passes1,829,148assertions/13cases with Metal API+Shader Validation. It exercises real slot3 and1→3→1 restoration with differing pending packs. The initial invalid alpha-only water reference remains retained. This repairs coverage, not a demonstrated production water defect.
 - Owner verification: pending
@@ -14458,7 +14458,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Performance evidence tooling
 - Discovered: 2026-11-22
 - Original reference: Private final_compare.py and reduce_run_corrected.py implement PPD575/578/579/581 corrections, but no corresponding tool changes are tracked at d191bb062f. Raw recordings must remain private while reusable semantics can be tested with synthetic inputs.
-- Evidence: [Immutable review-branch tooling/results](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md) and [review tool source](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/tools/metal/performance_analysis.py).
+- Evidence: [Immutable review-branch tooling/results](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md) and [review tool source](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/tools/metal/performance_analysis.py).
 - Next action: Keep the study-specific tools/tests on the immutable review branch under the owner production-only scope decision; do not install them on the usual branch or start another collection. Use that branch when reproducing the retained analysis.
 - Verification: Review checkpoint a608 preserves qualification/attribution/histogram, closed Home and numeric memory helpers with74new sanitized cases; its whole259test suite/1optional skip passes. Actual A02 reductions and250sample memory checks are review-branch evidence. All new tools and associated tests are excluded from the usual branch; their availability there is not claimed.
 - Owner verification: pending
@@ -14496,7 +14496,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Defect register maintenance
 - Discovered: 2026-11-22
 - Original reference: PPD572 and573 Verification/Next action fields still describe pre-correction failures; their dated histories and private results already retain corrected partition/GPU census evidence. Current fields must reflect observed results while history remains intact.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain the211current-field corrections,44accepted-removal closures and74specific proof boundaries. The canonical register/work ledger govern production; detailed measurements and study-specific tooling remain accessible from the immutable review branch.
 - Verification: The source/history audit corrected211current fields and closed44scoped accepted-removal records without fabricating owner gates. Original587record histories and later588/589IDs remain preserved. Production consolidation excludes added review diagnostics/tools and links their immutable evidence rather than claiming those files are installed on the usual branch.
 - Owner verification: pending
@@ -14534,7 +14534,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Read-only camera observation contract
 - Discovered: 2026-11-22
 - Original reference: LLAgent.getCamera returns current request-time camera values. It is not an atomic captured-frame record; reverse-Z projection_far_clip may be infinite. The report states these limits, while the event API description does not.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain the precise description-only camera API contract and owner review gate.
 - Verification: getCamera API description now states request-time read-only values, non-atomic/non-frame snapshot, radians and possible infinite projection_far_clip. Behavior and fields are unchanged; integrated whole-app build and exact staged application verification pass.
 - Owner verification: pending
@@ -14563,7 +14563,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Octree diagnostic maintenance
 - Discovered: 2026-11-22
 - Original reference: Current lloctree.h584 calls mChild.size() under LL_OCTREE_PARANOIA_CHECK although mChild is oct_node*[8] at678. Original1eb44bbd1b/upstream408fd6c014 inherit this typo from6dd3840b44 replacing the populated vector with a fixed array; getChildCount now represents live occupancy. The warning-only overflow branch would also continue into mChild[8]. PPD034 covers a different element-capacity defect.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain normal and enabled-diagnostic ownership/overflow controls; integration is complete and owner review remains pending.
 - Verification: Original enabled-diagnostic header fails compilation. Fixed header passes normal/diagnostic compilation, dedicated ASan/UBSan8331assertions/8cases (including67/1targeted controls), root normal octree8264/7 and full integrated application build. Live-child validation rejects a ninth child before mutation. No normal Home FPS effect is inferred.
 - Owner verification: pending
@@ -14592,7 +14592,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Texture fetch completion progress
 - Discovered: 2026-11-22
 - Original reference: Owner reports updateTextureThreads requests fetch housekeeping after display/end-of-frame, and commonUpdate delivers HTTP completions. Existing accepted requests/retries may also progress independently; the entire asset pipeline is not assumed stopped.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Owner-test the clean production candidate for loading/appearance/cancellation. Retain independent bounded fetch-owner service, synchronized teardown and exception safety; queue-age timestamps/histograms and one-off analysis are review-only. No repeat collection is selected.
 - Verification: The retained functional fix wakes the existing fetch owner, bounds each turn to16callbacks/1000us between complete callbacks and rearms remaining work. Review-source core/lifecycle fixtures and four Home/Club runs passed; Club p95reply-age bounds were32.768–65.536ms control versus2.048–4.096ms candidate with unequal populations. That instrumented evidence is preserved on the review branch; all queue-age timestamp/histogram implementation and age-only tests are excluded from production. No loading/FPS gain or owner acceptance is inferred.
 - Owner verification: pending
@@ -14622,7 +14622,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Texture fetch owner service
 - Discovered: 2026-11-22
 - Original reference: LLTextureFetch::update calls LLWorkerThread::update, whose LLQueuedThread::updateQueue invokes virtual threadedUpdate in nonthreaded mode; fetch threadedUpdate calls commonUpdate. The derived update then explicitly calls commonUpdate again. The original single owner/update housekeeping contract must not duplicate delivery/command service. Normal application fetch configuration is threaded; no Home cost is attributed.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain the exact-once base-owner regression and normal integrated application; owner testing remains pending.
 - Verification: The derived duplicate commonUpdate is removed; base nonthreaded update remains the single virtual housekeeping source. Functional exact-once regression coverage is retained. Review checkpoint core fixtures and integrated build passed; removed review-only age cases are not claimed as production tests. No threaded Home cost is inferred from this nonthreaded repair.
 - Owner verification: pending
@@ -14650,7 +14650,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: HTTP response lifetime
 - Discovered: 2026-11-22
 - Original reference: HttpOperation::visitNotifier and HttpOpRequest::visitNotifier allocate/ref a borrowed HttpResponse, then release it after handler/log processing without a scope guard. A throwing handler bypasses that unref. Preserve existing borrowed response ownership across both normal and exceptional callback exit.
-- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
+- Evidence: [Production correction scope](research/production-maintenance-20261122.md) and [retained immutable review evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6089d691c113b9e6bc66a09f6b65b020e70960f/docs/metal/research/review-home-admission-20261122.md).
 - Next action: Retain the actual throwing-handler/borrowed-response lifetime fixture and integrated application; owner review remains pending.
 - Verification: Both notifier bodies scope-release the initial borrowed HttpResponse reference on normal and exceptional exit. Throwing-handler and retained-response lifetime fixtures are retained in production. Review checkpoint HTTP180assertions/11cases and integrated build passed; age-only instrumentation/tests are excluded from the usual branch. No ordinary live throwing-handler leak or owner acceptance is alleged.
 - Owner verification: pending
@@ -15041,7 +15041,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-25 final corrective disposition: Implemented downstream actual-dimension plate selection while preserving normal settings and Native/Spatial sizing. Added a real enabled-dirt post test with strict incompatible-size rejection and a positive output response. No quality reduction or additional scheduling mechanism was used.
 
-- 2026-11-28: Reopened for [GitHub #15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15). On `3dcf1bd1a3`, the downstream plate-sizing repair prepares the correct output-sized plate, but viewer presentation admission recomputes a scene-sized configuration and vetoes it. The same early gate can also suppress bloom before preparation. Original `f77024a20a^` used the current frame's post source size with a cached procedural plate. Temporal reconstruction is new, and its effective display source supersedes the reduced scene after successful encode. The renderer's real plate generation uses its own submission. No new owner-scene reproduction is claimed.
+- 2026-11-28: Reopened for [GitHub #15](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/15). On `3dcf1bd1a3`, the downstream plate-sizing repair prepares the correct output-sized plate, but viewer presentation admission recomputes a scene-sized configuration and vetoes it. The same early gate can also suppress bloom before preparation. Original `f77024a20a^` used the current frame's post source size with a cached procedural plate. Temporal reconstruction is new, and its effective display source supersedes the reduced scene after successful encode. The renderer's real plate generation uses its own submission. No new owner-scene reproduction is claimed.
 
 - 2026-11-28 corrective verification: Split early preparation from final display admission. The actual display descriptor drives plate preparation and lookup. Retained the earlier 69494/integrated03 local positive-render and wrong-extent rejection evidence. The new 69537 tests and live joins exercise the later admission problem. Owner authorizes publishing the isolated issue branch for independent review.
 
@@ -15696,7 +15696,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Native depth-of-field post processing
 - Discovered: 2026-11-28
 - Original reference: `97d0b8a20e4a6cdfb6f72ac5ba76622bcf6ee545`, `dofCoFUtilF.glsl` defines screen-pixel CoC and clamp. The original gather's separate blur-resolution scale governs its intermediate and combine.
-- Evidence: [Issue #16 optics and verification](work/active/issue-16-dof-resolution.md), [GitHub #16](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/16). The viewer's raw-window angle and CoC cap were consumed as offsets divided by reduced scene extents before reconstruction. This magnifies the displayed footprint as world scale decreases.
+- Evidence: [Issue #16 optics and verification](work/active/issue-16-dof-resolution.md), [GitHub #16](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/16). The viewer's raw-window angle and CoC cap were consumed as offsets divided by reduced scene extents before reconstruction. This magnifies the displayed footprint as world scale decreases.
 - Next action: Retain the output-pixel DoF contract and rendered footprint regressions.
 - Verification: Build 69542/source `89261ac278`. Metal shader/API validation passes 104 rendered footprint profiles (1,667 assertions), with worst corrected deviation 0.4352 output px from Native. Two temporal backend suites, the original DoF oracle (2,493 assertions), nine focused suites, Release verification and login-screen smoke pass. The original offset control widens the 67% far edge to 35.96 px versus 24.09 px corrected and 24.09 px Native. Measurements are pre-reconstruction.
 - Owner verification: passed
@@ -15718,7 +15718,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Native temporal reconstruction inputs
 - Discovered: 2026-11-28
 - Original reference: `97d0b8a20e`, `LLPipeline::generateExposure` and `class1/alchemy/colorCorrectF.glsl` use an adapted texture and a static multiplier once during tone mapping. Temporal reconstruction is native work added later.
-- Evidence: [Issue #17 exposure contract](work/active/issue-17-temporal-exposure.md), [GitHub #17](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17). Both native reconstructors use a unit exposure hint while the display consumes the configured static and adapted scalars.
+- Evidence: [Issue #17 exposure contract](work/active/issue-17-temporal-exposure.md), [GitHub #17](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/17). Both native reconstructors use a unit exposure hint while the display consumes the configured static and adapted scalars.
 - Next action: Retain the current-world exposure contract and GPU consumption regressions.
 - Verification: Build 69546/source `6fb5888547` passes 13 focused suites. The 333,324 exposure assertions cover current GPU adaptation, direct MetalFX parity, Aurora GPU parameter readback, single display exposure, resize and cancellation. The live full-screen switch joined 140 MetalFX and 126 Aurora worlds with HDR, automatic exposure and static 1.25 enabled. Apple debugger overlay was not corroborated in the offscreen classic-scaler check. Owner visual impact remains unmeasured.
 - Owner verification: passed
@@ -15740,7 +15740,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Native lens-flare state
 - Discovered: 2026-11-28
 - Original reference: `1eb44bbd`, `LLPipeline::generateLensFlareState` and `colorCorrect` share the same anchor for unjittered depth/HDR sampling and display.
-- Evidence: [Issue #18 lens-flare visibility](work/active/issue-18-flare-visibility.md), [GitHub #18](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18). Both temporal backends rasterize source HDR/depth with a separate jittered projection while the flare state samples at the unjittered light anchor.
+- Evidence: [Issue #18 lens-flare visibility](work/active/issue-18-flare-visibility.md), [GitHub #18](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/18). Both temporal backends rasterize source HDR/depth with a separate jittered projection while the flare state samples at the unjittered light anchor.
 - Next action: Retain the unjittered display anchor and the raster-to-source coordinate regression.
 - Verification: Release 69550/source `e679df57c5`. Corrected flare state matches the phase-specific GPU reference across all 71 jittered worlds. The old coordinate exceeds 0.025 target-luminance error on 58 worlds. Native/Spatial/early Linear controls, 11 focused suites, the original flare oracle, app verification and full-screen login-only smoke pass. Live flare appearance remains unmeasured.
 - Owner verification: passed
@@ -15762,7 +15762,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Advanced Graphics and Lightbox control state
 - Discovered: 2026-11-28
 - Original reference: `1eb44bbd`, `LLFloaterPreferenceGraphicsAdvanced::postBuild` gates AA by shader availability, and `refreshEnabledState` gates CAS by vintage mode. The unscaled post chain owns FXAA/SMAA and CAS. The original Lightbox binds CAS directly.
-- Evidence: [Issue #19 review](work/active/issue-19-reconstruction-controls.md), [GitHub #19](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19). The existing committed-world status distinguishes active reconstruction from Linear fallback. The two panels do not use that status for AA and CAS availability.
+- Evidence: [Issue #19 review](work/active/issue-19-reconstruction-controls.md), [GitHub #19](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/19). The existing committed-world status distinguishes active reconstruction from Linear fallback. The two panels do not use that status for AA and CAS availability.
 - Next action: Retain the effective-mode and preference-retention regressions. The expanded Lightbox note layout remains a visual follow-up.
 - Verification: Release 69555/source `17e78af928`. Nine focused CTest suites and nine live mode arms pass. Actual widget states, fallbacks, preference cancel, preset round-trip, original preference restoration and signed ARM64 app checks verified. Lightbox enabled state was observed via its widget API with the Sharpen section unopened. The expanded note layout remains for visual review.
 - Owner verification: passed
@@ -15784,7 +15784,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: glTF material asset loading
 - Discovered: 2026-11-29
 - Original reference: Alchemy `7263c2dc0343e76f42c1f3d2e819787c7f328ad4` schedules 5/30/120-second retries and distinguishes successful decode from failure. The fork's earlier owner path uses a single fetch.
-- Evidence: [Issue #9 implementation and verification](work/active/issue-9-gltf-material-retry.md), [GitHub #9](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9). The decode reply unconditionally reports success and the list never retries an existing failed entry.
+- Evidence: [Issue #9 implementation and verification](work/active/issue-9-gltf-material-retry.md), [GitHub #9](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/9). The decode reply unconditionally reports success and the list never retries an existing failed entry.
 - Next action: Retain the focused fetch, override and native-history regressions.
 - Verification: Build 69560/source `07d01fd0c0`. Nine focused suites, ASan/UBSan recovery, Metal API/GPU validation, the negative false-success control, Release app verification and full-screen login smoke pass. No live fetch-failure injection.
 - Owner verification: passed
@@ -15805,7 +15805,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Region object cache and live object identity
 - Discovered: 2026-11-29
 - Original reference: Alchemy's refused-entry recovery series `2b58c46722` through `79388d5ed2` and integrated state `a2d4a9eb02`.
-- Evidence: [GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11). Cached reconstruction can return a dead object, and a truncated volume update can request whole-region cache removal.
+- Evidence: [GitHub #11](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/11). Cached reconstruction can return a dead object, and a truncated volume update can request whole-region cache removal.
 - Next action: Retain the [cache recovery and handoff regressions](work/active/issue-11-cache-recovery.md) through the dependent cache work.
 - Verification: Exact pre-fix ASan/UBSan control fails 32 of 53 checks. Candidate passes all 53. Build 69565 passes the Release, ARM64 and signing checks, and nine focused CTest suites. One extra suite reproduces open PPD-629 in both builds. Live region confirmation remains pending.
 - Owner verification: passed
@@ -15849,7 +15849,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Region object cache and glTF material publication
 - Discovered: 2026-11-29
 - Original reference: Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`, final behavior from PRs #689, #693, #696 and #706.
-- Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
+- Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
 - Next action: Retain the [UUID, persistence and material recovery regressions](work/active/issue-12-gltf-overrides.md) through cache-visibility changes.
 - Verification: 82 region and 14 split-face sanitizer checks pass. All 18 focused suites, including five Metal validation suites, pass. Build 69571 passes ARM64 and signing checks. Live relog and appearance review remain pending.
 - Owner verification: passed
@@ -15893,7 +15893,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Object-cache front cull and creation history
 - Discovered: 2026-11-29
 - Original reference: Alchemy `092f20df360a`, `3749104d522c`, `5605b2ee8bba` and `cee10e24ca16`. The camera-containing descendant follow-up is `8db279c90a`.
-- Evidence: [GitHub #13](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/13). The fork checks a two-frame window against a less frequent front cull, can defer completed results on retest frames, and records refused creation attempts as progress.
+- Evidence: [GitHub #13](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/13). The fork checks a two-frame window against a less frequent front cull, can defer completed results on retest frames, and records refused creation attempts as progress.
 - Next action: Confirm cached objects continue loading during a stationary-camera revisit before closing the defect.
 - Verification: The ASan/UBSan admission fixture goes from 21 failures to zero across 5,887 checks. The recovery fixture goes from one failure to zero across 89 checks. See the [issue ledger](work/active/issue-13-cache-visibility.md) for native validation and build provenance.
 - Owner verification: pending
@@ -15914,7 +15914,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: ViewerAsset coroutine capability ownership
 - Discovered: 2026-11-29
 - Original reference: Official Second Life `841a177141d76abaa178a5c16b2c061497e97650`.
-- Evidence: [GitHub #8](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8). The coroutine can wait on a region left by the agent and can reuse its cached ViewerAsset endpoint.
+- Evidence: [GitHub #8](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/8). The coroutine can wait on a region left by the agent and can reuse its cached ViewerAsset endpoint.
 - Next action: Confirm asset requests finish during a live teleport or region crossing.
 - Verification: The production-method ASan/UBSan fixture passed all 83 checks. The retained baseline missed the current-region wake and endpoint assertions. See the [review evidence](work/active/issue-8-viewerasset-region.md).
 - Owner verification: pending
@@ -15935,7 +15935,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Sound-effect loading and UI preload lifecycle
 - Discovered: 2026-11-29
 - Original reference: Official Second Life `7cf392c34cba`, `33c6024432da` and `9a5b7942a9ea`.
-- Evidence: [GitHub #10](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/10). Sound-effect playback loads and parses a decoded WAV synchronously and notification sounds share ordinary eviction.
+- Evidence: [GitHub #10](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/10). Sound-effect playback loads and parses a decoded WAV synchronously and notification sounds share ordinary eviction.
 - Next action: Check live notification playback and assess any audible first-use delay.
 - Verification: The audio and WAV fixtures passed 561 sanitizer assertions. The optional OpenAL build and 271-assertion native CoreAudio loopback suite passed. See the [review evidence](work/active/issue-10-async-ui-sounds.md).
 - Owner verification: pending
@@ -15956,7 +15956,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Viewer URL and notification trust handling
 - Discovered: 2026-11-29
 - Original reference: Second Life `f382906653e2` and `4beff889286c0`.
-- Evidence: [GitHub #2](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/2). Official host labels lack exact boundary matching, and script-authored notifications need the shared trust policy.
+- Evidence: [GitHub #2](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/2). Official host labels lack exact boundary matching, and script-authored notifications need the shared trust policy.
 - Next action: Review the policy and verify ordinary UI behavior with the existing browser preferences.
 - Verification: All 54 controlled trust checks and all five ARM64 Release translation-unit checks passed. See the [review evidence](work/active/issue-2-link-trust.md).
 - Owner verification: pending
@@ -15977,7 +15977,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Legacy Xfer cache-name validation
 - Discovered: 2026-11-29
 - Original reference: Alchemy `b083416b3bf8` and `1e62eff0b43a`.
-- Evidence: [GitHub #3](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/3). The legacy prefix test lacks an input-length bound, and cache-name classification depends on ctype. Prior transfer authorization is tracked by PPD-018.
+- Evidence: [GitHub #3](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/3). The legacy prefix test lacks an input-length bound, and cache-name classification depends on ctype. Prior transfer authorization is tracked by PPD-018.
 - Next action: Review the bounded prefix and filename policy with the retained transfer authorization.
 - Verification: ARM64 Release Xfer manager and file suites passed. The manager passed 226 assertions, and the production validators passed ASan/UBSan checks. See the [review evidence](work/active/issue-3-xfer-cache-names.md).
 - Owner verification: pending
@@ -15998,7 +15998,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Chat history and XML templates
 - Discovered: 2026-11-29
 - Original reference: Second Life `722cae50c7b4`, `18d2706ada69` and `740ac4bd3adc`.
-- Evidence: [GitHub #4](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/4). Chat append requests text to test emptiness and reparses panels. XML deep copies use child-map iteration.
+- Evidence: [GitHub #4](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/4). Chat append requests text to test emptiness and reparses panels. XML deep copies use child-map iteration.
 - Next action: Review the cache and fallback. Check formatted Nearby Chat and IM in the viewer.
 - Verification: ARM64 Release XML passed all 202 assertions and headless UI passed all 36 assertions without skips. The integration base fails three XML-copy assertions. All affected production objects compile. See the [review evidence](work/active/issue-4-chat-template-cache.md).
 - Owner verification: pending
@@ -16019,7 +16019,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: World-view and cursor coordinates
 - Discovered: 2026-11-29
 - Original reference: Alchemy `00bd8f56c99b`.
-- Evidence: [GitHub #5](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/5). Scaled coordinates are recomputed only after a physical world-view rectangle change.
+- Evidence: [GitHub #5](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/5). Scaled coordinates are recomputed only after a physical world-view rectangle change.
 - Next action: Review the scale-only signal and verify picking in-world.
 - Verification: All 16 ASan/UBSan checks and the ARM64 Release viewer-window compile passed. The baseline fails five checks. See the [review evidence](work/active/issue-5-world-view-scale.md).
 - Owner verification: pending
@@ -16040,7 +16040,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Object selection ownership
 - Discovered: 2026-11-29
 - Original reference: Second Life `fba3e9b0d04e`.
-- Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
+- Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
 - Next action: Confirm selection lifetime during live deselection and object retirement.
 - Verification: The final candidate passed all 73 ASan/UBSan checks and the ARM64 Release selection compile. Explicit dead-object removal fails five of those checks at the first published candidate. The integration base fails 38 of the initial 56 checks. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
@@ -16064,7 +16064,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Floater registry lifetime
 - Discovered: 2026-11-29
 - Original reference: Second Life `02edbb4a55a5`.
-- Evidence: [GitHub #7](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/7). Immediate and deferred teardown find the registration using its current name and key.
+- Evidence: [GitHub #7](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/7). Immediate and deferred teardown find the registration using its current name and key.
 - Next action: Review the registry and deferred teardown. Keep the retained IM session and keyed lookup checks.
 - Verification: The rebuilt ARM64 Release LLUI suite passed 50 assertions in seven cases. The integration-base control failed four assertions. See the [review evidence](work/active/issue-7-floater-registry.md).
 - Owner verification: pending
@@ -16085,7 +16085,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Owner: Object selection ownership
 - Discovered: 2026-11-29
 - Original reference: Integration base `748fd4c0b2`.
-- Evidence: [Object identity claim](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/748fd4c0b23df7607d2ad4a0f2cc8910bb148625/indra/newview/llviewerobjectlist.cpp#L244) can retire an object before selection cleanup. `LLSelectNode::getObject()` clears the dead object, and `LLObjectSelection::cleanupNodes()` then reclaims the node through its existing dead-object path. That path leaves its active lookup entry behind.
+- Evidence: [Object identity claim](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/748fd4c0b23df7607d2ad4a0f2cc8910bb148625/indra/newview/llviewerobjectlist.cpp#L244) can retire an object before selection cleanup. `LLSelectNode::getObject()` clears the dead object, and `LLObjectSelection::cleanupNodes()` then reclaims the node through its existing dead-object path. That path leaves its active lookup entry behind.
 - Next action: Confirm selection lifetime during live deselection and object retirement.
 - Verification: The same fixture reproduces 4 failures in 91 checks on review head `6cfafbac8a` and passes all 91 with ASan/UBSan on `da572588f9`. The production selection object compiled with ARM64 Release flags. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
@@ -16141,7 +16141,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: The owner authorized integrating and pushing all accepted repairs. The accepted combined build uses application source 9a52b7d209. The integrated indra tree at 1216d8f795 is byte-identical.
 
-- 2026-11-30: Reopened for [issue #23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23): the owner reports the viewer continues running in the background after exit on macOS27.2.1 despite prior helper work. Previous owner acceptance and pushed repair remain valid for their original scoped evidence; the recurrence cause, surviving process and OS relationship are unknown. Investigation starts from main09e84e3d4c in dedicated issue branch/worktree. Installed Clean Review69659 executable hash b8045ddfda08 and UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB match the retained clean-build identity; actual next launch remains to be pinned. No application change or new push approval. [Current investigation](work/active/issue-23-viewer-background-exit.md).
+- 2026-11-30: Reopened for [issue #23](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/23): the owner reports the viewer continues running in the background after exit on macOS27.2.1 despite prior helper work. Previous owner acceptance and pushed repair remain valid for their original scoped evidence; the recurrence cause, surviving process and OS relationship are unknown. Investigation starts from main09e84e3d4c in dedicated issue branch/worktree. Installed Clean Review69659 executable hash b8045ddfda08 and UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB match the retained clean-build identity; actual next launch remains to be pinned. No application change or new push approval. [Current investigation](work/active/issue-23-viewer-background-exit.md).
 
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
@@ -16195,9 +16195,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: The [native preflight](../../indra/newview/llcefaccelinterop.cpp) caches the result of the Metal device and resampler probe. A failed preflight leaves CPU paint selected. An already-accelerated source's [update path](../../indra/newview/llviewermedia.cpp) does not automatically switch to CPU paint after delivery, import or copy failure. The path avoids CPU pixel staging and still submits a Metal copy to flip source rows. The current finding concerns misleading help. Neither a new runtime failure nor a macOS performance result was demonstrated.
 
-- 2026-11-29: The opt-in help is corrected in [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). The packaged default remains 0. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+- 2026-11-29: The opt-in help is corrected in [Issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20). The packaged default remains 0. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
 
-- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20). Accelerated paint remains opt-in while live assessment is pending.
 
 ## PPD-656 — Accelerated CEF frame contents can outlive their callback lease
 
@@ -16216,9 +16216,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Found during the CEF default review. Confirmed the callback contract in the exact build dependency and traced Dullahan's direct macOS handle forwarding. A visible frame error or timing impact has not been measured.
 
-- 2026-11-29: The callback-scoped Metal snapshot and tab retirement pass their focused tests. [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) Release 69613 passes the real Chromium loopback and IOSurface reuse regression. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+- 2026-11-29: The callback-scoped Metal snapshot and tab retirement pass their focused tests. [Issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20) Release 69613 passes the real Chromium loopback and IOSurface reuse regression. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
 
-- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20). Accelerated paint remains opt-in while live assessment is pending.
 
 ## PPD-657 — Accelerated CEF rejects unpadded browser frames against padded Metal targets
 
@@ -16237,9 +16237,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Source audit found the padded destination mismatch while checking whether the default is safe to change. No app setting or implementation changed.
 
-- 2026-11-29: The padded viewer copy passes 154 assertions for two non-power-of-two extents and exact row and padding behavior. [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) also passes real Chromium at 301 × 193 and 417 × 231 with the final receiver. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+- 2026-11-29: The padded viewer copy passes 154 assertions for two non-power-of-two extents and exact row and padding behavior. [Issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20) also passes real Chromium at 301 × 193 and 417 × 231 with the final receiver. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
 
-- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/20). Accelerated paint remains opt-in while live assessment is pending.
 
 ## PPD-658 — Local build wrapper omits mandatory OpenHTJ2K dependency provenance
 
@@ -16760,7 +16760,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Maintenance review documentation
 - Discovered: 2026-11-29
 - Original reference: Owner code review of PR21 at abaf899699 identifies stale PPD-652/653/654 current-status paragraphs in docs/ISSUES.md.
-- Evidence: [Authoritative baseline and correction ledger](../maintenance/REVIEW_CORRECTIONS.md), [accepted native checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/fa12e198ba992ebfbbf43f8577f51e214c0a61f6).
+- Evidence: [Authoritative baseline and correction ledger](../maintenance/REVIEW_CORRECTIONS.md), [accepted native checkpoint](https://github.com/levdarkheart-lgtm/ReziumViewer/commit/fa12e198ba992ebfbbf43f8577f51e214c0a61f6).
 - Next action: Retain the accepted-baseline wording and original historical evidence in main. Preserve already verified viewer repairs; reopen only on an actual recurrence.
 - Verification: Active issue paragraphs and tracker map now reflect verified, owner-accepted and pushed fa12 repairs PPD-652/653/654. Historical material/cache/helper/combined links and distinct package identities are preserved. All 26 local links, source/status assertions, 51-file harness and whitespace checks pass; this follow-up changes documentation only, preserving the fully qualified native/tool/workflow source.
 - Owner verification: passed
@@ -17118,7 +17118,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: source0eb8b1af15 llstartup.cpp392–408 drains messages during startup; temporary handlers1868–1870 omit PreloadSound, whose callback is installed2477–2480. lltemplatemessagereader.cpp723–725 warns when no callback exists; the packet decode still returns true. Original1eb44 has the same startup gap.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
 - Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17139,7 +17139,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
-- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-698 — Hair shadows produce patchy avatar-face appearance across resolution modes
 
@@ -17164,7 +17164,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Acceptance harness initially rejects verified while Confirmation still says reported; correct it to reproduced, supported by the retained initial screenshot/on-off/hair reproductions and source-pinned successful owner retest. Keep the unproved exact face-material/frame attribution explicit; no source-confirmed asset identity is asserted.
 
-- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
 
 
 
@@ -17195,7 +17195,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Owner retest acceptance on exact69693/PID30426 follows the physical-GPU red/green and12affected suites. Default log startup verifies actual OpenHTJ2K0.27.0 and M1Max; requested4/effective2 Spatial75 agrees with visible Active status. Owner reports no further weird artifact flickering with hair and shadows. PPD-698/699 are verified for the focused repair. Shader frame/face material identity and fresh Standard/other-location quality are not independently captured; no such broader claim is needed or inferred. Local DELIVERY and [task ledger](work/active/issue-25-hair-shadow-flicker.md) retain acceptance/provenance, while push approval remains not_granted.
 
-- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
 
 
 
@@ -17221,7 +17221,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Test-onlyfa7dea62ec (integratedb6a2157df5) sets destination height32 and valid PCSS scale200, retains High2, and formats numeric output as text. Full valid red3executes both formats/shadow states with1036failed receiver checks and passing PBR control, then corrected shader green passes1802checks/2cases. Earlier red2had261failed/95passed with directional setup abort; its raw bytes and post-test decode error remain retained. Test correction is locally qualified, not automatic owner acceptance.
 
-- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
 
 
 
@@ -17582,7 +17582,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: PreloadSound message template declares variable DataBlock while process_preload_sound reads SoundID/ObjectID/OwnerID only at default block zero.
 - Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
-- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
 - Verification: Source finding only; no repair or runtime failure claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17591,7 +17591,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
 
-- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-720 — Matrix replay does not initialize viewer floating-point mode
 
@@ -17980,7 +17980,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: CLI workaround succeeds after the locked-Mac UI-export limit. Session13 exports6RGB8/GenericRGB PNGs per selected draw, then idle-expires/absence verified; own session16 exports18stage/mask PNGs in7.866s and terminates exit0. No other replay/UI/new capture/source change. Actual reports in restart-analysis/actual-png-comparison-01 and actual-stage-comparison-02 evaluate220,240 source-selected contact pixels: original means.312832/.316297/.314853, no observed whole-ROI uniform pulse; local source variation persists.32pixel-tile adjacent-phase RMS haze.002318/.002330→atmosphere.005389/.004423→water.047112/.043603→original.044245/.040951; smaller broad atmosphere darkening is not cleared. Coverage/reactive agree every ROIpoint,~99.5%255, zeros only upper-boundary bands/no interior rejection stripes. All3nativeMetalFX and composite PNGs are byte-identical SHA6f4a9a8b4b337475a3e8b7836eba923529fea5e8052c91cfd8773a34f11421b0. These RGB8 code-value observations do not qualify nativeHDR, opaque exposure normalization, per-event output freshness/history, normal water animation versus defect or displayed flicker cause. CLI API33595 encodeToCommandBuffer:(unresolved) is formatter text, not skipped-encode proof. [Official Apple capture documentation](https://developer.apple.com/documentation/xcode/capturing-a-metal-workload-in-xcode) describes including MetalFX history for replay quality with slower capture, but no absent-setting/default/skipped-encode cause is proved. Atmosphere still reconstructs eye position from D32 and uses strict water-side dot>0; source-level candidate only, no actual pixel precision/classifier proof. Keep733open/737narrowly accepted; no further repair, rebuild, owner ask or push follows.
 
-- 2026-12-01: Append the new publication decision without rewriting earlier no-push checkpoints. Duplicate searches find only issue 26 for the implemented scope and no existing matching residual issue; root creates [issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43), open for remaining underwater Temporal/Aurora flicker and waterline artifacts. The owner explicitly approves pushing the current implemented source on the existing issue branch, merging it and closing issue 26 as implemented. Source 3867 / indra d87 / shader 175d is unchanged; accepted implementation and non-Temporal scene behavior do not establish residual flicker acceptance or causal repair. Mark current-source publication approval granted while PPD-733 stays investigating and owner verification pending under issue 43. PR creation, push, merge and issue 26 closure remain pending execution by root; their actual timeline must be recorded later. Failed candidate/revert history and unrelated PPD-735/736 are retained.
+- 2026-12-01: Append the new publication decision without rewriting earlier no-push checkpoints. Duplicate searches find only issue 26 for the implemented scope and no existing matching residual issue; root creates [issue 43](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43), open for remaining underwater Temporal/Aurora flicker and waterline artifacts. The owner explicitly approves pushing the current implemented source on the existing issue branch, merging it and closing issue 26 as implemented. Source 3867 / indra d87 / shader 175d is unchanged; accepted implementation and non-Temporal scene behavior do not establish residual flicker acceptance or causal repair. Mark current-source publication approval granted while PPD-733 stays investigating and owner verification pending under issue 43. PR creation, push, merge and issue 26 closure remain pending execution by root; their actual timeline must be recorded later. Failed candidate/revert history and unrelated PPD-735/736 are retained.
 
 - 2026-12-01: Actual publication is observed: root pushes the retained issue branch and merges PR 44 with approved head f3a13e4b1c and the expected-head guard; main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f. API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open. Hosted CI was queued/in progress at merge, with no branch protection rules or required gates; no hosted CI pass is claimed. This implements the authorized lifecycle without changing indra d87 or closing this unresolved flicker record. Earlier pending/no-push checkpoints, failed attempts and PPD-735/736 histories remain intact.
 
@@ -18089,7 +18089,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-01
 - Original reference: Independent controlled GPU fixture uses current production48e4ad9eee/indra3ff8 and exact69777 metallib71d08dc797a042c8be78a5eb43fd8014eed3899c8bed033188d33a8cb0598a49, retained captured camera/quad and nonzero fog/atmosphere, reduced512x320 viewport and synthetic unit ambient/no directional/local lighting. Exact source-plane contact remains valid while the legacy eye-plane fog predicate selects inconsistent branches. This establishes an independent raw-input defect, not full attribution of the owner's residual rectangle or extra Temporal flicker.
 - Evidence: Private fog-contact-investigation-20261201/source-audit/fog-fixture/run-03/gpu/result.json, runner-receipt.json and phase-comparison-cpu.json; [issue26 ledger](work/active/issue-26-underwater-temporal.md) retains source, fixture failures and separate actual-scene baseline limits.
-- Next action: Preserve source 3867 / shader 175d and its independent numerical fog qualification plus accepted non-Temporal 69783 scene behavior. The owner now explicitly grants publication of this implemented issue 26 source, its merge and issue 26 closure; [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) has merged at main 857d8541a28981b6954991fa6da2e1a0bad8b75f, and issue 26 is closed/completed while issue 43 remains open. Hosted CI was queued/in progress at merge, not a claimed pass. Remaining Temporal/Aurora flicker stays under open issue 43 / PPD-733 and does not reopen this qualified numerical defect without contradictory evidence. Keep PPD-735/736 histories and all prior failures; no full artifact, measured quality or performance claim.
+- Next action: Preserve source 3867 / shader 175d and its independent numerical fog qualification plus accepted non-Temporal 69783 scene behavior. The owner now explicitly grants publication of this implemented issue 26 source, its merge and issue 26 closure; [PR 44](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/44) has merged at main 857d8541a28981b6954991fa6da2e1a0bad8b75f, and issue 26 is closed/completed while issue 43 remains open. Hosted CI was queued/in progress at merge, not a claimed pass. Remaining Temporal/Aurora flicker stays under open issue 43 / PPD-733 and does not reopen this qualified numerical defect without contradictory evidence. Keep PPD-735/736 histories and all prior failures; no full artifact, measured quality or performance claim.
 - Verification: Final3867/d87/175d numerical repair passes234,341assertions/2cases/API1+GPU1 and underwater57,766,626/18/API1+GPU0 on exact final test407c; immutable69783 static/source/OpenHT/346ARM64/ad-hoc/matching UUID4BF7744C-C8B0-37F1-9FE0-7A6D6FD96616 staging is joined to PID14495/main d57ac/source3867/runtime OpenHT and captured175d, with owner acceptance of non-Temporal rendering in the reported scene. Earlier static-only/pending checkpoints remain in History. Original discovery qualification follows: Run03 exits0/API1+GPU1 with24cases/24submissions/56draws and no errors. Production versus legacy-eye RGB oracle is exact0 for fullbright, maximum5.96e-8 for simple, inside predeclared2e-5; D32/S8/source/coverage/depth/neutral gates have0 mismatches and±1mm/opaque controls pass. Contact H20/source side0 has6,167/13,434 differing RGB pixels in phase0 and5,462/13,436 in phase1 per family/pre/post, maximum.04464367. On13,313 common phase pixels,4,990 predicate flips equal the production RGB-change>1e-3 mask exactly; stable-source oracle has0 such changes, maximum phase change.000108391 versus production.04449038. No MetalFX/reconstruction/history is present; these are raw colour/input results only, not owner final-scene equality or flicker attribution.
 - Resolution: Frozen authored-side fog classification is repaired on3867/175d with independent corrective tests and owner acceptance of non-Temporal69783 rendering in this scene. PID14495/main d57ac/runtime OpenHT/actual captured175d library joins the accepted candidate. This closes only the numerical fog contract; unresolved733Temporal flicker,735history and736freeze are excluded.
 - Owner verification: passed
@@ -18273,7 +18273,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 actual native qualification completes0/no skips: ordinary API+shader validation161assertions/4cases; gated real-capture21,796/1 (main-base and hero, each one start/eight rows after timing rearm); legacy selected2,112/1. Total24,069/6cases; both gated traces retained and all owned test PIDs absent. Controller gate behavior is qualified;69793normal-profile Home integration is now starting, with native fullscreen verified before login and capture-ready marker absent. Runtime capture/owner acceptance remains open.
 
 - 2026-12-02 actual fresh-process ready-cue main-base capture succeeds after the separate745fault diagnosis. Source/defaults remain unchanged; gating, completed stop, exact target/input replay and live source attribution are observed. Owner acceptance/source push remain pending.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   The ready-marker capture remains a reusable, explicitly requested feature. Manual research-fixture retirement does not remove this opt-in owner-cue workflow.
 
 
@@ -18373,7 +18373,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Normal UI Quit/kernel exit before build. Native production-staging regression6acd reproduces exactly; minimal canonical resource repair47d55 passes all11focused GPU cases/8658assertions with API/shader validation. Original sky producer/consumer gate pinned1eb44bbd. Both copied candidates retained; no environment workaround, source push or owner acceptance. Canonical app/regional live qualification follows.
 
 - 2026-12-02:69796source47d55 canonical app/native/signature checks and focused normal regional runtime pass. Live matched effective UI status confirms50/67/75%Temporal plus67%Aurora;0motion-publication rejections. Owner reports “seems to be ok”. Mark reported activation defect verified, retain original failure/source-proof limits, local code and prior apps. Observer stops and owner viewer remains open; no source push approval.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-749 — Sky-cubemap bake uploads neutral texels that it fully overwrites
@@ -18397,7 +18397,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Minimal8c6 source qualifies as896/69798. Existingbootstrap remainsinitialized; allbakedsubresourcesbyte-identical and actualcommit/backingreductions measured. Barrierwaitincreases while totalcall→completionimproves; publishfullmetricmatrix, notselectedpositivecolumns. Normalreviewapp retained separately; source unpushed/ownerpending.
 
 - 2026-12-02 late owner review: Home feels “much much better FPS” on combined69804, which includes this sky change and materialSSR328. Positive practical feedback is retained; no per-bake frequency, individual749 liveFPS contribution, broad visual acceptance or source push approval is inferred.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-750 — New sky-bake cost fixture mislabels the source-default planning mode
@@ -18418,7 +18418,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Register classification defect before repair. Root inferred a default from the function declaration instead of its actual callsite fallback; retain explicit per-cell resource_planning values and exact binary/source receipts. Scope is test metadata and interpretation, not invalid actual cost samples or a viewer defect.
 
 - 2026-12-02:22e78fixesonlytestcomment/normal_default_cost metadata to enabled. Sourcecaller proof retained; all actual mode inputs/counts/outputs/costs unchanged, so do not rerun identical work solely for relabeling. Both original comparison and corrected qualification are private; published matrix names actual source-default enabled. No renderer behavior changed.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   This is acceptance of a historical qualification correction. Completed manual cost/external-library fixtures are retired in bee956; no renderer fix is attributed to that correction.
 
 
@@ -18442,7 +18442,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 preflight audit before a second native attempt also identifies authoredRGBA16SSRhistory where the real validator permits RG11B10/RGBA8, invalid simultaneouslegacycube+probe/SSR resources, underwaterhaze with retainedcellmap/draws, and unsupportedsourcewaterclip onriggedContact geometry. These are fixture errors, not shader mismatches. Author repairs validaccepted-input cells while retaining independent rigged/noncontact coverage and strict production validation; do not generate predictable sequential failing GPU runs.
 
 - 2026-12-02: Correct authored min-alpha, SSR history format, legacy-only resource selection, underwater haze and rigid-only contact contract together. Preserve strict validators; water S8 retains its real bit2. Native frozen production PSO parity/motion/DoF and cost now execute successfully. No candidate mismatch was observed; the original failed test remains evidence.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   This is acceptance of a historical qualification correction. Completed manual cost/external-library fixtures are retired in bee956; no renderer fix is attributed to that correction.
 
 
@@ -18466,7 +18466,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Native actual owner/registry/pixel/binding checks pass, and bounded normal-layer-off component CPU cost supports retaining the four-site change for app qualification. Commit/wait adverse changes and control drift remain in the ledger/raw rows. Do not equate this CPU-loop improvement to live viewerFPS.
 
 - 2026-12-02: Selected4a4/69812 app qualification passes and a normal fullscreen Club session renders, records CPU and quits cleanly before offline exports. Owner screenshots19.19–20.40FPS/26.28–28.07msCPU are directional dynamic evidence only. Ready for owner; no source push or causal scene speedup claim.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-753 — Adjacent identical direct opaque-shadow constants get distinct offsets
@@ -18531,7 +18531,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Native and bounded actual-binding cost support selecting two fragment comparisonsbbe28d5; no further repetitions assigned. Commit medians worsen13.5–28.5% and wait varies, preventing whole-pass claims. Owner closes69812normally; kernelabsence/Goodbye and3720encoded/0declined lighting activation retained before tests. Canonical full build underway.
 
 - 2026-12-03: Canonical69815/sourcebbe28d5and separate retained app qualify. NormalHome15137renders actualtextures/UI/fullscreen, then normalQuit/absence/Goodbye/0ERROR-FATAL verified. Midday invoked but menucheck remains unresolved, so no matchedenvironment/FPS claim. Ready for owner; proposed source remains local.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-756 — Unchanged authoritative UI image binding flushes pending geometry
@@ -18633,7 +18633,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Exactcontrol60506 provesactualmirror→clearShaderCache stack, livebothflags1/poststartup0archives/Quit2. Candidate71698 firststartnewversionhas0filesuntilQuitwrites2; no purge. Samecandidate71921warmstart retains2identicalfiles throughreadyregisteredmirror. 41selectedmirrorbytes readwithoutspatialaggregate/IDs viaexactUUID/staticlayout, no targetcode. Goodbyes02:01:09Z/02:04:24Z; noactiveviewer beforeofflineanalysis. Restoreonly10missingolderarchivesafterwarmcheck, nooverwrite. Readyforowner; no nativecounterdiagnostic ships.
 
 - 2026-12-03: Closeactualreusegapwithseparateprivate19lineshutdownstatsread; normalHomefullMidday/OpenHT/registeredmirrorreadybothstarts, Goodbye02:21:56Z/02:25:25Z/absence/0ERROR-FATAL. Warmall2135countedhelperprobes nativefail-on-misshit, diskloaded2/currentkeysjoinexactfiles. Equalcountsnotmatchedprobes/compiler savings; excludeMetalFX/systemcache. Independentrawreviewaccepts. Restoresourceae/nodiagnosticbuild0/39.554s/markerabsent;69825reviewapphashunchanged. Raw/sourceprivate.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-761 — Viewer runs lack mandatory continuous log review
@@ -18654,7 +18654,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Registered before implementation. Root owns policy/docs/runtime, independent author owns only the log-watch tool and focused tests in a separate selected-source worktree. Expected simulator long-poll timeouts need actual caller/context evidence; do not blanket suppress HTTP timeouts or publish raw/private logs.
 
 - 2026-12-03: CanonicalAGENTS/diagnostics and five scopedskills plus installedQA/capture skills now carry the owner rule; all seven skill validators and documentation harness pass. An interim read-only watcher scans byte0 then follows the exact owner log/PID while the maintained tool is authored. Raw logs remain private and unknown/new warning families stay visible; this interim process is not the final tool qualification.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-762 — Source admission repeats its unchanged initial resource-accounting walk
@@ -18694,7 +18694,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: API audit selects public nativeIdentity() for the validity-only check; nativeHandleForEncoding() is private and is not the proposed call. Existing typed compute encoding declares the helper's packet/mask resources. Preserve real nativeHandle() escape marking and all policy/prefix/cache semantics.
 
 - 2026-12-03: [Actual native red/green](research/issue-46-probe-target-reuse-20261203.md): control d892298 fails21/673assertions exactly across three managed reuse paths; repaired554223 passes673/1 with API/GPU validation. Managed extra texture allocations1→0 in each arm, real external escape remains1→1; exact pixels/masks/backing generations pass. Broader2354789assertions/43cases and existing pool25/1pass; overlapping coverage is not summed. Canonicalcontrol/candidate builds0/10.154s and0/18.043s. No live turnover/FPS attribution yet; app build and normal-profile Home/log-watch validation next, source private.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-764 — New log watcher can omit a rotated file at its final drain
@@ -18713,7 +18713,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Peer reports the gap before root integration/live use. Author begins a correction while root records this new tool defect; preserve18649and its insufficient initial qualification, then require regression against it and corrected lifecycle proof. This is not a viewer crash or renderer fault.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-765 — New log watcher overstates source-only expectedness evidence
@@ -18732,7 +18732,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Peer identifies the overclaim before root integration or live use; author starts the correction while root records it separately. First identity.json alone also does not prove a completed initial scan; launcher readiness must use first summary.json plus a live watcher process and matching identity.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-766 — Log watcher treats zero renderer-failure counters as a critical failure
@@ -18751,7 +18751,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Registered before correction. Initial16focused/283tool tests and peer source review did not cover this production census. Keep the existing watcher capturing until its corrected replacement is ready; never signal or restart the viewer merely to update monitoring.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-767 — Immutable texture byte estimates repeat mip/format work during source rebuild
@@ -18772,7 +18772,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03 registered before implementation. Original1eb44bbd1b LLImageGL caches published mTextureMemory after allocation; native wrapper owns immutable descriptor until destruction. Current native estimate method also recomputes. Check format/mip/cube/array/MSAA and shared-backing identities plus upload/label stability; no image compression/quality/budget change.
 
 - 2026-12-03 integrated locally as52b002; registered/peer-reviewed before selection. Actual helper source/calls are frozen, tests use independent expected totals plus readback. Initial wrong-config build is interrupted130 and retained; correctReleasebuild passes106.996s. New8B creation metadata and creation-cost limit are explicit. Source policy/budget unchanged; no cache-pressure or whole-viewer gain inferred.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-768 — PBR source publication repacks the same constants for its two HDR variants
@@ -18793,7 +18793,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03 registered before edits. Author investigates nearest original material/HDR producer contract and receives exclusive separate-worktree ownership of almetalworld.cpp plus existing material-source tests. Root alone integrates and runs GPU/build/runtime checks.
 
 - 2026-12-03 author test989a/source291ec integrate as0ac2/2e507. Control/candidate native builds pass8.495/17.095s, same465assertions both. Root preserves initial inline-only disassembly gate rejection, then follows the candidate actual outlined builder before accepting two-to-one pack proof. All6cells/controls/adverse blocks remain; no reruns. Combined69833 normal watched run ends18:42:42/0ERROR-FATAL, source conflicts0; optional cohort2source_record failures remain separate.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-769 — Application bundle omits explicit Game Mode support declaration
@@ -18816,7 +18816,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03 local8550bed375 integrated into69838/source0fcd7095. Metadata-only69833repack and full canonical Release69838 both retain keytrue; normalprofile/nativefullscreen launch and HUDenabled confirmed. Source/packaging peerreview accepts single template through CMake regeneration/link/staging/signing. Screenshot unavailable, no visual warningabsence claim. Source private; owner acceptance pending.
 
 - 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-770 — Owner-thread image destruction during an upload omits native withdrawal
@@ -18839,7 +18839,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03 test-firstb90fc635 actualimage/source/group8cells reproduces52failures/332assertions, exit42. Two-condition553b78 repair independently reviewed and passes923/15focused scopes plus79/4existing pending/worker checks under MetalAPI+GPUvalidation (overlapexplicit).742/19cache tests and canonical69838fullRelease/346ARM64/signature/matchingdSYM pass. Exact normalprofile/fullscreen/activeMidday run advances with inspected execution failures0, then movesClubwithoutrootTP. No live occurrence or pressure/FPS attribution is established; owner-pending, sourceprivate.
 
 - 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-771 — Source admission cannot distinguish current image co-residency from induced leases
@@ -18872,7 +18872,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Final cumulative source row00:15:00 records2,787,212retains/all successful,0false/exceptions/entry-byte-pressure/capacity removals/invalid/conflict;3,082entries/9,850owners,210,182,678B charged and6,018,320,386B full referenced at unchanged8192/3,478,924,288B/age2. Age removals2,146,458 remain. Mainlighting7,918encoded/0execution failures. This is a new bounded Home validation run, not matched live FPS, a physical-memory saving or evidence of eliminating every cache cost.
 
 - 2026-12-04: Final log review additionally retains two00:15:04 INFO notices publishing fresh UI over retained pre-UI world because current scene resources are incomplete, after00:15:03 Quit request/during logout. Timing alone proves neither Quit nor patch cause; earlier zero execution-failure counters are not an every-frame-complete guarantee. Shadow group admission declines15,953main/102,287probe and age churn remain separate open cost leads. No new GPU execution defect is established and warnings are not suppressed.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-772 — Group resource unions can hide an invalid accounting declaration on duplicate ownership
@@ -18895,7 +18895,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Local `e4b98a32ead745c8f3b32bd15947895732555153` corrects both unions after registration. Independent reviewer confirms the sole integration blocker is addressed; native boundary regression passes with the actual producer qualification. Keep the original `ad370` finding and correction history. Combined app/runtime and owner qualification remain pending; no source publication is authorized.
 
 - 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-773 — Active-group fixture still equates image capacity with source budget charge
@@ -18918,7 +18918,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Fixture correction `177aafd7b4` checks the 150B buffer reservation and 154B full referenced capacity separately through retention, age and final release. The focused case passes 104 assertions/1 case; original 101/102-case broad run, eight failures and exit42/140.012s remain retained. No full broad rerun pass, production rendering repair or owner acceptance is inferred from this fixture correction.
 
 - 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
-- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   Final full pipeline qualification passes 445410 assertions/102 cases at bee956, after the previously retained 445401-assertion run had eight failures in the old budget fixture.
 
 
@@ -18929,7 +18929,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue49 content-delivery investigation
 - Discovered: 2026-12-04
 - Original reference: Accepted69844/source177a owner session09:41–09:59UTC; current main47937802ee contains accepted fixes. Server/provider responses and callback failures are observed. PPD775/776 separately establish two inherited client defects; causes of the remaining unclassified403s and renderer/FPS impact are unproved.
-- Evidence: [Issue49](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/49), [travel log findings](research/issue-46-live-home-log-20261203.md), private complete log5,495,961B/SHAd1aee0fdfc5f9da6b2e05f138dea1caba3a6d345808f56dfefaf3f755b00cefd.
+- Evidence: [Issue49](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/49), [travel log findings](research/issue-46-live-home-log-20261203.md), private complete log5,495,961B/SHAd1aee0fdfc5f9da6b2e05f138dea1caba3a6d345808f56dfefaf3f755b00cefd.
 - Next action: Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work.
 - Verification:61failed material callbacks across15assets join privately toHTTP403;11assets exhaust retries. Texture completions include49HTTP403/twoHTTP404. Overlapping HTTP/fetch layers are not distinct requests. Checked renderer failure counters and ERROR/FATAL are0; rendering execution counts are positive. Existing PPD637/#9 retry and PPD643/#8 capability fixes remain accepted; no regression attribution is inferred.
 - Owner verification: pending
@@ -19030,7 +19030,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Asset-delivery follow-up; outside Issue47 retirement
 - Discovered: 2026-12-04
 - Original reference: Owner-driven69797/source243dc58b4d session logs one mesh response at10:58:59UTC that fails requested-origin Content-Range overlap validation, then LLMeshLODHandler::processFailure reports Core_4/no retry. Preserve the existing validation guard.
-- Evidence: [Prior-session log-close receipt](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47), private completed log8,830,349B/SHA34739e77f66c01ead9702ea9ddcd32ffdab941b773db5bf7a19e11a5e27a9647, lines2267–2268. Root log-close review confirms normal exit11:29:14UTC and continuous watcher process_absent. Request/asset/URL data remain private.
+- Evidence: [Prior-session log-close receipt](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47), private completed log8,830,349B/SHA34739e77f66c01ead9702ea9ddcd32ffdab941b773db5bf7a19e11a5e27a9647, lines2267–2268. Root log-close review confirms normal exit11:29:14UTC and continuous watcher process_absent. Request/asset/URL data remain private.
 - Next action: In a separate asset-delivery follow-up, correlate the original mesh request range, returned Content-Range/body and resource length before selecting any repair or retry policy. No new request/cache mutation, retirement-code attribution or Issue47 scope expansion is selected.
 - Verification: Response rejection and no-retry completion are observed. Wrong client request formation, invalid content/service response and later mesh recovery remain unproved. No renderer execution failure or decoder relation is established.
 - Owner verification: pending
@@ -19047,7 +19047,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Pipeline archive follow-up
 - Discovered: 2026-12-04
 - Original reference: Source81f45e90e9/build69803 normal-profile Home mode-check run reports a shutdown archive serialization failure. almetalpipelinecache.mm serializeToURL is unchanged from baseline bf9890945b89de3e91004ac4cd9feec8e5e1a9c6; attribution to issue47 or a specific PSO is unproved.
-- Evidence: [Issue51 archive investigation](work/active/issue-51-pipeline-archive-save.md), [issue51](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/51) and [Issue47 completed runtime/log review](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47); private run20261204T122155Z viewer.log line7376 at12:31:00UTC retains the complete Metal error and final log hash.
+- Evidence: [Issue51 archive investigation](work/active/issue-51-pipeline-archive-save.md), [issue51](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/51) and [Issue47 completed runtime/log review](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47); private run20261204T122155Z viewer.log line7376 at12:31:00UTC retains the complete Metal error and final log hash.
 - Next action: Completed owner-accepted cache scope via PR53/main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51 closed. Preserve the independent directional-shadow repair/review in issue52/PPD781.
 - Verification: Clean sourceeb70/build69807 (numeric revision explicitly pinned for warm compatibility) passes canonical build/app346ARM64/signature/strict-source, cache13419assertions/8cases(2explicit conditional skips), transparency1829148/13, function constants431/1, instrumented882/1 and selective98/1. New recovery cases pass7214assertions versus14failures on originalcache. Actual original bdd873 archive triggers successful fresh rebuild at15:05:56, saves1fe393c9/10889920B and exits normally with0save warning. A separate exact previously failing PSO probe returns a real FailOnBinaryArchiveMiss HIT. Warm restart/regional→verifiedMidday exits normally with no save warning/rebuild and unchanged archive. Regional render warnings are separately PPD781; not a clean-regional or whole-product claim.
 - Owner verification: passed
@@ -19089,7 +19089,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Asset response bookkeeping follow-up
 - Discovered: 2026-12-04
 - Original reference: Normal69807/source6eda Home run emits lltexturefetch.cpp onCompleted warning at13:13:03UTC, mFileSize0/formatted data size600, when a nonpartial HTTP body is no larger than the requested offset. The guarded branch matches original1eb/mainbf989 and has no issue47 change.
-- Evidence: [Issue47 runtime/log ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47); private run20261204T131235Z viewer.log line1334 retains full response/asset context. Original branch retained; no private asset identity is published.
+- Evidence: [Issue47 runtime/log ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/47); private run20261204T131235Z viewer.log line1334 retains full response/asset context. Original branch retained; no private asset identity is published.
 - Next action: Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording.
 - Verification: One observed guard marks HaveAllData and resets the prior formatted image. No later decoder failure is found in the current snapshot, and no broken texture, cause or issue47 regression is established. The asset does not join the observed403 rows; PPD340/774 remain separate.
 - Owner verification: pending
@@ -19108,7 +19108,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Directional-shadow producer follow-up
 - Discovered: 2026-12-04
 - Original reference: Clean issue51 recovery candidate sourceeb70/build69807 warm club run150807. After Shared parcel/region selection and a read-only environment inspection, main base lighting and avatar-impostor alpha repeatedly reject invalid directional shadows. The actual scalar/producer cause, debugger-stop interaction and attribution to the cache repair are unproved.
-- Evidence: [Issue52 ledger](work/active/issue-52-directional-shadow-constants.md), [Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
+- Evidence: [Issue52 ledger](work/active/issue-52-directional-shadow-constants.md), [Issue52](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
 - Next action: Owner explicitly accepts the qualified69800 repair and authorizes push/main merge. Preserve the existing source/runtime proof; the issue52 publication record retains the scoped PR and exact resulting main commit. No further repair or viewer collection is required for this accepted case.
 - Verification:18230impostor alpha-slice warnings,587base-light failures explicitly naming non-finite directional constants and16deferred impostor publications begin15:10:44UTC. Regional reader detached15:10:42.872; causal effect is unproved. The families stop15:11:27 around the Midday restore callback; fixed Midday is independently verified15:11:33.273. No later instance of these warning families is found before Quit. Log has18957WARNING/3166INFO/0ERROR-FATAL; watcher raw matches every byte. Source pipeline.cpp/almetalworld.cpp/builtin shader are unchanged from prior69807/dfe; no specific regression cause or visual extent is established. Cache51 exits normally with0save warning/0rebuild and its repaired archive unchanged.
 - Owner verification: passed
@@ -19138,7 +19138,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue56 diagnostic workflow
 - Discovered: 2026-12-05
 - Original reference: Xcode27.2/27B52 on macOS27.2.1 replays the retained69797 Home frame. Several raw resource exports succeed, then native Save/Export is disabled despite a populated filename and selectable PNG/KTX formats. No application renderer defect or Apple root cause is established.
-- Evidence: [Issue56](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/56), retained issue56 findings branch `codex/midday-exposure-triage`; its issue56 ledger and private raw KTX files, CLI receipts, native UI observations and bounded system-log review. Capture is intact and CLI replay/inline-buffer export succeeds.
+- Evidence: [Issue56](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/56), retained issue56 findings branch `codex/midday-exposure-triage`; its issue56 ledger and private raw KTX files, CLI receipts, native UI observations and bounded system-log review. Capture is intact and CLI replay/inline-buffer export succeeds.
 - Next action: Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data.
 - Verification: Disabled action recurs with resource-context and loaded-image export, graceful Xcode restart, valid names and alternate artifact/Downloads/tmp destinations. Console lock state is false. Directory ownership/write checks and free space do not establish an application access cause; no permission reset is selected. Apple CLI help explicitly exports textures as PNG only. Required actual meter/prior and SSR depth raw inputs remain missing.
 - Owner verification: pending
@@ -19159,7 +19159,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 75 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: 45aea65c0366f3f6390f1773ff4191bc9afa6ba2 and the two companion changes recorded in issue75; affected existing owner llvoicewebrtc.cpp.
-- Evidence: [Issue #75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #75](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/75), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. Rejected/malformed provisioning enters session exit; retry/exit waits and region callbacks lack the selected upstream shutdown guards. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19181,7 +19181,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 76 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: 0f858b1d6585289579de58ca844bffd783bcdd8b through edead3865c1dd3acf4d9112ed67bf4f3d6fec964, in issue76 order; affected existing owner llvoicechannel.cpp/.h and llimview.cpp.
-- Evidence: [Issue #76](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/76), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #76](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/76), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The current map erasure is not ownership-aware, session-ID replacement erases an unchecked lookup, and request coroutines retain raw channel lifetime assumptions. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19203,7 +19203,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 77 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: 4a381131e4effeced7c08d389f807de92b788fbf; affected existing owner llmodel.cpp.
-- Evidence: [Issue #77](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/77), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #77](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/77), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The byte cursor is unaligned-safe but no aggregate Positions length proof precedes count-driven copies. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19225,7 +19225,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 78 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: f279f07b2b3443bfb03c58cd429da3173eec97d0, helper hunk only; affected existing owner lltinygltfhelper.cpp.
-- Evidence: [Issue #78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #78](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/78), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The helper checks nonnegative indices then dereferences both vectors without checking their sizes. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19247,7 +19247,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 79 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: 0c5dfdf5a5aed3b38696865d13440601227ceaa7; affected existing owner llviewermessage.cpp.
-- Evidence: [Issue #79](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/79), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #79](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/79), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The current kill handler lacks the upstream seated-linkset/outgoing-region guard while retaining teleport-held kills and cache-refusal logic. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19269,7 +19269,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 80 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: a0d172be4421666b61356b1694b04ea036d59f91; affected existing owner llinventorypanel.cpp/.h, llinventorybridge.cpp and llavataractions.cpp.
-- Evidence: [Issue #80](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/80), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #80](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/80), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The active-panel query exposes only auto_open and restores a minimized chosen floater unconditionally. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19291,7 +19291,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 81 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: a2d4a9eb028e831c89da1ee96021d12342dd1f04; affected existing owner llimview.cpp.
-- Evidence: [Issue #81](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/81), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #81](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/81), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. After addMessage may reject/leave a conference, the handler checks mute state but not surviving session existence before launching acceptance. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19313,7 +19313,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 82 native upstream intake
 - Discovered: 2026-12-06
 - Original reference: 60aa3e2f7c47b0985996e27741836a1b2983a2e1; affected existing owner llcircuit.cpp and llcircuit_test.cpp.
-- Evidence: [Issue #82](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/82), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue #82](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/82), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. pingTimerStart calls getMessageTimeSeconds() with its default cached-time argument instead of requesting the send timestamp. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19334,7 +19334,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue75 shutdown intake
 - Discovered: 2026-12-06
 - Original reference: Current native main985b21e751137411656837959a3af9ec63f6c948, LLWebRTCVoiceClient::OnConnectionShutDown; adjacent to the selected upstream OnConnectionFailure guard.
-- Evidence: [Issue75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
+- Evidence: [Issue75](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/75), [batch ledger](work/active/issues-75-82-review.md).
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: With a matching current session, OnConnectionShutDown reads gAgent.getRegion()->getRegionID() without a null check. This source-confirmed adjacent hazard would remain in the issue75 shutdown acceptance path even after the upstream failure callback repair. No runtime crash or broad teardown attribution is claimed. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19355,7 +19355,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issues75–82 integrator
 - Discovered: 2026-12-06
 - Original reference: Local combined source1bc5c61e93232458075f40dac2c4bed99a7f2507, newview/CMakeLists.txt lltinygltfhelper_tests uses PROJECT newview; actual viewer target is alchemy-bin.
-- Evidence: [Batch ledger](work/active/issues-75-82-review.md), [issue78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78); private build.log/build.json retain CMake generation failure before compilation.
+- Evidence: [Batch ledger](work/active/issues-75-82-review.md), [issue78](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/78); private build.log/build.json retain CMake generation failure before compilation.
 - Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
 - Verification: Fresh baseline configure succeeds, but combined source auto-regeneration fails target-property lookup because target newview does not exist. This is newly introduced test wiring, not a viewer runtime defect or an inherited issue78 symptom. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
 - Owner verification: passed
@@ -19377,7 +19377,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue58 numerical prototype gate
 - Discovered: 2026-12-06
 - Original reference: Current main7101b076af, accepted point ONE+ONE accumulation into RGBA16Float; private headless programmable color0/ROG0 numerical oracle under issue58.
-- Evidence: [Issue58 contract and work ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/work/active/issue-58-clustered-point-lighting.md), [issue58](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/58); private numerics-gate/validated-fast results, source and raw-half outputs.
+- Evidence: [Issue58 contract and work ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/work/active/issue-58-clustered-point-lighting.md), [issue58](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/58); private numerics-gate/validated-fast results, source and raw-half outputs.
 - Next action: Keep the accepted report under review in PR85, retaining all failed models and limits. Do not merge without separate authorization, close58/57 early, integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established.
 - Verification: Initial 69-case physical M1 Max test completed with API/Shader Validation and no command error: float-source/per-draw-half casts differed in 46 cases/4,725 components; pre-half-source casts differed in 31/3,150; one-store negative control differed in 47/4,025. A subsequent 71-case control matched all 9,940 raw half components using local RTZ16(float32(destination + full-float source)) after each original draw. Both production Fast+preserveInvariance and Safe controls passed; alpha was preserved. Pre-rounding the source still failed a finite positive discriminator. Independent fixture/raw-output review found no binding, completion or readback fault. This qualifies a finite blend-boundary model on M1 Max, not integrated lighting, other hardware or performance.
 - Owner verification: pending
@@ -19388,10 +19388,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Registered immediately after the first native strict comparison and before precision-control repair attempts. Current shader/renderer files and ordinary point path remain untouched. Existing PPD351 is a different earlier specialization failure; do not infer a shared cause. Preserve raw evidence, explicit GPU validation and valid no-go outcome.
 - Local integer conversion avoids the macOS 27-only global conversion-rounding option used as a diagnostic control. No global shader arithmetic or tolerance change was made. Private numerics-gate/README.md and oracle-peer-review.md retain exact source/report hashes, commands and all failures. A private output-directory naming collision was corrected and the earlier successful control recreated; it was not an SDK getter defect. Actual point-shader qualification remains pending.
-- Subsequent actual-point fixture passes 60 cases / 4,768,232 raw half components against the frozen accepted library, including both large positive planes and unchanged inside groups. Independent raw review confirms exact equality and actual positive candidate work in 50 cases. See the [research report](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/research/issue-58-point-clustering-20261206.md). This remains private shader evidence: sampled depth is not a carried main-pass attachment and no production transaction, live frame or performance is qualified.
+- Subsequent actual-point fixture passes 60 cases / 4,768,232 raw half components against the frozen accepted library, including both large positive planes and unchanged inside groups. Independent raw review confirms exact equality and actual positive candidate work in 50 cases. See the [research report](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/research/issue-58-point-clustering-20261206.md). This remains private shader evidence: sampled depth is not a carried main-pass attachment and no production transaction, live frame or performance is qualified.
 - The following complete isolated cost gate rejects the local-conversion prototype: four active 1024×576 cells lose owner wall 9.9–37.3%, CPU and GPU in all 30 paired blocks (300 measured samples/arm/cell); inside-only unchanged control remains flat. Independent audit verifies all 3,000 samples and measurement boundaries. No production implementation, new dormant flag or exclusive shipping test was added. This rejects the tested CPU-bin/fetch consumer, not all clustering or the accepted ordinary renderer. No further scene measurement is justified for this candidate.
 - 2026-12-06: Owner accepts rejection of the source-pinned prototype. Defer this experimental lead with all numerical/cost evidence retained; publish only the readable documentation through review. No production correction, owner-rendered success or main-merge authorization is claimed. PPD-793 remains reserved in subsequent worktrees; the next unallocated record is PPD-794.
-- 2026-12-06: Accepted report739356a4b68daf6fb7c802f282cebd7b9e8bec92 is pushed; [PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85) is open against main7101b076af. The issue now links the source-pinned no-go result and remains open. Publication includes six documentation/index files, no indra/tools changes and no private artifacts. No merge or release was performed; this receipt does not claim pending CI passed.
+- 2026-12-06: Accepted report739356a4b68daf6fb7c802f282cebd7b9e8bec92 is pushed; [PR85](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/85) is open against main7101b076af. The issue now links the source-pinned no-go result and remains open. Publication includes six documentation/index files, no indra/tools changes and no private artifacts. No merge or release was performed; this receipt does not claim pending CI passed.
 
 ## PPD-794 — Failed ordered UI pixel readback retains stale request metadata
 
@@ -19549,7 +19549,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue61 Spatial HDR color fidelity
 - Discovered: 2026-12-07
 - Original reference: New explicit MetalFX HDR wrapper and direct-vendor control on physical Apple Silicon/macOS27.2.1; no production viewer is running this path yet.
-- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), private full-hdr-baseline-red.log and full-hdr-red-identity.json. Three Spatial cases pass, including wrapper/direct native HDR parity; flat-color preservation fails36,864 component assertions, e.g pure blue4 becomes3.8984375 instead of staying within the declared0.4% fidelity limit.; [follow-up issue88](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/88).
+- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), private full-hdr-baseline-red.log and full-hdr-red-identity.json. Three Spatial cases pass, including wrapper/direct native HDR parity; flat-color preservation fails36,864 component assertions, e.g pure blue4 becomes3.8984375 instead of staying within the declared0.4% fidelity limit.; [follow-up issue88](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/88).
 - Next action: Identify vendor HDR reversible-tone precision and qualify a color-correct bounded linear-unit alternative or preconditioning. Preserve direct-vendor controls and actual errors; do not loosen the color oracle merely to pass or declare HDR impossible from this one vendor mode.
 - Verification: Actual GPU/API/Shader-validated numerical result, not a live viewer regression. The wrapper matches direct vendor output, so its parity alone is insufficient quality proof. Alternative processing has now been measured privately; fixed64 Linear lowers worst tested highlight loss to about0.65% but still fails the original criterion. Root integration is functional source, not a qualified viewer result.
 - Owner verification: pending
@@ -19707,7 +19707,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Native startup/input follow-up
 - Discovered: 2026-12-07
 - Original reference: Accepted native llwindowsdl.cpp SDL key/focus delivery and viewer input/startup gates; no input-handler change in the PPD805 patch. Exact cause and onset relative to STATE_STARTED are unknown.
-- Evidence: [Issue86 owner review follow-up](work/active/issue-86-terrain-shadow-readiness.md); private69825 run20261207T102122Z startup-input-triage.json and continuous byte-zero watcher.; [follow-up issue89](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/89).
+- Evidence: [Issue86 owner review follow-up](work/active/issue-86-terrain-shadow-readiness.md); private69825 run20261207T102122Z startup-input-triage.json and continuous byte-zero watcher.; [follow-up issue89](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/89).
 - Next action: If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected.
 - Verification: Owner reports arrow keys do not turn, then spontaneously start working after a while. ExactPID30854/app69825/source70e75746ce is verified; AX shows its standard window focused at inspection. Agent sends no keys/clicks, changes no settings and performs no restart. Log reaches STATE_STARTED at10:21:38Z after10:21:22launch, with no keyboard/focus warning or ERROR/FATAL through10:24:11Z. These observations do not establish cause or prove the delay lasted only until startup completion. Watcher30855 remains active. No corrective retest or fix.
 - Owner verification: pending
@@ -19727,7 +19727,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Native projector-shadow readiness follow-up
 - Discovered: 2026-12-07
 - Original reference: Exact69825/source70e75746ce pipeline.cpp17958 reports Metal world projector shadows are incompatible. Native CPU shadow-source output failure attribution is stage5/line13759/pass21/map1/directional0; the actual invalid field/producer is not identified. Keep accepted directional-constant PPD781 separate.
-- Evidence: [Issue86 owner runtime audit](work/active/issue-86-terrain-shadow-readiness.md), private completed20261207T102122Z renderer audit/source-bound log; second20261207T102710Z is a clean renderer control.; [follow-up issue90](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/90).
+- Evidence: [Issue86 owner runtime audit](work/active/issue-86-terrain-shadow-readiness.md), private completed20261207T102122Z renderer audit/source-bound log; second20261207T102710Z is a clean renderer control.; [follow-up issue90](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/90).
 - Next action: Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof.
 - Verification: First session10:25:42–43 has2main lighting transaction failures,6hero face post-publication rejections and31nonfinite-origin reset warnings; sampled main CPU shadow failed_views/end_incomplete31 and logical-main canceled31, mainGPU completion failures0. Probe shadow failures0. These families coincide but their causal ordering is unproved. Later session has main/probe shadow failures0, logical-main canceled0, no lighting/hero/finite warnings; PPD805 specifically records2unready terrain omissions/0preflight failures. Both sessions normalQuit,0ERROR/FATAL. No repair or corrective retest for this separate burst.
 - Owner verification: pending
@@ -19748,7 +19748,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue92 display headroom and effective HDR status
 - Discovered: 2026-12-07
 - Original reference: Accepted70e75746ce/69825 native HDR display, now current main5aed0ec2e4. AtH1 display shader returnsSDR; prepareMetalDisplayOutput calls the float path active from potential capability. Native EDR has no upstream GL equivalent.
-- Evidence: [Issue92 diagnosis and repair](work/active/issue-92-edr-headroom.md), [issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92).
+- Evidence: [Issue92 diagnosis and repair](work/active/issue-92-edr-headroom.md), [issue92](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/92).
 - Next action: No remaining work in accepted issue92 scope. If symptoms recur, reopen with actual capability/policy evidence; retain unqualified same-process recovery, external/sleep-wake, optical and performance limits.
 - Verification: Local69835/source02f2a passes canonical build,26native/152091checks,3CPU suites,346ARM64/source/OpenHT/signature/symbol checks. Real window output reaches14.61 with194489pixels above1. Actual suppression changes epoch61/H14.61→epoch62/H1; subsequent clean normal-profile fullscreen/Midday relaunch returns14.61. Both normalQuit/watch audits have0ERROR/FATAL and inspected renderer failures0. Original OS trigger and optical nit measurements remain unknown; owner approves the scoped repair and closure.
 - Owner verification: passed
@@ -19823,7 +19823,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 measurement qualification
 - Discovered: 2026-12-08
 - Original reference: tools/metal/quiet_capture.py table_coverage compares raw metric names directly with unnumbered GPU_FAMILIES. Installed Xcode27.2 emits raw3.GPU Begin to End/4.GPU Active Time and unnumbered fmt values; both valid families are discarded.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private settled/loading exports each contain2196 target rows, including both GPU families across all61 buckets. Original collector exits1 and failed receipts remain unchanged.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private settled/loading exports each contain2196 target rows, including both GPU families across all61 buckets. Original collector exits1 and failed receipts remain unchanged.
 - Next action: Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again.
 - Verification: Exact raw-name numeric-prefix normalization retains the whitelist and rejects misleading formatted labels. All47 focused collector tests pass. Both saved recordings pass offline requalification with actual target CPU/GPU timestamp coverage; original collector failures remain unchanged. No new GPU recording or hardware-utilization claim.
 - Owner verification: pending
@@ -19845,7 +19845,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled local alpreparedtexturecache.cpp uses the shared state mutex for snapshot/requestPurge and for worker openat/fstat/unlink/rename operations. Main-thread status/purge callers can inherit filesystem latency.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private first-control-lock-review source/hash and independent review. This is a new unshipped implementation finding, not attribution to an owner-observed stall.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private first-control-lock-review source/hash and independent review. This is a new unshipped implementation finding, not attribution to an owner-observed stall.
 - Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective source review, actual build/tests and runtime. No successful prototype build or viewer performance result exists yet.
 - Owner verification: pending
@@ -19869,7 +19869,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled alpreparedtexturecache.cpp store admission bounds raw payload bytes but has no pending-job count limit. Legal tiny RGB images can exhaust metadata memory long before the64MiB raw cap; disk MaxEntries is checked only at publication.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review of raw-copy/pending-map/deque/active-writer ownership. No runtime resource exhaustion or owner incident is asserted.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review of raw-copy/pending-map/deque/active-writer ownership. No runtime resource exhaustion or owner incident is asserted.
 - Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective source review and actual tests/build/runtime. The current finding is source-confirmed against an unshipped prototype only.
 - Owner verification: pending
@@ -19893,7 +19893,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: Integrated6f97483b78 scan calls roomLocked before comparing incoming persisted recency. When a smaller budget is selected, scanning recentA before oldB can evict A to admit B, despite their valid persisted timestamps.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source case against first uncompiled integrated owner. This is a new candidate policy defect, not measured baseline behavior or an owner-reported symptom.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source case against first uncompiled integrated owner. This is a new candidate policy defect, not measured baseline behavior or an owner-reported symptom.
 - Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective implementation and actual native test/build/runtime. Initial helper syntax-only proof does not validate this policy.
 - Owner verification: pending
@@ -19917,7 +19917,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue164 production crash repair; retained Issue68 origin
 - Discovered: 2026-12-08
 - Original reference: Exact candidate69848/sourcecbbf51c6908a5e91797768867dfdaed1c2812133 crashes on main thread in LLVOCacheEntry::updateParentBoundingInfo(child), reached from setBoundingInfo/decodeBoundingInfo/probeCache/network cached-object update during Club-to-Home return. Scene-cache source is unchanged by the prepared-texture prototype; causal interaction remains unproved.
-- Evidence: [Issue164](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164), [production repair ledger](work/active/issue-164-cache-bounds.md), retained [Issue68 evidence](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md). Matching70267 IPS/binary instructions and exact release-source failing control are retained privately; original B1 history is preserved below.
+- Evidence: [Issue164](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/164), [production repair ledger](work/active/issue-164-cache-bounds.md), retained [Issue68 evidence](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md). Matching70267 IPS/binary instructions and exact release-source failing control are retained privately; original B1 history is preserved below.
 - Next action: Retain the main-integrated repair and regression; PR165 merged92075282a0 and Issue164 closed. Reopen this stable record on recurrence. No further source publication, new release or current-viewer restart requested.
 - Verification: Exact released8af source fails under UBSan through getSpatialExtents -> both bounds overloads -> removeActiveCacheEntry, matching the binary-proven null child.mEntry crash. Corrected actual-source recovery fixture passes128ASan/UBSan checks (26focused bounds checks); both canonical cache CTests pass. Native70271/source de9b5c9ebd builds; source/PNJ/SDK/import/deep-strict ad-hoc signature checks and311tooling tests(1skip), harness/strict audit pass. Logical identity links, later rebound, saved sphere, state retirement and parent-first/mixed bounds are covered.
 - Owner verification: passed
@@ -19942,14 +19942,14 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
 
 - 2026-12-22: Owner release70267/source8af53cf14c crashes08:28:03UTC, PID51417, main-thread KillObject/removal -> cached parent bounds. Matching installed UUIDEC5F38EA-2371-3FCC-996C-930C106F4D42 and instruction audit prove child spatial accessor returns0x30 from null child.mEntry; subsequent ldp faults. Logs/IPS/instructions retained privately under crash-20261222-082806. Exact child identity/prior retention event remain unknown.
-- 2026-12-22: Retained fixes a70bab3f23/ed529a4c0e are absent from production ancestry; PR93 closed unmerged, not an integrated guard later removed. The six Issue161 intakes did not alter this path. [Issue164](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/164) tracks the production repair independently of the rejected cache experiment.
+- 2026-12-22: Retained fixes a70bab3f23/ed529a4c0e are absent from production ancestry; PR93 closed unmerged, not an integrated guard later removed. The six Issue161 intakes did not alter this path. [Issue164](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/164) tracks the production repair independently of the rejected cache experiment.
 - 2026-12-22: Owner explicitly instructs fix, update/close PPD815, main merge and GitHub push so the repair is retained. Closure authorization is explicit; no owner-run corrective live test is invented. Record corrective evidence and the closure decision after qualification. No new release or current-viewer restart requested.
 
 - Owner verification basis: The owner explicitly directs closure of this exact diagnosed defect after corrective qualification (“fix it ... update ... close it ... merge ... push”). This records that closure/acceptance decision; it does not assert a fresh owner-run live test. The latest explicit instruction supersedes the earlier requirement to leave this record awaiting that live retest.
 - Resolution: Verified mechanism repair and explicitly owner-directed closure. Skip bounds only for nonspatial children while retaining their identity links; initialize the fresh parent own radius before child unions. No prepared-cache experiment or workaround setting. Full fresh live KillObject/UI behavior remains outside the executed controlled-boundary tests.
 - 2026-12-22: Integrated de9b5c9ebd from core10067721d5, with a70/ed529 bounds-only provenance. Old release control reproduces the exact removal caller/null access; repaired128checks and independent review pass. Close per the owner's explicit instruction after this corrective verification, not by treating build success as a new live owner result. Guarded publication follows under Issue164.
 
-- 2026-12-22: [PR165](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/165) merged at92075282a0 with expected-head guard; actual tree equals the reviewed tree and product inputs equal qualified70271. Guard presence in origin/main and clean local-main synchronization are verified. Issue164 auto-closed. No new release or live retest claimed.
+- 2026-12-22: [PR165](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/165) merged at92075282a0 with expected-head guard; actual tree equals the reviewed tree and product inputs equal qualified70271. Guard presence in origin/main and clean local-main synchronization are verified. Issue164 auto-closed. No new release or live retest claimed.
 
 ## PPD-816 — Overview stop timer can signal natural finalization again
 
@@ -19958,7 +19958,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 measurement harness
 - Discovered: 2026-12-08
 - Original reference: quiet_capture.py observes natural Stopping recording/Saving output text and sets finalizing_at, but the ready+seconds+5 timer ignores that state and can send SIGINT again.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); A1 CPU120s fails90s save deadline, exits1/finaltrace40960B. Receipt observes automatic SIGINT106ms before stopping text; whether this caused the Apple stall is unproved. Source permits an additional signal even when natural finalization is already observed.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); A1 CPU120s fails90s save deadline, exits1/finaltrace40960B. Receipt observes automatic SIGINT106ms before stopping text; whether this caused the Apple stall is unproved. Source permits an additional signal even when natural finalization is already observed.
 - Next action: Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency.
 - Verification: Corrective18ca218f87/053c962423 passes53focused/295fulltools tests(1optional skip), integrated fullsuite and independent staticreview. Baseline fails4 targeted assertions. No valid A1CPU capture or proof of Apple-save-stall repair is claimed.
 - Owner verification: pending
@@ -19980,7 +19980,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Separate statistics API follow-up
 - Discovered: 2026-12-08
 - Original reference: LLStats.getPerfData labels texture_bytes_alloc_mb after dividing LLImageGL::getTextureBytesAllocated by1024*512 in llstatslistener.cpp186; TextureConsole uses the same getter divided by1024*1024 in lltextureview.cpp606.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md), source-only observer audit at053c962423. API numeric result is twice the console MiB conversion; this field is not used in issue68 memory or performance conclusions. No owner-observed symptom or runtime allocation error is attributed.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md), source-only observer audit at053c962423. API numeric result is twice the console MiB conversion; this field is not used in issue68 memory or performance conclusions. No owner-observed symptom or runtime allocation error is attributed.
 - Next action: In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements.
 - Resolution: Deferred to a separate scoped statistics API repair because issue68 does not use this field. Preserve historical numeric provenance and confirm the public unit contract before changing consumers.
 - Verification: Source discrepancy confirmed; no repair or runtime collection performed.
@@ -19999,7 +19999,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 temporary research observer review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled observer draft calls function-static Session shutdown from global LLViewerTextureList destructor. Session initializes after the global texture list, so destruction order can destroy Session first.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
 - Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Corrected explicit shutdown is independently reviewed; actual helper lifecycle/FIFO/footer/bound tests and canonical69863/69865 builds pass. Functional155 and matched131/130-sample runs complete normal Quit with uncensored joined footers and zero dropped/I/O records. Observer remains temporary and must be removed before publication; no global-destructor runtime crash was attributed.
 - Owner verification: pending
@@ -20021,7 +20021,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 temporary research observer review
 - Discovered: 2026-12-08
 - Original reference: First compiled67a65fed observer checks terminal reason before setting producer_active. Writer file-limit termination can finalize between them, leaving attempted/dropped counters mutable after the footer.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
 - Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Sequentially consistent admission/reason handshake and post-admission recheck integrate before runtime. Actual helper cap/footer/idle tests, independent review and canonical builds pass; completed functional/matched runs have exact attempted/enqueued/written counts and zero dropped/I/O records. Failure histories remain; no texture publication change or owner incident is asserted.
 - Owner verification: pending
@@ -20043,7 +20043,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 private measurement qualification
 - Discovered: 2026-12-08
 - Original reference: First private quality/native join chooses Aq2Home tick2 with native_exact but3456x1916, despite the predeclared3456x2168 output requirement. It reports an initial-window failure using an ineligible anchor.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained original Aq2join and separate corrected point-mode receipt ee18a51e30836c6d9b207d60bf489516ff38430c72cfcedc883c1cf94702a573. Helperauthor confirms omitted filter. No comparative performance was promoted.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained original Aq2join and separate corrected point-mode receipt ee18a51e30836c6d9b207d60bf489516ff38430c72cfcedc883c1cf94702a573. Helperauthor confirms omitted filter. No comparative performance was promoted.
 - Next action: Require expected dimensions/preset at the first qualifying point and every later point, retain all later failures without reanchoring, run wrong-initial-size/later-failure/missing-frame/state controls. Preserve continuous-frame cadence failures separately from complete sampled point-mode proof.
 - Verification: Corrected small-receipt audit selectsHome tick8 with59valid points andClub tick118 with58valid points; all292quality intervals have retained containingframes. All4wrong-size/later-failure/missing-frame/state controls pass. Whole-window cadence failure/missingiteration1239 remains unpromoted.
 - Owner verification: pending
@@ -20061,7 +20061,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 private QA orchestration
 - Discovered: 2026-12-08
 - Original reference: mark-quality-ready.py reads only1500 trailing bytes and parses the final line, while observer-environment-proof.py reads2.1MiB; both are below the legal8MiB research-record bound. A valid large last tick can become a truncated JSON fragment and false preflight refusal.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before automated stable-fullscreen runs. No actual valid performance record was promoted from a failed preflight.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before automated stable-fullscreen runs. No actual valid performance record was promoted from a failed preflight.
 - Next action: Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation.
 - Verification: Shared bounded latest-complete-record reader is independently reviewed and passes16 offline large/partial/censor/source/freshness/orchestration controls. Matched pre-login fullscreen Off101020/On101647 both qualify and complete with full strict-census proof. Original false-refusal risk is repaired in private consumers; renderer/texture behavior is unaffected.
 - Owner verification: pending
@@ -20078,7 +20078,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 private QA orchestration
 - Discovered: 2026-12-08
 - Original reference: Initial auto-quality-route.py checks report.exists inside its try block, then the shared exception handler writes the same report path; rerunning against an existing receipt can replace the original evidence with its refusal.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); source-only review before the automator is first run. No actual receipt overwrite or renderer failure is asserted.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); source-only review before the automator is first run. No actual receipt overwrite or renderer failure is asserted.
 - Next action: Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation.
 - Verification: Existing-receipt refusal moves outside the receipt-writing exception path;16 offline controls and independent review pass, including original-byte preservation and successful-Quit race. Both matched automatic runs complete normally. No shipping code or source-observer format change is involved.
 - Owner verification: pending
@@ -20096,7 +20096,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 private QA orchestration
 - Discovered: 2026-12-08
 - Original reference: First8192MiB Off run103449/PID53537 uses69868/fa253. LLViewerControl.get returns TexturePreparedCacheSizeMB as the string8192 after the temporary CLI override; auto-quality-route and mark-quality-ready compare it directly with an integer8192 and reject valid equivalent policy metadata.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); actual raw cache-policy-before.json retains the textual value, actual startup log confirms disabled budget0, no ready.json or controlled interval starts. Root stops only its automator and requests normal viewer Quit. No viewer cache failure or performance conclusion is attributed.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); actual raw cache-policy-before.json retains the textual value, actual startup log confirms disabled budget0, no ready.json or controlled interval starts. Root stops only its automator and requests normal viewer Quit. No viewer cache failure or performance conclusion is attributed.
 - Next action: After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch.
 - Verification: Strict U32 integer/canonical-text normalization passes30 focused offline controls, syntax and independent review, preserving raw metadata and actual budget-log checks. Clean Off104340/population104918/warm105801 all qualify and complete normal Quit with unchanged415controls. First103449 remains failed setup; no telemetry prefix is promoted.
 - Owner verification: pending
@@ -20116,7 +20116,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue68 final functional qualification
 - Discovered: 2026-12-08
 - Original reference: Cleaned69870/source33821609a1 run112848/PID72692 is running normally. Matching-symbol data-only environment_data.py proof invokes LLDB's SBValue Python APIs; xcrun lldb exits by SIGSEGV (-11) before writing environment-data.json.
-- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained environment-data-lldb.log and invocation receipt. Viewer remains running and no debugger/server remains; no ready.json, controlled route or performance claim is promoted.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained environment-data-lldb.log and invocation receipt. Viewer remains running and no debugger/server remains; no ready.json, controlled route or performance claim is promoted.
 - Next action: Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering.
 - Verification: Stack identifies DWARFASTParserClang type completion reached by SBValue::Dereference; underlying debugger/symbol cause remains unknown. Matching69870 UUID80E455B8-E5E4-3AF0-9E03-1947D67C665D DWARF/nm offsets support a separately reviewed76-byte raw-read collector. Actual raw probe exits0, verifies selected LOCAL and identical local/current sky carrying exact Midday identity, detaches and leaves the viewer running. No inferior functions or unknown asset/pointer output. Original failed log/receipt remain unchanged; no performance evidence is taken from setup.
 - Owner verification: pending
@@ -20137,7 +20137,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue94 integrator
 - Discovered: 2026-12-08
 - Original reference: Original Alchemy408fd6c014 has the same floater_tools.xml object_vertical, LLPanel child-before-parent construction, LLTabContainer page resize, LLView follows behavior and LLViewBorder full-height line draw.
-- Evidence: [Issue94 task ledger](work/active/issue-94-object-tab-divider.md); private owner screenshot dated 8 December 2026; [GitHub issue94](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/94).
+- Evidence: [Issue94 task ledger](work/active/issue-94-object-tab-divider.md); private owner screenshot dated 8 December 2026; [GitHub issue94](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/94).
 - Next action: Retain the owner-verified evidence and the GitHub94/PR95 publication receipt; reopen if this symptom recurs. No remaining repair or additional approval is required for the accepted scope.
 - Verification: Corrected69871/bb0afef592 builds and passes3affected UI CTests,346ARM64 slices, deep signature, source/import/OpenHT checks, XML/harness/strict-source gates. Actual in-world General → Object → General → Object observations keep the divider within its panel. The owner personally checks this candidate and confirms “looks good, i checked” and “fixed”.
 - Owner verification: passed
@@ -20158,7 +20158,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life mesh download validation](https://github.com/secondlife/viewer/commit/46646702a9a41ce8cd3289677eb9cfafee4a1ffe).
-- Evidence: `LLMeshHeader::fromLLSD` stores unvalidated section metadata and mesh cache/response paths do not consistently require complete sections. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: `LLMeshHeader::fromLLSD` stores unvalidated section metadata and mesh cache/response paths do not consistently require complete sections. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Request a normal download and cache reuse check with an approved mesh asset during owner review.
 - Verification: The packaged-source sanitizer fixture covers header ranges, overlap and incomplete cache reads. Volume decode and live startup checks pass. Malformed live asset injection was outside the saved-profile run.
 - Owner verification: pending
@@ -20177,7 +20177,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life empty model decomposition fix](https://github.com/secondlife/viewer/commit/3acba9b80b36f3b85e873b95a071c42341b4e918).
-- Evidence: `LLPhysicsDecomp::setMeshData` takes the first positions and indices before checking the request has valid mesh data. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: `LLPhysicsDecomp::setMeshData` takes the first positions and indices before checking the request has valid mesh data. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Check the affected mesh upload paths with owner fixtures.
 - Verification: The packaged-source sanitizer fixture checks empty and vertex-only inputs. A live upload with an empty physics model remains unrun.
 - Owner verification: pending
@@ -20196,7 +20196,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Alchemy local mesh proposal](https://github.com/AlchemyViewer/Alchemy/pull/714).
-- Evidence: `LLLocalMesh` creates the drawable before installing geometry. Drawable creation can reach `updateLOD()` with no volume. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: `LLLocalMesh` creates the drawable before installing geometry. Drawable creation can reach `updateLOD()` with no volume. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Check local mesh rez, attach and hot reload in the review app.
 - Verification: The original upstream geometry-before-drawable change builds in the final viewer. Local mesh rez, attach and hot reload remain owner checks.
 - Owner verification: pending
@@ -20215,7 +20215,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life 360 Capture fix](https://github.com/secondlife/viewer/commit/477f45be8c7d9ed129074ebdc330647bd2e613f6).
-- Evidence: `LLFloater360Capture` switches mode on construction. Its destructor gates restoration on an obsolete setting. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: `LLFloater360Capture` switches mode on construction. Its destructor gates restoration on an obsolete setting. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Verify opening and closing 360 Capture and the resulting simulator interest-list mode.
 - Verification: The fix preserves the existing close/destruction and app-exit boundaries in the native Release build. The live smoke did not verify the capture floater's close or its simulator update.
 - Owner verification: pending
@@ -20234,7 +20234,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life material response bounds](https://github.com/secondlife/viewer/commit/a4235241346352c226e120d2d6c8c283871eaf4d).
-- Evidence: Material capability handlers use the general 256 MiB decompression limit. There is no material-specific ceiling in the current helper. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: Material capability handlers use the general 256 MiB decompression limit. There is no material-specific ceiling in the current helper. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Review the bounded batch and compatible full-list paths in the final candidate.
 - Verification: The LLSD fixture verifies exact byte limits and the compatible general route. The initial 1 MiB bulk limit rejected a 132,454-byte compressed live response. Final source keeps the 1 MiB limit on bounded routes. The warning did not recur on the same saved-profile fullscreen login.
 - Owner verification: pending
@@ -20253,7 +20253,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Alchemy material preview proposal](https://github.com/AlchemyViewer/Alchemy/pull/720).
-- Evidence: The native material preview stores coverage in HDR alpha. Its bloom extract treats that alpha as a prim glow signal. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Evidence: The native material preview stores coverage in HDR alpha. Its bloom extract treats that alpha as a prim glow signal. [Issue #102](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/102).
 - Next action: Compare the material swatch in the review app during owner validation.
 - Verification: The final Release Metal test passes 239 assertions with API and shader validation. The below-threshold coverage comparison is byte-exact and the RGB glow and filter checks pass.
 - Owner verification: pending
@@ -20272,7 +20272,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue103 investigator
 - Discovered: 2026-12-11
 - Original reference: The original Alchemy icon visibility lifecycle matches current main. Its UI cache looks at the published GL backing identifier. The native content-stamp mechanism dates to `2e255de87c`. The first affected packaged build is unknown.
-- Evidence: The owner reports partially missing avatar and group icons in Nearby, Friends and Groups. In build 69874, Nearby displayed gray placeholders. All visible portraits appeared after the owner switched to Friends and back. A Release-backed native fixture reproduced the cached fallback after staged texture publication. [Issue #103](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/103).
+- Evidence: The owner reports partially missing avatar and group icons in Nearby, Friends and Groups. In build 69874, Nearby displayed gray placeholders. All visible portraits appeared after the owner switched to Friends and back. A Release-backed native fixture reproduced the cached fallback after staged texture publication. [Issue #103](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/103).
 - Next action: Keep the rendered upload regression and owner-verified build evidence.
 - Verification: Stock reproduces the stale fallback. The repaired source passes exact RGBA readback for first publication, cancellation and replacement, and passes 46 native test cases with Metal API and GPU validation. The owner tested Native Review build 69880 and confirmed the reported People icon behavior was fixed. [Investigation and reproduction](work/active/issue-103-people-icons.md).
 - Owner verification: passed
@@ -20366,7 +20366,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Native dependency bootstrap
 - Discovered: 2026-12-12
 - Original reference: vcpkg submodule da2be01c400dd3ed102c1198752ef44c76aabe37, `ports/pffft/portfile.cmake` uses `vcpkg_from_bitbucket` for jpommier/pffft v1.0.0 with a pinned SHA512. The CI archive request returns HTTP410.
-- Evidence: [Exact CI job](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49025851276/job/150798032681); [retained classification and missing prerequisite](work/active/issue-106-eye-crossing-bounds.md).
+- Evidence: [Exact CI job](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/49025851276/job/150798032681); [retained classification and missing prerequisite](work/active/issue-106-eye-crossing-bounds.md).
 - Next action: Restore a retrievable, provenance-verified pinned PFFFT archive or separately qualify a port adaptation, then run uncached bootstrap and affected build/CPU checks. Existing cached builds do not prove source download availability. Keep this dependency work separate from renderer acceptance and OpenHT-only pixel decoding.
 - Verification: PR105 native run49025851276/job150798032681 fails at21:44:57UTC in Bootstrap/configure while installing dependency164/169 pffft:arm64-osx-alchemy-release@1.0.0; archive https://bitbucket.com/jpommier/pffft/get/v1.0.0.tar.gz returns410 and vcpkg reports nontransient BUILD_FAILED/install failure. Viewer/Metal compilation, CPU tests and static analysis are skipped. Documentation/tooling run49025851289 passes. Local Issue106 canonical build and physical GPU tests pass with existing cached dependencies; no fresh-download or repaired-CI claim.
 - Owner verification: pending
@@ -20406,7 +20406,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue123 native qualification
 - Discovered: 2026-12-14
 - Original reference: New sharpening fixture at source001cfa9061 counts committed commands before encode and after its commit helper calls `ALMetalDevice::waitUntilIdle`; that helper submits a separate named idle-barrier command.
-- Evidence: [Issue123 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/644ccd2588b21ed0897868c11b1df7d7e4671687/docs/metal/work/active/issue-123-temporal-sharpening.md); retained private focused-validation.log. All48 frame-count assertions fail by exactly one while the remaining10548630 assertions pass, including image/alpha/history/pool/cancellation checks; three CPU CTests pass. This is a new fixture defect, not an observed viewer duplicate submission.
+- Evidence: [Issue123 ledger](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/644ccd2588b21ed0897868c11b1df7d7e4671687/docs/metal/work/active/issue-123-temporal-sharpening.md); retained private focused-validation.log. All48 frame-count assertions fail by exactly one while the remaining10548630 assertions pass, including image/alpha/history/pool/cancellation checks; three CPU CTests pass. This is a new fixture defect, not an observed viewer duplicate submission.
 - Next action: Preserve the corrected boundary and failed control while Issue123 awaits owner feature review; no duplicate viewer submission was established.
 - Verification: `almetaldevice.mm` source proves `waitUntilIdle` creates and commits `Alchemy idle barrier`; physical test run reproduces48 count failures at the post-wait boundary. Corrected sourceb368ea1073 passes10548698assertions/3cases under API/GPU Validation, retaining exactly-one-frame-commit before the independent wait and all original image/history/pool checks.
 - Owner verification: pending
@@ -20463,8 +20463,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Canonical combined build6921d1ac1e fails reconstruction_eligibility_test.py generate() with ValueError before compiling its fixture.
 - Evidence: [Combined issue125 ledger](work/active/issue-125-temporal-uv.md); production water bindings moved intact from reconstruction into encodeRealMotion() in the state include, while the fixture searches only the old include. Combined source reviews confirm the bindings remain. Raw failed build retained privately.
-- Next action: Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126).
-- Verification: Failed build reproduced. Owner-aware extraction follows encodeRealMotion() when present and retains the old include for pinned revisions; source block remains verbatim/hashed. Current combined and main control dd766e9 each execute7cases/994checks with zero failures under ASan/UBSan. Combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126); no viewer-rendering result is inferred.
+- Next action: Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126).
+- Verification: Failed build reproduced. Owner-aware extraction follows encodeRealMotion() when present and retains the old include for pinned revisions; source block remains verbatim/hashed. Current combined and main control dd766e9 each execute7cases/994checks with zero failures under ASan/UBSan. Combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126); no viewer-rendering result is inferred.
 - Owner verification: pending
 - Push approval: granted
 
@@ -20953,7 +20953,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue146 media browser zoom state
 - Discovered: 2026-12-18
 - Original reference: Native main490208a262, LLViewerMediaImpl::setPageZoomFactor and initializePlugin in indra/newview/llviewermedia.cpp.
-- Evidence: [Issue146](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/146), [local investigation](work/active/issue-146-media-zoom.md). Owner70176 recording shows fixed Destinations floater bounds while embedded content alternates approximately1x/2x during hover. Source independently drops requests made before the plugin exists and can replace a newer requested zoom with the previous plugin's initialization value on recreation.
+- Evidence: [Issue146](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/146), [local investigation](work/active/issue-146-media-zoom.md). Owner70176 recording shows fixed Destinations floater bounds while embedded content alternates approximately1x/2x during hover. Source independently drops requests made before the plugin exists and can replace a newer requested zoom with the previous plugin's initialization value on recreation.
 - Next action: Retain the owner-verified media lifecycle repair merged through PR147. Shared-origin contention remains a hypothesis; no further repair or owner test is required for the accepted reported symptom.
 - Verification: Owner confirms “destinations is fixed” on canonical review70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23; scoped media source/fixtures are byte-identical to5ebe6bd2b3. Canonical newview/media_zoom and native preferences/preset checks, ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates pass. Complete source-extracted setter/initializePlugin fixture: unchanged main490control fails10of23checks, candidate23of23pass optimized ARM64 and ASan/UBSan. Shared-origin contention remains source-supported without isolated actual-zoom trace; owner acceptance establishes the reported repair, not that causal mechanism.
 - Owner verification: passed
@@ -20974,7 +20974,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue150 emoji picker UI
 - Discovered: 2026-12-18
 - Original reference: Owner screenshot from native Preview70196/aec7b4c771: More opens Choose Emoji with nearly blank category strip; narrow light-bulb remains, grid emoji and tone swatches render.
-- Evidence: [Issue150](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/150), [local investigation](work/active/issue-150-emoji-picker.md). Raw screenshot contains private chat and is retained privately. Source uses EmojiLarge in each equal-width LLButton, subtracting default4px label padding on each side; ordinary grid cells expose their full28px. Whole-cluster font clipping can reject a wide first glyph. This is a concrete source hypothesis, not yet measured native-font attribution.
+- Evidence: [Issue150](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/150), [local investigation](work/active/issue-150-emoji-picker.md). Raw screenshot contains private chat and is retained privately. Source uses EmojiLarge in each equal-width LLButton, subtracting default4px label padding on each side; ordinary grid cells expose their full28px. Whole-cluster font clipping can reject a wide first glyph. This is a concrete source hypothesis, not yet measured native-font attribution.
 - Next action: Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics.
 - Verification: Owner image confirms missing category icons. Skin-tone circle and five colored swatches are intentional choices. Pinned originalAlchemy822c6b407d has the same layout pattern; no new SSR/interpolation regression is established. Source-only review identifies label-budget discrepancy; native-font positive/negative controls and owner retest pending.
 - Owner verification: pending
@@ -21017,7 +21017,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue155 session promotion
 - Discovered: 2026-12-20
 - Original reference: LLIMMgr::addSession computes a temporary session ID and rebinds/reloads the reused floater before findAdHocIMSession can select an already-existing conference. A deduplicated route can leave the original floater bound to the unused temporary ID.
-- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
 - Next action: Owner checks new and existing-conference promotion after the authorized70220-source promotion; preserve independent chat settings and draft/request retirement. Separate runtime confirmation is still pending.
 - Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
 - Owner verification: pending
@@ -21037,7 +21037,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue155 translated group history
 - Discovered: 2026-12-20
 - Original reference: LLFloaterIMSession incoming callbacks retain an index/sender/original identity while LLIMSession::addMessagesFromServerHistory can rewrite indices. A pending group translation may miss its row or match a different identical older message after history merge.
-- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
 - Next action: Owner checks multi-sender translation and history behavior in70220; source uses exact-row tokens plus session/generation/sender/text guards. Group native translation was previously disabled; this record tracks the required extension safety boundary, not a claimed old-build live group failure.
 - Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
 - Owner verification: pending
@@ -21060,7 +21060,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue157 scene-loading/cache investigation
 - Discovered: 2026-12-21
 - Original reference: Native main1cbad870fd; LLTextureCache::purgeTexturesLazy retains an Entry snapshot across service admissions, validates only UUID/index before LLTextureCache::removeEntry subtracts snapshot.mBodySize. A normal same-UUID/index doWrite can have replaced that body with a different size.
-- Evidence: [Issue157](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/157), [source/log investigation](research/issue-157-scene-revisit-20261221.md), [task ledger](work/active/issue-157-scene-revisit.md). Private actual-source control extracts14unchanged production methods and uses real synthetic index/body files through documented boundary adapters.
+- Evidence: [Issue157](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/157), [source/log investigation](research/issue-157-scene-revisit-20261221.md), [task ledger](work/active/issue-157-scene-revisit.md). Private actual-source control extracts14unchanged production methods and uses real synthetic index/body files through documented boundary adapters.
 - Next action: Repair the size/identity accounting boundary locally, preserving header locking, stale-slot checks, write retirement and error paths; re-run the positive/interleaved-rewrite controls and relevant real cache tests before owner review. No production fix is present yet.
 - Verification: Baseline positive15/15checks pass. Interleaved normal100→200byte body rewrite passes23checks/fails1: total400B while map/index/files contain300B after purge. ASan/UBSan report no errors. Sequential component control is not a full worker-thread/viewer test or proof of occurrence in the owner's session.
 - Owner verification: pending
@@ -21079,7 +21079,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life d53110efb8ff1da8dae85330ee42201526142219; llmaterialmgr.cpp failure returns leave pending requests for 20 minutes, and coroutine launch precedes queue retirement. Preserve accepted full-list 256 MiB/batch 1 MiB limits.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Sanitized actual-class/source-backed material controls pass4cases/46assertions; original failure states fail6assertions each and original immediate dispatch reproduces use-after-free. Canonical combined affected34CTest entries pass. Full-region and batch caps retained. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21093,7 +21093,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 ## PPD-866 — Coroutine HTTP cancellation clears the handle before cancelling it
 
@@ -21102,7 +21102,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life cbcd9d3db9ee6bb85d50fb2f1afea30fb8bff4a4; llcorehttputil.cpp cleanState resets mYieldingHandle before requestCancel reads it. Preserve cleanup-before-cancel reentrancy.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Actual public adapter/real queue cancellation case passes within23llmessage CTest entries; a private relink of the old complete HTTP TU fails exactly the two handle checks. Cleanup-before-cancel ordering preserved. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21116,7 +21116,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 ## PPD-867 — Settings blender callers outlive the completion callback self-reference
 
@@ -21125,7 +21125,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life fadff5300e2fbb338441dddd3ab084f7d2071812; llsettingsbase.cpp update/setBlendFactor resume member access after triggerComplete may release the last owner. Keep looping constructor initialization below completion.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Actual production TU and5Catch2 cases/30assertions pass ASan/UBSan; original and missing-outer-hold controls each reproduce use-after-free. Canonical inventory9CTest entries pass; constructor and timed-completion controls retained. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21139,7 +21139,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 ## PPD-868 — RLVa runtime disable runs cleanup after disabling the handler
 
@@ -21148,7 +21148,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR715 head8d01d7849708e721ea7a6bf88de9328fc0a38f76; rlvhandler.cpp setEnabled(false) clears m_fEnabled before cleanup, which also asserts an exit/disconnect-only condition despite the runtime toggle.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Actual unchanged setEnabled/cleanup bodies with explicit external boundary substitutes pass69ASan/UBSan checks including three active-restriction toggle cycles. Original runtime/disabled-clear controls fail; independent consequence review passes. Full linked live RLVa remains unexecuted. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21162,7 +21162,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 ## PPD-869 — Group notice attachment handler reads an offer after its response may delete it
 
@@ -21171,7 +21171,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR723 head849455c33df858621b0713754059bd57a332eeff; lltoastgroupnotifypanel.cpp reads mInventoryOffer->mType after forceResponse can delete the nonpersistent offer. Scope excludes stale-notice recovery/autosave/autoaccept.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Actual unchanged handler/type-predicate bodies with explicit boundary substitutes pass26ASan/UBSan checks for self-deleting and persistent offers; old handler reproduces use-after-free. Same accept/notification policy retained. Full live group attachment receipt remains unexecuted. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21185,7 +21185,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 ## PPD-870 — Classic texture clipboard carries a null PBR key into material permission checks
 
@@ -21194,7 +21194,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR721 headb0c717a0b2c2fb5fe40cca5dfd44d9f7e0fcac7d; llpanelface.cpp writes null pbr unconditionally, while paste treats presence as a material. Preserve valid PBR permissions and classic paste clearing destination PBR.
-- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
 - Next action: Retain shipped repair/qualification and pending live owner verification. PR162 is merged; Alpha28 run50926548227 from8af53cf14c is in progress. No repeat release dispatch or incident attribution.
 - Verification: Full actual copy body with explicit boundary substitutes passes12ASan/UBSan checks; old producer writes the null PBR key. Downstream paste/permission bodies are unchanged; live inventory permissions and destination material clearing remain owner tests. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
@@ -21208,7 +21208,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: After qualified70264 handoff, owner explicitly authorizes main merge, GitHub push and release. This is scoped publication authorization; no new runtime/feature test result was reported and status remains ready_for_owner.
 
-- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
+- 2026-12-21: PR162 merged at8af53cf14c with expected-head guard and identical reviewed tree; local/GitHub main synchronized. Owner-authorized [Alpha28 run50926548227](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/50926548227) started with immutable source/publish=true. Issue161 auto-closed for shipped scope; this PPD retains unreported live owner verification.
 
 
 ## PPD-871 — Sunlight shadows form jagged bands on avatar skin as the camera distance changes
@@ -21218,7 +21218,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue167 avatar sun-shadow bands
 - Discovered: 2026-12-22
 - Original reference: Owner screenshots from release70267/source8af53cf14c show terraced bands across the back, neck, forehead and armpits. Owner reports the effect at Standard world resolution with SSR/SSAO disabled; a fixed-view Shadows=None control removes it.
-- Evidence: [Issue167](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
+- Evidence: [Issue167](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/167), [task ledger](work/active/issue-167-avatar-sun-bands.md). Raw owner images and running-session identity/watch remain private. Main1d8831c6 retains the same affected shader source as release8af53cf14c.
 - Next action: Retain owner-approved High/Ultra repair and original Low/Medium policy. PR168 is merged/pushed3c152964d2; owner-authorized Alpha29 run51055444023 is queued. Package/publication completion is pending; do not redispatch or infer a viewer-performance gain.
 - Verification: Owner confirms70281ON fixes the visible bands at High2 with no perceived major FPS/ms drop, then requests High/Ultra automation. Cleaned70285/c4d2c7b523 passes native build,534339receiver/664544deferred/895derivative assertions, Low/Medium original-output parity,95real-control checks, control/shadow-pack/gather/constants and346ARM64/source/PNJ/SDK/ad-hoc gates. Quantitative viewer cost and actual failing-draw attribution remain unproved.
 - Owner verification: passed
@@ -21247,7 +21247,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue170 coat material/transparency parity
 - Discovered: 2026-12-22
 - Original reference: Owner compares black coat in Firestorm with native70285, reporting flat fabric and a pale outer rim. Owner identifies image/viewer pairing and provides glass and opaque-wall backgrounds. Lighting/viewpoints are not matched; actual material is unknown.
-- Evidence: [Issue170](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/170), [task ledger](work/active/issue-170-coat-material-parity.md). Private image hashes and running24456/PNJ/log provenance retained; no actual failing GPU draw has yet been inspected.
+- Evidence: [Issue170](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/170), [task ledger](work/active/issue-170-coat-material-parity.md). Private image hashes and running24456/PNJ/log provenance retained; no actual failing GPU draw has yet been inspected.
 - Next action: Owner correction confirms the same problem in Standard and with interpolation on/off; use Standard/interpolationOFF as the failing control. Capture actual coat material/texture alpha and draw/attachments after owner-ready same-build capture-enabled restart, then compare applicable installed Firestorm shader contracts. Shadows/SSR on/off already had no effect; do not repeat. Opaque background proves glass is not required. No guessed fur/alpha/TBN patch.
 - Verification: Owner images and source mapping only. No corrective implementation, native build/GPU fixture, matched capture or owner repair acceptance.
 - Owner verification: pending
@@ -21264,8 +21264,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue171 Lightbox setting-row focus
 - Discovered: 2026-12-22
 - Original reference: Owner reports Tab does not move between Lightbox numeric fields. Source ee1586cc0d, ALSettingRow defaults tab_stop=false while inheriting LLUICtrl::canFocusChildren(), which returns hasTabStop(); LLTabStopFilter therefore prunes the row's children.
-- Evidence: [Issue171](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
-- Next action: No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch.
+- Evidence: [Issue171](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/171), [local repair ledger](work/active/issue-171-lightbox-tab.md). Whole row implementation and relevant shared focus rule match original pre-Metal822c6b4/1eb44bb; no interactive original-viewer run is claimed.
+- Next action: No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch.
 - Verification: Old production row fails both new real-control cases. Child-only override also fails Tab root discovery and is removed. Final row-local policy passes focused traversal/query/one-commit coverage and all117 llui CTest entries. Doctor/canonical build,346ARM64/source/PNJ/SDK/ad-hoc signature/strict-audit and matching-symbol checks pass. Owner interactive acceptance remains pending.
 - Owner verification: pending
 - Push approval: granted
@@ -21289,8 +21289,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Issue172 Basic Highlights control
 - Discovered: 2026-12-22
 - Original reference: Owner reports little visible difference at Highlights minus1/plus1 with Color Grading and Basic enabled. Original PNGs are SDR; subsequent HEIC has an ISO HDR gain map. Neither constitutes an actual bound-input GPU capture or a matched HDR pair.
-- Evidence: [Issue172](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/149). Private source/log/image identities are retained; no private capture is published.
-- Next action: No remaining Highlights source promotion: [PR173](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/173) merged/pushed3d1fc28277 under explicit owner approval. Monitor optional hosted native CI (queued at merge); retain the two baseline HDR-sample failures and separate Tab branch. No release authorized.
+- Evidence: [Issue172](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/172), [task ledger](work/active/issue-172-highlights.md), related overall-balance [Issue149](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/149). Private source/log/image identities are retained; no private capture is published.
+- Next action: No remaining Highlights source promotion: [PR173](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/173) merged/pushed3d1fc28277 under explicit owner approval. Monitor optional hosted native CI (queued at merge); retain the two baseline HDR-sample failures and separate Tab branch. No release authorized.
 - Verification: Gain correction retains scale/mask/order and zero behavior.14actual GPU cases/11734assertions,4EDR/postchain suites,grading-history CPU,canonical build,346ARM64/source/PNJ/SDK/import/ad-hoc/strict/matching-symbol checks pass. Broader case1828/1830 passes; identical two stale HDR-sample assertions persist with old library(API-only retry); original GPU1 old-library control times out before assertions. Owner confirms the qualified slider repair works. Actual bound-input scene capture and a whole-suite pass are not claimed.
 - Owner verification: passed
 - Push approval: granted
@@ -21309,7 +21309,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-22: Owner acceptance activates scoped publication authority and explicitly grants main merge/push. Running owner-launched PID83539 matches the qualified8b72c4b3 executable/source36898ad418 and normal-profile writer FD; startup identifies sole PNJ2K0.3.0. Read-only watcher attaches23:44UTC after bytezero scan, with23:38startup live-watch gap retained. Current session is preserved. Required protection endpoint is403 through integration; independent branch metadata reports unprotected/no required contexts and repository rulesets list is empty. Known broader fixture failures were disclosed before acceptance; no required CI bypass or all-green assertion.
 
-- 2026-12-22: Owner-authorized [PR173](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/173) merges exact head9465c6a709 into unchanged baseee1586cc0d as3d1fc282774cf8d797189e6967f470d7bb5abfe0. Prospective and final trees equal reviewed head; product/tools inputs equal qualified36898ad418. Documentation/tooling CI51202248061 passed; optional native CI51202248112 queued at merge. Branch unprotected, required contexts empty, applied rulesets empty; no required check bypass. Local main fast-forwarded and Tab product absence verified. No release.
+- 2026-12-22: Owner-authorized [PR173](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/173) merges exact head9465c6a709 into unchanged baseee1586cc0d as3d1fc282774cf8d797189e6967f470d7bb5abfe0. Prospective and final trees equal reviewed head; product/tools inputs equal qualified36898ad418. Documentation/tooling CI51202248061 passed; optional native CI51202248112 queued at merge. Branch unprotected, required contexts empty, applied rulesets empty; no required check bypass. Local main fast-forwarded and Tab product absence verified. No release.
 
 ## PPD-875 — Smooth camera turns through signed yaw can invalidate visible avatar impostors together
 
@@ -21318,7 +21318,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Avatar impostor invalidation
 - Discovered: 2026-12-24
 - Original reference: Owner investigation of synchronized refreshes on smooth camera turns.
-- Evidence: [Issue 177](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/177) and [qualification](work/active/issue-177-impostor-yaw.md).
+- Evidence: [Issue 177](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/177) and [qualification](work/active/issue-177-impostor-yaw.md).
 - Next action: Monitor for recurrence during camera turns after integration.
 - Verification: Independent clean processes, paired decision replay, real animated content, focused GPU and CPU coverage. Existing empty test selection documented in the ledger.
 - Owner verification: pending
@@ -21336,7 +21336,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Owner: Viewer statistics and Metal presentation owners
 - Discovered: 2026-12-26
 - Original reference: e7192df51e, LLViewerStats::updateFrameStats, ALMetalPresentedFPS and LLStatsListener.
-- Evidence: [Issue 184](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/184). PPD-850 fixed the primary visible timing rows. Other rows still sample the object update interval, and fixed-window counts and integer formatting hide fractional FPS.
+- Evidence: [Issue 184](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/184). PPD-850 fixed the primary visible timing rows. Other rows still sample the object update interval, and fixed-window counts and integer formatting hide fractional FPS.
 - Next action: Monitor [statistics](work/active/issue-184-statistics.md) for localized layout and graph behavior across transitions.
 - Verification: Release 70334 from 7a81612aa5 passed focused CPU, native presentation, reporting, historical replay and package checks. The owner session reached the world and emitted distinct timing domains. Detailed visual checks remain open.
 - Owner verification: pending

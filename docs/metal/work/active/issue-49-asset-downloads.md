@@ -1,6 +1,6 @@
 # Issue49 — HTTP403/404 asset delivery
 
-[Issue49](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/49), PPD774.
+[Issue49](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/49), PPD774.
 Base main47937802ee6a1d4c1ee5f79d49afb010a2ccd381. Published findings branch
 codex/issue-49-asset-downloads is separate from local source branch
 codex/issue-49-local-repair, isolated from paused Issue47 and older worktrees.

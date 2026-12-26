@@ -243,7 +243,7 @@ No workflow dispatch or billing changes. Older remote release tag68825 already
 contains the earlier319936679byte ZIP; preserve it. Repository currently public.
 
 Publication completed: GitHub release442275652 is public prerelease
-https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.68836-alpha4 .
+https://github.com/levdarkheart-lgtm/ReziumViewer/releases/tag/26.4.0.68836-alpha4 .
 Both server asset states uploaded/sizes/SHA256 digests match local ZIP+checksum;
 exact tag points to9f42b8660639e8827f8449a64cf0248fef6d90c0. Draft verified before
 publication; metadata/notes/assets/tag verified afterward. No Actions dispatch,

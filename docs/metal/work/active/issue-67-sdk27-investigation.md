@@ -221,7 +221,7 @@ No remote push, main merge or release has been performed for this SDK repair.
 ## Scoped main publication authorized
 
 After the local repair and proof, the owner explicitly directs merge/push to main,
-then a separate interpolation performance review. Scoped [PR151](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/151)
+then a separate interpolation performance review. Scoped [PR151](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/151)
 contains this release SDK repair only. Initial pushed headc49781acf3; this final
 receipt-only update records authorization before merge. Main remainsaec7b4c771 at
 review. Actor/repository and branch/ruleset checks verified: no branch protection,

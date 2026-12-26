@@ -1,6 +1,6 @@
 # Issue #15 — Lens Dirt and native world presentation
 
-[GitHub #15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15) is tracked
+[GitHub #15](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/15) is tracked
 as PPD-607. The issue branch starts at `3dcf1bd1a3ba533e3832031b663f4d537b1c04ea`
 on `codex/apple-silicon-metal`. The review boundary is this issue alone.
 

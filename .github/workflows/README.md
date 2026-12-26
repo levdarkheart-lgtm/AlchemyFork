@@ -19,7 +19,7 @@ this change. They are not a supported way to build this fork.
 
 The owner-approved main promotion makes `main` the maintained native base.
 Maintained documentation/tooling, actionlint and native PR jobs are active and
-qualified in [PR21](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/21).
+qualified in [PR21](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/21).
 The manual package workflow defaults to `main`, while an exact reviewed SHA
 remains the package qualification input. Artifact-only run46308174280 succeeded
 with `publish=false`; tags and releases still require explicit publication approval.

@@ -1,6 +1,6 @@
 # Issue32 — integrate owner-verified PPD-693
 
-- Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/32
+- Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/32
 - Branch: codex/issue-32-resolution-modes, base current main4e55b120c353ea0838b87d747581339aadad8590.
 - Scope: accepted pipeline eligibility, atmospheric fallback text, actual-body CPU fixture/CMake and2existing Metal presentation fixture files. Root owns production/canonical docs/build; independent CPU/GPU agents own disjoint fixture paths in main-based worktrees.
 - Owner explicitly authorizes issue creation/current-main branch/integration/push/main merge/closure and retains prior no-optional-CI-wait preference. Existing accepted all9mode runtime proof remains; no repeated owner test is requested for identical selected behavior.

@@ -13,7 +13,7 @@ issue47-derived baseline. No issue47 renderer retirement source is included.
 PPD777/778/780 histories are imported solely to preserve the stable contiguous
 defect IDs; their candidate source and pending acceptance remain separate.
 
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) now owns
+[Issue52](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/52) now owns
 the separately observed PPD781 directional-shadow failure. The saved probe census
 identifies output admission, not a main-shadow producer failure. Shared selection
 preceded onset by about80s; the first warning followed the read-only debugger
@@ -23,7 +23,7 @@ Do not treat successful archive saves as a clean regional-rendering result.
 Main integration commands/results and guarded merge identity are recorded below
 when executed. Earlier pending-owner/no-push statements remain historical.
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/51
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/51
 Register: PPD779. Owner requests a separate parallel investigation on2026-12-04.
 Assigned branch: codex/ppd-779-archive-save, from local56489d2f53e86e84e1a185e5d2f50eed9df23260.
 Observed viewer:26.4.0.69803/source81f45e90e95ebee002f85f494b8f9240183f51d9.

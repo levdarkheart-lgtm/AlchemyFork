@@ -1,6 +1,6 @@
 # Issue #12 — glTF override recovery and cache identity
 
-[GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12) · PPD-640.
+[GitHub #12](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/12) · PPD-640.
 Review branch `codex/issue-12-gltf-overrides` starts at
 `5918ddb33d2bd9ee7656d3f5119911fdb95a7261`, after approved issues #9 and #11.
 

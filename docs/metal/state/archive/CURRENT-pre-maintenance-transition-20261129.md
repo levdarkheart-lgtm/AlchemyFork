@@ -153,7 +153,7 @@ The approved #12 merge completes the prerequisites for issue #13.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:
-https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46081361440 .
+https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/46081361440 .
 Source is immutable63779df8beae1a81b3433b5e9e17ff9082899121; later documentation
 does not change it. GitHubbuild/package/publication is pending; report completion
 only when observed, or the exact failure if it occurs. No new reviewDMG, visual

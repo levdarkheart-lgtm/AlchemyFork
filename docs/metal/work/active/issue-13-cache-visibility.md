@@ -1,6 +1,6 @@
 # Issue #13 — Cached-object admission under a stationary camera
 
-[GitHub #13](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/13) · PPD-642.
+[GitHub #13](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/13) · PPD-642.
 The review branch starts at `fd7aa4611c17d413ec4dba0f0d4171943ced5486`
 on `codex/apple-silicon-metal`, after approved issues #9, #11 and #12.
 

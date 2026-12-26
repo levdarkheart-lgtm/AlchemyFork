@@ -254,7 +254,7 @@ Preserve open800/806/807 and all failed/unrun evidence; no release is authorized
 
 ## Observed publication receipt — 2026-12-07
 
-[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merges expected head
+[PR87](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/87) merges expected head
 `6aedd96117f02af323a7602ba0fe0e03cc2769af` into exact base7101b076af as
 main`12be5c9111b97f2a4782e7b99059ebdd7f613335`. Fetched main has the reviewed tree and
 application/test/tools match accepted69825/source70e. Cleanup review passes;

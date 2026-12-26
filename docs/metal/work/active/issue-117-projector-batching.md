@@ -1,6 +1,6 @@
 # Issue117 — crude-first unshadowed projector batching
 
-[Issue117](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/117) is the
+[Issue117](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/117) is the
 owner's second ordered screen. Class2: shared pixel setup and one fullscreen draw
 for up to16unshadowed projectors, radius rejection first per light and cookie
 arrays. No point-light/tile batching, shadow-map policy or unrelated probe work.
@@ -107,7 +107,7 @@ lighting scene uses scalar fallback; SDR display with an HDR scene is distinct.
 ## Clean candidate ready for owner live check
 
 Code source a03f9b431c8ce595d01bc524a6030800d6151a1e, review26.4.0.69910,
-channel Alchemy Native Projector Batch Review. Draft[PR118](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/118)
+channel Alchemy Native Projector Batch Review. Draft[PR118](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/118)
 is pushed for review and unmerged. Follow-up receipt-only commits do not change
 this qualified executable or shader source.
 
@@ -193,7 +193,7 @@ Native main/completion/resource failures remainzero.
 
 Existing OFF exposure compute median2.0965205ms(range2.077709–2.241583) remains
 below the former3ms filter. Owner then explicitly requests retaining all three
-experiments and starting them together: [Issue119](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/119)
+experiments and starting them together: [Issue119](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/119)
 records that new override and the previously unimplemented coarse exposure step.
 This117screen does not qualify a production/default/main change. Keep PR118
 unmerged; preserve the experiment for the owner-requested combination.

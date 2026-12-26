@@ -1,6 +1,6 @@
 # Issue172 — Basic Highlights response
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/172. PPD874.
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/172. PPD874.
 Isolated codex/issue-172-highlights, fetched main
  ee1586cc0da7b6923556e6504ec311fee95cb066. Existing accepted main behavior is
 preserved. PPD872/873 and their exact initial ledgers are carried unchanged from
@@ -229,7 +229,7 @@ before the owner-authorized merge. No tag/release workflow dispatch is authorize
 
 ## Approved main promotion completed
 
-[PR173](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/173) merged exact
+[PR173](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/173) merged exact
 head9465c6a7092679e9842f9093553911d7306a5974 into unchanged baseee1586cc0da as
 3d1fc282774cf8d797189e6967f470d7bb5abfe0. The expected-head guard was used.
 Prospective2ce00d438633 and final merge trees equal the reviewed head tree

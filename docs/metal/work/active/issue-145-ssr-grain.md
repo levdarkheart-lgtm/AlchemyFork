@@ -11,7 +11,7 @@ certificate. MSL is unchanged; SSR overall enable and required material/view/
 ray-count exclusions remain. No new FPS claim or broad quality closure follows.
 
 
-Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/145
+Tracking: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/145
 
 Owner reports18December2026 fine terrace/pool-floor peppering, much stronger
 at shallow camera angles than looking down; SSR-off removes it. Four owner
@@ -285,7 +285,7 @@ Retain RenderMetalSSRStratifiedFourRays with Value0/Persist0, its Rendering menu
 entry and the existing reference path. This is acceptance of the optional
 experiment; broader residual SSR quality/motion and a default flip remain open
 under PPD858/Issue145. Destinations is owner-verified and merged separately through
-[PR147](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/147), main8a53faedec.
+[PR147](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/147), main8a53faedec.
 
 Integrate that base into this review branch. Resolve only register/index/media
 ledger conflicts, retaining source-pinned failures and acceptance. Application,
@@ -294,7 +294,7 @@ repeat harness/diff and default/control checks for the documentation integration
 No rebuild or replacement of the running70187app is needed. Release dispatch
 will pin the final merged immutable main source and keep raw evidence private.
 
-[PR148](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/148) contains only
+[PR148](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/148) contains only
 SSR product changes against the already merged media base. Root and independent
 review confirm the final application/test/tooling source equals acceptedb74ec01698;
 no temporary production diagnostics are present. Release notes are refreshed for

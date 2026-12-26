@@ -1,6 +1,6 @@
 # Issue127 — Apple GPU private-array investigation
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/127
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/127
 
 Base: current origin/main `4198afc14c90a4e04d0bfc470e08c2e9e16089a0`.
 Branch: `codex/issue-127-apple-gpu-arrays`, local and not published.
@@ -18,7 +18,7 @@ performance problem is demonstrated. Register a discovered defect before repair.
 
 Small mutable per-thread arrays and runtime vector-lane indexing can force stack accesses or expensive selection on Apple GPUs. Investigate the native shader sites and the pinned Aurora modules on M1 Max; preserve current output and accepted pool/interpolation behavior. This is an enhancement investigation, not a proven new rendering defect or an FPS claim.
 
-Owner request: after merging the accepted pool/interpolation work, create this separate branch/issue, audit the supplied Apple GPU performance report, and find additional applicable sites. [PR #126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126) is merged as `4198afc14c90a4e04d0bfc470e08c2e9e16089a0`. Its complete tree equals tested/audited head `3ba892b9a47e623544120ca8f6bf0ac48f5b30c4`; pool, interpolation and sharpening ancestry are preserved. Shader line references below are pinned to this identical source.
+Owner request: after merging the accepted pool/interpolation work, create this separate branch/issue, audit the supplied Apple GPU performance report, and find additional applicable sites. [PR #126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126) is merged as `4198afc14c90a4e04d0bfc470e08c2e9e16089a0`. Its complete tree equals tested/audited head `3ba892b9a47e623544120ca8f6bf0ac48f5b30c4`; pool, interpolation and sharpening ancestry are preserved. Shader line references below are pinned to this identical source.
 
 The mechanism is grounded. [Apple’s 2016 talk](https://developer.apple.com/videos/play/wwdc2016/606/) and [Apple’s 2020 talk](https://developer.apple.com/videos/play/wwdc2020/10632/) warn about dynamically indexed per-thread arrays and recommend compiler statistics. They also say fixed loops may unroll. Array syntax alone does not establish a spill. Constant resource tables and threadgroup reductions are different cases.
 

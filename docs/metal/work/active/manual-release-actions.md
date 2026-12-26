@@ -13,8 +13,8 @@ Source starts at81bff208a7; isolated codex/manual-apple-release worktree. Owner'
 
 ## Verified release outcome —2026-11-13
 
-[Alpha5 26.4.0.68901-alpha5](https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.68901-alpha5) is published as a prerelease by
-[manual run43338929395](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/43338929395) from exact source `9646f4e839ed1d32d2b5bb1fcecc9a1a9601e2e5`.
+[Alpha5 26.4.0.68901-alpha5](https://github.com/levdarkheart-lgtm/ReziumViewer/releases/tag/26.4.0.68901-alpha5) is published as a prerelease by
+[manual run43338929395](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/43338929395) from exact source `9646f4e839ed1d32d2b5bb1fcecc9a1a9601e2e5`.
 The tag points at that commit. It includes native parcel music, the login-world
 startup correction and the subsequently approved water-haze fix.
 
@@ -51,8 +51,8 @@ voice/visual parity claim or full-product completion is implied.
 - Native alpha2/alpha3 runs42816882219/42432449254 succeeded on xcode-27. The label
   is currently supported; its name is not evidence of an invalid runner.
 
-Source evidence: owner-linked [run43306501400](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/43306501400)
-and prior [release attempt42930335974](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/42930335974).
+Source evidence: owner-linked [run43306501400](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/43306501400)
+and prior [release attempt42930335974](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/42930335974).
 Private raw metadata/jobs/logs/annotations/timing and report are retained under
 `artifacts/metal/actions-manual-release-20261112/history/`; no secrets/captures are
 published. Timing APIs report zero billable milliseconds for the linked harness
@@ -213,7 +213,7 @@ dispatched run43338929395 from that immutable source, expected26.4.0.68901-alpha
 It includes approvedwater3e17d4e. By00:45UTC hosted tests/configuration and the
 new generated-source/header gate pass; viewer compilation is running with3CPUs.
 The saved dependency cache is reused. No release is claimed yet. Follow
-https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/43338929395
+https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/43338929395
 through package/provenance checks, publication and downloaded-asset verification.
 
 Final required action is complete: the requested manually triggered current-branch

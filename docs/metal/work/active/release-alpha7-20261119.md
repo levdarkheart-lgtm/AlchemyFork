@@ -55,7 +55,7 @@ was pushed normally to codex/apple-silicon-metal; independent remote-ref read
 matches it. Application tree remains6cfca54e0398bb26d97ac33c39941a3ead123512.
 Explicit dispatch uses that branch's updated workflow plus source_ref equal to
 the full commit, alpha_number7 and release_tag26.4.0.69412-alpha7. Run
-[44626887693](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/44626887693)
+[44626887693](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/44626887693)
 is in progress and has passed source checkout/identity and Apple toolchain.
 No release is published yet. Raw status and request receipt remain private.
 
@@ -74,7 +74,7 @@ recorded separately; no application change or automatic closure.
 
 Hosted44626887693 completed successfully: compile2026-11-19T22:20:57–23:24:41Z,
 package23:24:41–23:29:46Z, publication23:29:46–23:30:01Z. Published prerelease
-[26.4.0.69412-alpha7](https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.69412-alpha7)
+[26.4.0.69412-alpha7](https://github.com/levdarkheart-lgtm/ReziumViewer/releases/tag/26.4.0.69412-alpha7)
 is release452061721, published23:30:00Z, tag exactlybd9306126cea3156e7a4cf57947773185fdc0499.
 Default main remains65c39b7bad928e165f1acdc0cbf39478e017ef1d. No tag rewrite.
 Hosted Xcode26.6/SDK26.5, sole OpenHTJ2K0.27.0 source72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2,

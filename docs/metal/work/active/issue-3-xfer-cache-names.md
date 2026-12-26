@@ -1,6 +1,6 @@
 # Issue #3 — Bounded legacy Xfer cache names
 
-[GitHub #3](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/3) · PPD-646.
+[GitHub #3](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/3) · PPD-646.
 Integration base `748fd4c0b2` and shared defect checkpoint `b61996b812`.
 Application source `d70af58398d35ee837340c87e005d16861abe230` adapts
 [Alchemy b083416b3bf8](https://github.com/AlchemyViewer/Alchemy/commit/b083416b3bf880c7cb30edbf75f04408274158e9)

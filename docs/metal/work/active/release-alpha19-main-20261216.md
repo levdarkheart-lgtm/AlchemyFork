@@ -1,7 +1,7 @@
 # Owner-authorized Alpha19 release — 16 December2026
 
 The owner accepts70131 and explicitly requests main merge, GitHub push and release.
-[PR136](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/136) is merged at
+[PR136](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/136) is merged at
 4f27b7adad0637eba4c24c3fa8beff9d33dc835e. Product source equals accepted runtime
 6b8f6cd4570947450f574ee00cdae699c40d4525; the full merge tree equals reviewed
 head4a68d68b71920e262d052fcfac5d363f27bc4fc5. Main was synchronized locally.
@@ -12,7 +12,7 @@ head4a68d68b71920e262d052fcfac5d363f27bc4fc5. Main was synchronized locally.
 - Source:4f27b7adad0637eba4c24c3fa8beff9d33dc835e.
 - Version/tag:26.4.0.70112-alpha19; revision count computed from selected source.
 - Alpha number:19; channel:Alchemy Native Preview; publish:true.
-- Run:[49920308471](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49920308471).
+- Run:[49920308471](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/49920308471).
 - Actor:levdarkheart-lgtm, verified for connector, SSH and per-operation gh access.
 
 Before dispatch: latestAlpha18 run49592166350 succeeded; no active manual release

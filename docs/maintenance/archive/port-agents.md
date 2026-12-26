@@ -1,5 +1,5 @@
 > Historical record, superseded 2026-11-29. Original: `AGENTS.md` at
-> [`7f5668579b31`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/AGENTS.md).
+> [`7f5668579b31`](https://github.com/levdarkheart-lgtm/ReziumViewer/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/AGENTS.md).
 > Use [current guidance](../../../AGENTS.md) for new work. Commands below describe the recorded platform and are not the maintained build procedure.
 
 # Alchemy Metal — Codex repository instructions

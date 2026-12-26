@@ -1,6 +1,6 @@
 # Issue34 — PPD691 signal-handler ownership
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/34
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/34
 Branch: codex/issue-34-signal-handler, isolated sibling worktree.
 Base: current main88560ae254de6feae9b756490f35ff953f00fa5c.
 
@@ -196,7 +196,7 @@ final evidence commit preserves the accepted e562 indra tree.
 ## Public branch/PR handoff
 
 Accepted clean branch is pushed: codex/issue-34-signal-handler.
-PR40 https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40 opened against
+PR40 https://github.com/levdarkheart-lgtm/ReziumViewer/pull/40 opened against
 main88560 with initial head0c4d6bbe92d12c2ade5113622c09988a935fd9cf. Final
 evidence-only publication receipt preserves accepted e562 indra tree
 f59e6d46aa0e77654957b9dd68b1f321f12b58c6. No new signal main merge is authorized
@@ -215,8 +215,8 @@ treef59e6d46aa0e77654957b9dd68b1f321f12b58c6. Only bookkeeping changes follow.
 
 Issue34 was an umbrella with unresolved311/697. Before closing it, duplicate
 search found no separate open issue for either report. Created actionable open
-followups [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41) for311
-and [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) for697 and
+followups [41](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/41) for311
+and [42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42) for697 and
 related719, retaining original PPD IDs/evidence/limits. These remain open; closing
 34 is not a claim that malformed skin inputs or early sound handling are fixed.
 No new investigation or code change for those followups is started here.

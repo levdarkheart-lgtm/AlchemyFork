@@ -1,6 +1,6 @@
 # Repository guidance
 
-Rezium Viewer is the native Metal viewer for Apple silicon in `AlchemyFork`.
+Rezium Viewer is the native Metal viewer for Apple silicon in `ReziumViewer`.
 Use [AGENTS.md](AGENTS.md) as the canonical repository instructions.
 Follow the user's current task or selected issue.
 Build, test and architecture entry points are [doc/BUILD.md](doc/BUILD.md),

@@ -1,7 +1,7 @@
 # Issue75 — WebRTC provisioning and shutdown
 
 Status: combined native integration passed; owner voice acceptance pending.
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75. Register IDs:
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/75. Register IDs:
 PPD-783 and adjacent PPD-791 (registered by the batch integrator before repair).
 
 Base: main `985b21e751137411656837959a3af9ec63f6c948`;

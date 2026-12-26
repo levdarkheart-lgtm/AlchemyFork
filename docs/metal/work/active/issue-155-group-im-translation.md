@@ -144,7 +144,7 @@ code changes after qualification. Main has no required branch status checks at
 this preflight; verify exact PR head/base, rules and check state immediately before
 merge. Recalculate release revision from the exact merged SHA; dispatch the active
 manual workflow with channel Alchemy Native Preview, alpha25 and publish=true.
-[PR156](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/156) tracks this
+[PR156](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/156) tracks this
 promotion; its base is unchanged386bd16f3c. No branch protection or rulesets
 require remote checks at preflight. Recheck exact head/base and CI before merge.
 The issue records actual main/release receipts after dispatch. Runtime group/

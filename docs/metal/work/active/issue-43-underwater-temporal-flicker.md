@@ -1,12 +1,12 @@
 # Issue 43 — remaining underwater Temporal/Aurora flicker
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43
 Status: open, parked backlog by owner direction. PPD-733 is deferred.
 **No active assignment or automatic resumption. The owner will return explicitly.**
 
 The owner accepts the implemented issue 26 feature and non-Temporal 69783 scene
 rendering and authorizes publishing/merging that source and closing issue 26 as
-implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) is merged at main
+implemented. [PR 44](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/44) is merged at main
 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 closed/completed at
 19:27:30 UTC on 2026-12-01 while issue 43 remains open. This does not accept a
 remaining-flicker fix. Hosted CI was queued/in progress at merge, not a claimed
@@ -38,5 +38,5 @@ Final owner direction, 2026-12-01: keep this GitHub issue open and parked; the o
 will return explicitly. Do not resume automatically or create associated tooling,
 Insights or CI follow-up tasks. Other repository issues are unaffected.
 
-The [parked-backlog closeout comment](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43#issuecomment-7324313451)
+The [parked-backlog closeout comment](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/43#issuecomment-7324313451)
 records the owner direction; issue 43 remains open. No additional implementation merge is wanted.

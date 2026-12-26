@@ -1,6 +1,6 @@
 # Issue106 — conservative eye-crossing light coverage
 
-[Issue106](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/106) continues
+[Issue106](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/106) continues
 the measured light-coverage sequence after the owner accepts Issue104 as
 “resolved, onto the next one”. PPD-835 records this separate fallback before repair.
 
@@ -8,7 +8,7 @@ the measured light-coverage sequence after the owner accepts Issue104 as
 
 - New `codex/issue-106-eye-crossing-bounds` checkout starts from fetched
   `origin/main` d5a564a46b, then fast-forwards accepted Issue104 through
-  `f4d4af11695494ed336d576a64fee12b6bf63224`. [PR105](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/105)
+  `f4d4af11695494ed336d576a64fee12b6bf63224`. [PR105](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/105)
   carries Issue104 toward main; merge authorization remains separate.
 - The accepted Issue104 application/build and original main checkout remain
   untouched. One separate issue106 checkout/build owns the next change.
@@ -174,7 +174,7 @@ overhead and initialization duration cannot be reported as viewer/GPU FPS.
 
 The local candidate is ready for owner review. Matched live output/cost, owner
 acceptance and publication remain pending. No viewer run, push or merge is made
-for Issue106. [Issue104 PR105](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/105)
+for Issue106. [Issue104 PR105](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/105)
 remains separate: its documentation CI passes, but native CI fails during
 Bootstrap/configure before viewer compilation; see the dependency block below.
 No merge is claimed. Next: review69894 in the owner's matched scene/settings and
@@ -182,7 +182,7 @@ collect comparable complete-frame cost before a performance conclusion.
 
 ## Separate dependency bootstrap block — PPD-836
 
-[PR105 native CI](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49025851276/job/150798032681)
+[PR105 native CI](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/49025851276/job/150798032681)
 fails at21:44:57UTC in Bootstrap/configure, dependency164/169
 `pffft:arm64-osx-alchemy-release@1.0.0`. The pinned
 [Bitbucket archive](https://bitbucket.com/jpommier/pffft/get/v1.0.0.tar.gz) returns

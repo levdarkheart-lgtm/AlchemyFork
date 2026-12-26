@@ -46,9 +46,9 @@ No per-draw clocks or formatted hot-path strings; observations opt in explicitly
 Private snapshot/evidence root:
 `.codex/private/alchemy/issue-139-shadow-cpu-20261217` in the owner's home.
 Original brief, patch, bench stream and code are hashed before application.
-The external report lives in the separate Claude AlchemyFork checkout; it is not
-present under the native main checkout's reports directory. The source delta was
-reviewed against native main rather than assuming that report checkout is main.
+The external report lives in a separate Claude checkout of the fork.
+The native main checkout's reports directory has no copy. The source delta
+was reviewed against native main.
 
 Doctor passes on Apple M1 Max/64GB/nativeARM64; existing Swift deprecated property
 warnings are retained. Own canonical build tree:
@@ -212,5 +212,5 @@ merge, GitHub push and release of its performance stack. This includes the139
 resource bookkeeping/counters/overlap foundation qualified with141. Source is
 pinned to665b390812; Step C and later untested CPU preparation are excluded.
 [Issue141](issue-141-club-cpu.md) retains exact qualification and limits;
-[Issue142](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/142) tracks later
+[Issue142](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/142) tracks later
 shadow preparation. Defaults/reference/cancellation/completion contracts remain.

@@ -264,9 +264,9 @@ branches remain separate and require their existing owner/push decisions.
 After approved source promotion, the separately identified CI activation steps are:
 
 ```sh
-gh workflow enable metal-harness.yml --repo levdarkheart-lgtm/AlchemyFork
-gh workflow enable lint-workflows.yaml --repo levdarkheart-lgtm/AlchemyFork
-gh workflow enable native-pr.yml --repo levdarkheart-lgtm/AlchemyFork
+gh workflow enable metal-harness.yml --repo levdarkheart-lgtm/ReziumViewer
+gh workflow enable lint-workflows.yaml --repo levdarkheart-lgtm/ReziumViewer
+gh workflow enable native-pr.yml --repo levdarkheart-lgtm/ReziumViewer
 ```
 
 Do not enable retired upstream jobs. Keep manual releases manual and their

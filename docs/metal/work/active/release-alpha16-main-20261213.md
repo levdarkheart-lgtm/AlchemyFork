@@ -38,7 +38,7 @@ recorded in the private receipt after the verified metadata-only push.
 Metadata-only source90c50b0621cfaf377fae5a37376ae2c5f36dd454 passes the51-file
 harness and diff checks; production/tool/workflow trees equal accepted6bc2.
 Owner-authorized non-force push is remote-verified. One documented gh workflow
-command exits0 and returns [run49134021586](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49134021586).
+command exits0 and returns [run49134021586](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/49134021586).
 Inputs pin source90c50b0621, tag26.4.0.69928-alpha16, channelAlchemy Native Preview
 and publish=true. GitHub independently lists the same dispatch in_progress; no
 hosted build/package/publication success is claimed or monitored further.

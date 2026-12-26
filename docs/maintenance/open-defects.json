@@ -1530,7 +1530,7 @@
       "id": "PPD-311",
       "title": "Live rigged skin data repeatedly requires nonfinite-matrix stabilization",
       "status": "open",
-      "next_action": "Track in [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct."
+      "next_action": "Track in [GitHub#41](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct."
     },
     {
       "id": "PPD-312",
@@ -3372,7 +3372,7 @@
       "id": "PPD-697",
       "title": "Early PreloadSound arrives before its startup callback is installed",
       "status": "open",
-      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence."
+      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence."
     },
     {
       "id": "PPD-700",
@@ -3480,7 +3480,7 @@
       "id": "PPD-719",
       "title": "Sound prefetch callback handles only block zero of variable DataBlock",
       "status": "open",
-      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established."
+      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established."
     },
     {
       "id": "PPD-723",
@@ -3786,7 +3786,7 @@
       "id": "PPD-840",
       "title": "Reconstruction eligibility fixture cannot locate factored water motion",
       "status": "investigating",
-      "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126)."
+      "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/126)."
     },
     {
       "id": "PPD-841",
@@ -3924,7 +3924,7 @@
       "id": "PPD-873",
       "title": "Lightbox setting rows exclude numeric fields from Tab traversal",
       "status": "ready_for_owner",
-      "next_action": "No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch."
+      "next_action": "No remaining source promotion: [PR174](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/174) merged/pusheda5e0d361ed. [Alpha30 run51208942088](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/51208942088) queued with publish=true and immutable merge source. Package/publication pending; retain unreported interactive Tab verification and optional native CI. Do not duplicate dispatch."
     },
     {
       "id": "PPD-875",

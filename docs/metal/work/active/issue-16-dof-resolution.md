@@ -1,6 +1,6 @@
 # Issue #16 — Depth-of-field radius across world resolution modes
 
-[GitHub #16](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/16) is
+[GitHub #16](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/16) is
 tracked as PPD-633. Implementation starts at `e7b82c236085f38ca772d675966b8e61650d1974`,
 after the owner-approved #15 merge. The isolated review checkout and Release
 build cache are reused sequentially. The #15 branch and 69539 app are preserved.

@@ -1,6 +1,6 @@
 # Issue123 — optional MetalFX Temporal output sharpening
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/123
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/123
 
 Base: main/origin `dd766e9deb78b293d6740262fe630a3f4025cc70`.
 Branch/worktree: `codex/issue-123-temporal-sharpening`, managed Codex worktree.

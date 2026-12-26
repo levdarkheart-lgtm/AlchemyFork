@@ -8,7 +8,7 @@ body:
   attributes:
     value: |
       - Write a descriptive feature/enhancement title above.
-      - Search [open](https://github.com/levdarkheart-lgtm/AlchemyFork/issues?q=is%3Aopen+label%3Aenhancement+is%3Aissue) feature/enhancement requests to ensure that the feature has not already been requested.
+      - Search [open](https://github.com/levdarkheart-lgtm/ReziumViewer/issues?q=is%3Aopen+label%3Aenhancement+is%3Aissue) feature/enhancement requests to ensure that the feature has not already been requested.
 
 - type: textarea
   attributes:

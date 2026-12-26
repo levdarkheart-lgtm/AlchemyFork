@@ -1,6 +1,6 @@
 # Issue #7 — Floater registration lifetime
 
-[GitHub #7](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/7) · PPD-650.
+[GitHub #7](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/7) · PPD-650.
 Application source `7258507fca3aaf07980802f577f36cd0cea499d5` adapts
 [Second Life 02edbb4a55a5](https://github.com/secondlife/viewer/commit/02edbb4a55a5c7e29dc2461ba52a840f1c7d90b6)
 from integration `748fd4c0b2` and shared defect checkpoint `b61996b812`.

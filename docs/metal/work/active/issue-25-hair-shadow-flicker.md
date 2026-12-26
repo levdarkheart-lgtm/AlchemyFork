@@ -1,6 +1,6 @@
 # Issue25 — hair-shadow receiver-normal correction
 
-- Issue: [#25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25).
+- Issue: [#25](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/25).
 - Branch: codex/fix-hair-shadow-flicker-20261130, base
   7fa2aaf558790bd7a742ee00a28356fa7f87ba05 (current origin/main).
 - Owner explicitly authorizes isolation, issue/fix documentation, publication and
@@ -70,7 +70,7 @@ shader while deliberately excluding selector693. Raw receipts remain ignored.
 
 Documentation-only receipt commits preserve the qualified027indra tree; local
 harness/index/diff checks pass. Final hosted status and main merge belong to the
-[PR27 timeline](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/27), not an
+[PR27 timeline](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/27), not an
 inferred result from these local checks. Issue25 is updated with exact validation.
 
 ## Retained experiment allocations
@@ -88,14 +88,14 @@ isolated validation timeout/quiet rerun; future ID is702.
 
 ## Separate enhancement
 
-[Underwater temporal support #26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
+[Underwater temporal support #26](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/26)
 tracks feasibility/possible implementation, inputs/history and visual tests at
 owner request. The current underwater guard remains in this shadow-only change.
 
 ## Publication and next action
 
 Owner-approved branch is published through
-[PR27](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/27), closing25on merge.
+[PR27](https://github.com/levdarkheart-lgtm/ReziumViewer/pull/27), closing25on merge.
 The GitHub timeline records its exact head, final hosted jobs and actual merge;
 local native qualification above is source027and remains separately identified.
 Preserve qualified shader/fixture, original failures and owner acceptance. Leave

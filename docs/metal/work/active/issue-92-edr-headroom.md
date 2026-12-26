@@ -6,7 +6,7 @@ are closed. No new optical/performance observation is inferred from approval.
 
 ## Source, ownership and retained lineage
 
-Issue92: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92 . Isolated
+Issue92: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/92 . Isolated
 branchcodex/issue-92-edr-suppression starts from current origin/main
 5aed0ec2e4b5a666467e4f7727dd1f267a69c5dd. Application/test/tools source matches
 accepted70e75746ce/candidate69825, including merged HDR/terrain fixes. Preserve

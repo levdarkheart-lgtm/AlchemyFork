@@ -39,8 +39,8 @@ Noalpha14tag exists at the pre-dispatch check. The original source candidate and
 all native qualification limits remain unchanged; no new local build is claimed.
 
 At2026-12-07T22:47:39Z, verified-owner CLI executes one workflow dispatch:
-`gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork --ref main -f source_ref=01c991f393bd549c7b466180ad1d10c89161b611 -f alpha_number=14 -f release_tag=26.4.0.69839-alpha14 -f 'channel=Alchemy Native Preview' -F publish=true`
-Exit0 returns [run47937808112](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/47937808112).
+`gh workflow run tag-release.yaml --repo levdarkheart-lgtm/ReziumViewer --ref main -f source_ref=01c991f393bd549c7b466180ad1d10c89161b611 -f alpha_number=14 -f release_tag=26.4.0.69839-alpha14 -f 'channel=Alchemy Native Preview' -F publish=true`
+Exit0 returns [run47937808112](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/47937808112).
 One immediate run-identity listing is empty during indexing; do not redispatch or
 poll. The CLI's accepted dispatch/run URL and exact inputs are retained privately
 underartifacts/metal/release-alpha14-20261207/dispatch.json. This verifies dispatch,

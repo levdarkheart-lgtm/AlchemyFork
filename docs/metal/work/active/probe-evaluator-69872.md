@@ -20,7 +20,7 @@ their complete cost comparison.
 
 The owner selected the packed-SH 69874 package for integration subject to
 ordinary review and validation on 2026-12-09.
-[Issue 99](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/99) tracks
+[Issue 99](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/99) tracks
 the exact accepted renderer delta. The irradiance atlas remains private
 research. Independent source review found no blocking issue in certification,
 pipeline selection, fallback or shader reload. The reviewed package passed

@@ -15,12 +15,12 @@ Subsequent source changes are acceptance/documentation only. PPD781 is verified
 by that corrective evidence plus explicit owner acceptance, without inventing a
 separate owner-performed test. Earlier pending-owner statements below are history.
 
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
+[Issue52](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/52) retains the
 publication/expected-head PR merge receipt and resulting main SHA. Hosted CI
 status is reported separately from successful local qualification; no required
 branch checks/rulesets are configured at publication. No release is authorized.
 
-Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52
+Issue: https://github.com/levdarkheart-lgtm/ReziumViewer/issues/52
 Register: PPD781. Owner requests investigation and repair on2026-12-04.
 Exact latest-main starting point: `7ab17fe8c02b4c118243cd568221f09384a5e74c`,
 including the owner-accepted issue51 cache recovery merged via PR53.

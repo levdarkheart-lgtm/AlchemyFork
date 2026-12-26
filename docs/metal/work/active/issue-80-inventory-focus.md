@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-- Issue: [#80](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/80), coordinated by [#74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74).
+- Issue: [#80](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/80), coordinated by [#74](https://github.com/levdarkheart-lgtm/ReziumViewer/issues/74).
 - Defect: **PPD-788**, registered by the integration owner before implementation. The integrator owns the central register, CURRENT and maintenance work updates.
 - Starting source: `origin/main` **985b21e751137411656837959a3af9ec63f6c948**, clean isolated branch `codex/issue-80-inventory-focus` in `Alchemy-issue-80-inventory-focus`.
 - Upstream: official Second Life viewer **a0d172be4421666b61356b1694b04ea036d59f91**, Maxim Nikolenko, 1 December 2026, “#6815 fix crash after right-click an item in Settings picker with Inventory being minimized.” Inspected the exact Git object already fetched for this intake.

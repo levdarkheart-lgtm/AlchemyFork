@@ -1,6 +1,6 @@
 # Contributing to Rezium Viewer
 
-The `AlchemyFork` repository contains Rezium Viewer, an independent Second Life
+The `ReziumViewer` repository contains Rezium Viewer, an independent Second Life
 viewer derived from open-source Alchemy. We support native Metal rendering on
 Apple silicon Macs. Start with
 [building](doc/BUILD.md), [testing](doc/TESTING.md) and [architecture](doc/ARCHITECTURE.md).
@@ -8,7 +8,7 @@ The [issue index](docs/ISSUES.md) links current work and retained PPD records.
 
 ## Report a problem
 
-Report [Rezium Viewer issues](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+Report [Rezium Viewer issues](https://github.com/levdarkheart-lgtm/ReziumViewer/issues).
 Find the exact build in **Help → About Rezium Viewer**. Include that version,
 source revision if known, Apple chip, macOS version, effective rendering mode,
 expected and actual behavior, and the shortest steps that reproduce the problem.

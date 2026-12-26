@@ -7,7 +7,7 @@ permissions, default-branch merge, forced update or private capture publication.
 
 ## Verified publication outcome
 
-- Source pinned by manual [run43473591856](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/43473591856),
+- Source pinned by manual [run43473591856](https://github.com/levdarkheart-lgtm/ReziumViewer/actions/runs/43473591856),
   source `af72868396053aecd3862b6bd63383470387bd80`, tag
   `26.4.0.68984-alpha6`, channel `Alchemy Metal Alpha 6`.
 - The existing remote branch matches this exact source. Five unrelated untracked
@@ -28,7 +28,7 @@ permissions, default-branch merge, forced update or private capture publication.
   `fd3eee275281f3fed93cec905ff83d975710e3a1a1285f027a9b61e469f31c9f`.
 - ZIP320285701bytes, SHA256
   `1839e2109946fd79255e58d2b595c20802240501c1d8355e48226bc714a5efff`.
-  [Alpha6](https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.68984-alpha6)
+  [Alpha6](https://github.com/levdarkheart-lgtm/ReziumViewer/releases/tag/26.4.0.68984-alpha6)
   is published at18:04:02UTC, release444559882; exact tag source matches. ZIP,
   checksum and build-provenance assets are present with matching GitHub digests.
 - Private evidence and prepared release notes:
@@ -37,7 +37,7 @@ permissions, default-branch merge, forced update or private capture publication.
 Dispatch:
 
 ```sh
-gh workflow run tag-release.yaml -R levdarkheart-lgtm/AlchemyFork \
+gh workflow run tag-release.yaml -R levdarkheart-lgtm/ReziumViewer \
   --ref codex/apple-silicon-metal \
   -f source_ref=af72868396053aecd3862b6bd63383470387bd80 \
   -f alpha_number=6 -f release_tag=26.4.0.68984-alpha6
